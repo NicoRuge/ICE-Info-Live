@@ -45,4 +45,11 @@ data class SavedJourney(
     val finalDelayIsPrognosis: Boolean = false,
     // Fahrtverlauf (Halte des gefahrenen Abschnitts mit Zeiten/Verspätungen)
     val stops: List<JourneyStop> = emptyList()
-)
+) {
+    /** Beispielfahrt aus DemoDaten (id "demo-…") — darf nie an die Stats-API gehen. */
+    val isDemo: Boolean get() = id.startsWith(DEMO_ID_PREFIX)
+
+    companion object {
+        const val DEMO_ID_PREFIX = "demo-"
+    }
+}

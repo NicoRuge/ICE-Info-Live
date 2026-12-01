@@ -194,6 +194,16 @@ class Journey(BaseModel):
         return v
 
 
+# Beispielfahrten aus der App (DemoDaten.kt, sampleJourneys). App-Versionen vor dem
+# isDemo-Fix ließen sie teilen — der DTO enthält keine id, daher Abgleich über
+# Zug|Start|Ziel|Datum (alle in der Vergangenheit, echte Kollisionen praktisch ausgeschlossen).
+DEMO_JOURNEYS = {
+    ("ICE", "212", "Hamburg-Altona", "München Hbf", "12.05.2025"),
+    ("ICE", "599", "Frankfurt (Main) Hbf", "Berlin Hbf", "28.04.2025"),
+    ("ICE", "77", "Köln Hbf", "München Hbf", "03.04.2025"),
+}
+
+
 def _check_ip_limit(ip: str) -> None:
     now = time.monotonic()
     hits = [t for t in _ip_hits.get(ip, []) if now - t < 3600]
@@ -249,6 +259,10 @@ def create_journey(
     # Hinter Cloudflare steht die echte Client-IP im CF-Connecting-IP-Header
     ip = request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "?")
     _check_ip_limit(ip)
+
+    if (journey.trainType, journey.trainNumber, journey.origin,
+            journey.destination, journey.date) in DEMO_JOURNEYS:
+        raise HTTPException(422, "Demo-Fahrten können nicht geteilt werden")
 
     key = "|".join([
         journey.installId, journey.trainType, journey.trainNumber,

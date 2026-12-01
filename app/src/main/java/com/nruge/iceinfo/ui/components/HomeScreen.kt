@@ -19,7 +19,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.nruge.iceinfo.ui.theme.ICEInfoTheme
 import com.nruge.iceinfo.model.Coach
 import com.nruge.iceinfo.model.MenuCategory
 import com.nruge.iceinfo.model.TrainStatus
@@ -90,70 +92,79 @@ fun HomeScreen(
         }
     }
 
-    LazyColumn(
-        state = listState,
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceContainer),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+    // Home-Seite im Material-3-Expressive-Stil: übernimmt Farben/Typo/Shapes
+    // des App-Themes, schaltet aber Expressive-Motion und -Komponenten frei.
+    MaterialExpressiveTheme(
+        colorScheme = MaterialTheme.colorScheme,
+        typography = MaterialTheme.typography,
+        shapes = MaterialTheme.shapes,
+        motionScheme = MotionScheme.expressive()
     ) {
-        item(key = "train_header") {
-            TrainHeader(status = status, reducedMotion = reducedMotion)
-        }
-        item(key = "next_stop") {
-            NextStopCard(
-                status = status,
-                showRelative = showRelative,
-                referenceTime = referenceTime
+        LazyColumn(
+            state = listState,
+            modifier = modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.surfaceContainer),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            item(key = "train_header") {
+                TrainHeader(status = status, reducedMotion = reducedMotion)
+            }
+            item(key = "next_stop") {
+                NextStopCard(
+                    status = status,
+                    showRelative = showRelative,
+                    referenceTime = referenceTime
+                )
+            }
+            item(key = "stop_selection") {
+                StopSelectionCard(
+                    status = status,
+                    weather = weather,
+                    onTargetStopChange = onTargetStopChange,
+                    showRelative = showRelative,
+                    referenceTime = referenceTime
+                )
+            }
+            item(key = "seat_row") {
+                SeatRow(
+                    coaches = coaches,
+                    selectedCoach = selectedCoach,
+                    seatNumber = seatNumber,
+                    onCoachChange = onCoachChange,
+                    onSeatChange = onSeatChange
+                )
+            }
+            if (coaches.isNotEmpty()) {
+                item(key = "wagenreihung") {
+                    WagenreihungCard(coaches = coaches, stopName = coachStopName, selectedCoach = selectedCoach)
+                }
+            }
+            item(key = "connectivity") {
+                ConnectivityRow(status = status)
+            }
+            if (status.delayReason.isNotEmpty()) {
+                item(key = "delay_reason") {
+                    DelayReasonCard(reason = status.delayReason)
+                }
+            }
+            if (isMockMode && showDemoSpeed) {
+                item(key = "demo_speed") {
+                    DemoSpeedCard(demoSpeed = demoSpeed, onDemoSpeedChange = onDemoSpeedChange)
+                }
+            }
+    
+            menuSection(
+                categories = menuCategories,
+                isLoading = isMenuLoading,
+                expanded = menuExpanded,
+                onToggleExpanded = { menuExpanded = !menuExpanded },
+                listState = listState,
+                chipsItemIndex = menuChipsIndex
             )
         }
-        item(key = "stop_selection") {
-            StopSelectionCard(
-                status = status,
-                weather = weather,
-                onTargetStopChange = onTargetStopChange,
-                showRelative = showRelative,
-                referenceTime = referenceTime
-            )
-        }
-        item(key = "seat_row") {
-            SeatRow(
-                coaches = coaches,
-                selectedCoach = selectedCoach,
-                seatNumber = seatNumber,
-                onCoachChange = onCoachChange,
-                onSeatChange = onSeatChange
-            )
-        }
-        if (coaches.isNotEmpty()) {
-            item(key = "wagenreihung") {
-                WagenreihungCard(coaches = coaches, stopName = coachStopName, selectedCoach = selectedCoach)
-            }
-        }
-        item(key = "connectivity") {
-            ConnectivityRow(status = status)
-        }
-        if (status.delayReason.isNotEmpty()) {
-            item(key = "delay_reason") {
-                DelayReasonCard(reason = status.delayReason)
-            }
-        }
-        if (isMockMode && showDemoSpeed) {
-            item(key = "demo_speed") {
-                DemoSpeedCard(demoSpeed = demoSpeed, onDemoSpeedChange = onDemoSpeedChange)
-            }
-        }
-
-        menuSection(
-            categories = menuCategories,
-            isLoading = isMenuLoading,
-            expanded = menuExpanded,
-            onToggleExpanded = { menuExpanded = !menuExpanded },
-            listState = listState,
-            chipsItemIndex = menuChipsIndex
-        )
     }
 }
 
@@ -180,4 +191,12 @@ private suspend fun LazyListState.animateScrollToItemSlowly(targetIndex: Int) {
     animateScrollBy(distance, tween(durationMillis = 900, easing = FastOutSlowInEasing))
     // Feinkorrektur, falls die Schätzung daneben lag
     animateScrollToItem(targetIndex)
+}
+
+@Preview(name = "Home – komplett", showBackground = true, widthDp = 400, heightDp = 900)
+@Composable
+private fun HomeScreenPreview() {
+    ICEInfoTheme {
+        HomeScreen(isMockMode = true, reducedMotion = true)
+    }
 }

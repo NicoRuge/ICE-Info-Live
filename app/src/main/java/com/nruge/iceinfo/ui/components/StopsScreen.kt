@@ -58,281 +58,30 @@ import com.nruge.iceinfo.ui.theme.onSuccessContainer
 import com.nruge.iceinfo.ui.theme.rainbowColor
 
 @Composable
-fun TimelineStopRow(stop: TrainStop, isFirst: Boolean, isLast: Boolean, showRelative: Boolean = false, referenceTime: LocalTime = LocalTime.now()) {
-    val isPassed = stop.passed
-    val isNext = stop.isNext
-
-    val travelledLine = MaterialTheme.colorScheme.primary
-    val pendingLine = MaterialTheme.colorScheme.outlineVariant
-
-    val rowBackground = if (isNext)
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-    else
-        Color.Transparent
-
-    val isCancelled = stop.isCancelled
-
-    val nameColor = when {
-        isCancelled -> MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
-        isPassed    -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
-        isNext      -> MaterialTheme.colorScheme.onPrimaryContainer
-        else        -> MaterialTheme.colorScheme.onSurface
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min)
-    ) {
-        // Times + delay column LEFT of timeline
-        Row(
-            modifier = Modifier
-                .fillMaxHeight()
-                .padding(end = 4.dp, top = if (isNext) 12.dp else 8.dp, bottom = if (isNext) 12.dp else 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // 2×2 time grid
-            Column(
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .width(80.dp)
-            ) {
-                if (stop.scheduledArrival.isNotEmpty()) {
-                    StopTimePair(
-                        scheduled = stop.scheduledArrival,
-                        actual = stop.actualArrival,
-                        delay = stop.delayMinutes,
-                        isPassed = isPassed,
-                        isNext = isNext,
-                        isCancelled = isCancelled,
-                        showRelative = showRelative,
-                        referenceTime = referenceTime
-                    )
-                }
-                if (stop.scheduledDeparture.isNotEmpty()) {
-                    StopTimePair(
-                        scheduled = stop.scheduledDeparture,
-                        actual = stop.actualDeparture,
-                        delay = stop.departureDelayMinutes,
-                        isPassed = isPassed,
-                        isNext = isNext,
-                        isCancelled = isCancelled,
-                        showRelative = showRelative,
-                        referenceTime = referenceTime
-                    )
-                }
-            }
-
-            // Delay column — zentriert neben dem 2×2 Block
-            Column(
-                modifier = Modifier
-                    .width(34.dp)
-                    .fillMaxHeight(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                if (!isPassed && !isCancelled) {
-                    if (stop.scheduledArrival.isNotEmpty() && stop.delayMinutes != 0) {
-                        StopDelayLabel(stop.delayMinutes)
-                    }
-                    val depDiffersFromArr = stop.departureDelayMinutes != stop.delayMinutes
-                    if (stop.scheduledDeparture.isNotEmpty() && stop.departureDelayMinutes != 0 && depDiffersFromArr) {
-                        StopDelayLabel(stop.departureDelayMinutes)
-                    }
-                }
-            }
-        }
-
-        // Timeline column
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.width(24.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .width(2.dp)
-                    .weight(1f)
-                    .background(
-                        when {
-                            isFirst -> Color.Transparent
-                            isPassed || isNext -> travelledLine
-                            else -> pendingLine
-                        }
-                    )
-            )
-            when {
-                isCancelled -> Icon(
-                    imageVector = Icons.Default.Cancel,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
-                )
-                isNext -> Box(
-                    modifier = Modifier
-                        .size(20.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Train,
-                        contentDescription = null,
-                        modifier = Modifier.size(13.dp),
-                        tint = MaterialTheme.colorScheme.onPrimary
-                    )
-                }
-                isPassed -> Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(travelledLine)
-                )
-                else -> Box(
-                    modifier = Modifier
-                        .size(12.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surface)
-                        .border(2.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .width(2.dp)
-                    .weight(1f)
-                    .background(
-                        when {
-                            isLast -> Color.Transparent
-                            isPassed -> travelledLine
-                            else -> pendingLine
-                        }
-                    )
-            )
-        }
-
-        // Station info RIGHT of timeline
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .clip(RoundedCornerShape(12.dp))
-                .background(rowBackground)
-                .padding(
-                    vertical = if (isNext) 12.dp else 8.dp,
-                    horizontal = 10.dp
-                )
-        ) {
-            Text(
-                text = stop.name,
-                color = nameColor,
-                style = if (isNext) MaterialTheme.typography.titleMedium
-                        else MaterialTheme.typography.bodyMedium,
-                fontWeight = when {
-                    isNext -> FontWeight.Bold
-                    isPassed -> FontWeight.Normal
-                    else -> FontWeight.Medium
-                },
-                textDecoration = if (isCancelled) TextDecoration.LineThrough else TextDecoration.None
-            )
-            if (isCancelled) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(3.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Cancel,
-                        contentDescription = null,
-                        modifier = Modifier.size(11.dp),
-                        tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
-                    )
-                    Text(
-                        text = stringResource(R.string.stop_cancelled),
-                        color = MaterialTheme.colorScheme.error.copy(alpha = 0.7f),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            }
-            if (!isCancelled && stop.track.isNotEmpty()) {
-                TrackLabel(
-                    text = stringResource(R.string.track_full, stop.track),
-                    changed = stop.trackChanged,
-                    style = MaterialTheme.typography.bodySmall
-                ) {
-                    Text(
-                        text = stringResource(R.string.track_full, stop.track),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                            .copy(alpha = if (isPassed) 0.5f else 1f),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            }
-            if (stop.isAdditional) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(3.dp),
-                    modifier = Modifier.padding(top = 2.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.AddCircle,
-                        contentDescription = null,
-                        modifier = Modifier.size(11.dp),
-                        tint = onSuccessContainer()
-                            .copy(alpha = if (isPassed) 0.5f else 1f)
-                    )
-                    Text(
-                        text = stringResource(R.string.stop_additional),
-                        color = onSuccessContainer()
-                            .copy(alpha = if (isPassed) 0.5f else 1f),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            }
-            if (!isCancelled && stop.directionChange) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(3.dp),
-                    modifier = Modifier.padding(top = 2.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.UTurnLeft,
-                        contentDescription = null,
-                        modifier = Modifier.size(11.dp),
-                        tint = MaterialTheme.colorScheme.primary
-                            .copy(alpha = if (isPassed) 0.5f else 1f)
-                    )
-                    Text(
-                        text = stringResource(R.string.stop_direction_change),
-                        color = MaterialTheme.colorScheme.primary
-                            .copy(alpha = if (isPassed) 0.5f else 1f),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun StopDelayLabel(delay: Int) {
+internal fun StopDelayLabel(delay: Int) {
     if (delay < 0) {
         Text(
             text = "($delay)",
-            style = MaterialTheme.typography.labelSmall,
-            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false,
             color = rainbowColor()
         )
     } else {
         Text(
             text = "(+$delay)",
-            style = MaterialTheme.typography.labelSmall,
-            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false,
             color = if (delay >= 5) MaterialTheme.colorScheme.error else onSuccessContainer()
         )
     }
 }
 
 @Composable
-private fun StopTimePair(
+internal fun StopTimePair(
     scheduled: String,
     actual: String,
     delay: Int,
@@ -345,11 +94,14 @@ private fun StopTimePair(
     val isEarly = delay < 0 && !isPassed && !isCancelled && actual.isNotEmpty()
     val isDelayed = delay > 0 && !isPassed && !isCancelled && actual.isNotEmpty()
     val displayActual = actual.ifEmpty { scheduled }
-    val canShowRelative = showRelative && !isPassed && !isCancelled
-    val relativeText = if (canShowRelative) {
+    // Relative Zeit immer berechnen (auch wenn gerade die Uhrzeit sichtbar ist),
+    // damit beide Varianten ausgemessen werden und die Spalte von Anfang an so
+    // breit ist wie die breitere — sonst springt die Streckenlinie beim Wechsel.
+    val relativeCandidate = if (!isPassed && !isCancelled) {
         val remaining = formatRemainingTimeUntil(scheduled, delay, referenceTime)
         if (remaining != "--") "in $remaining" else null
     } else null
+    val relativeText = relativeCandidate.takeIf { showRelative }
 
     val relAlpha by animateFloatAsState(
         targetValue = if (relativeText != null) 1f else 0f,
@@ -358,8 +110,8 @@ private fun StopTimePair(
     )
 
     // Keep the last non-null relativeText so the fade-out still renders the old string
-    var lastRelativeText by remember { mutableStateOf(relativeText) }
-    if (relativeText != null) lastRelativeText = relativeText
+    var lastRelativeText by remember { mutableStateOf(relativeCandidate) }
+    if (relativeCandidate != null) lastRelativeText = relativeCandidate
 
     // Box keeps both states always laid out — only alpha changes, layout never moves
     Box(contentAlignment = Alignment.CenterEnd) {
@@ -369,8 +121,7 @@ private fun StopTimePair(
         ) {
             Text(
                 text = scheduled,
-                style = MaterialTheme.typography.bodySmall,
-                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                 fontWeight = if (isNext && !isDelayed && !isEarly && !isCancelled) FontWeight.SemiBold else FontWeight.Normal,
                 color = when {
                     isCancelled          -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
@@ -383,16 +134,14 @@ private fun StopTimePair(
             if (isEarly) {
                 Text(
                     text = displayActual,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                     fontWeight = FontWeight.Bold,
                     color = rainbowColor()
                 )
             } else {
                 Text(
                     text = displayActual,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                     fontWeight = if (isDelayed || isNext) FontWeight.Bold else FontWeight.Normal,
                     color = when {
                         isCancelled             -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
@@ -407,8 +156,7 @@ private fun StopTimePair(
         Text(
             text = lastRelativeText ?: "",
             modifier = Modifier.alpha(relAlpha),
-            style = MaterialTheme.typography.bodySmall,
-            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
             fontWeight = FontWeight.Bold,
             color = when {
                 isDelayed && delay >= 5 -> MaterialTheme.colorScheme.error
@@ -424,6 +172,7 @@ fun JourneyScreen(
     osmData: OsmTrackData,
     pois: List<PoiItem>,
     isMockMode: Boolean = false,
+    reducedMotion: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     var showRelative by remember { mutableStateOf(false) }
@@ -438,6 +187,13 @@ fun JourneyScreen(
     val listState = rememberLazyListState()
     val isScrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 } }
 
+    // Strecke-Seite im Material-3-Expressive-Stil (App-Farben/Typo bleiben)
+    MaterialExpressiveTheme(
+        colorScheme = MaterialTheme.colorScheme,
+        typography = MaterialTheme.typography,
+        shapes = MaterialTheme.shapes,
+        motionScheme = MotionScheme.expressive()
+    ) {
     Box(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer)) {
         LazyColumn(
             state = listState,
@@ -455,21 +211,17 @@ fun JourneyScreen(
             }
             item(key = "card_stops") {
                 if (status.stops.isNotEmpty()) {
-                    AppCard(modifier = Modifier.fillMaxWidth()) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(0.dp)
-                        ) {
-                            status.stops.forEachIndexed { index, stop ->
-                                TimelineStopRow(
-                                    stop = stop,
-                                    isFirst = index == 0,
-                                    isLast = index == status.stops.lastIndex,
-                                    showRelative = showRelative,
-                                    referenceTime = referenceTime
-                                )
-                            }
-                        }
+                    AppCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.extraLargeIncreased
+                    ) {
+                        StopTimeline(
+                            status = status,
+                            showRelative = showRelative,
+                            referenceTime = referenceTime,
+                            reducedMotion = reducedMotion,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)
+                        )
                     }
                 } else {
                     Text(stringResource(R.string.stops_none))
@@ -485,7 +237,7 @@ fun JourneyScreen(
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                CircularProgressIndicator()
+                                LoadingIndicator()
                             }
                         }
                     }
@@ -594,6 +346,7 @@ fun JourneyScreen(
             }
         }
         if (isScrolled) HorizontalDivider()
+    }
     }
 }
 

@@ -877,7 +877,7 @@ private fun JourneyDetailSheet(
                         label = stringResource(R.string.journeys_menu_share_link),
                         onClick = onShareLink
                     )
-                } else {
+                } else if (!journey.isDemo) {
                     DetailActionRow(
                         icon = Icons.Default.CloudUpload,
                         label = stringResource(R.string.journeys_menu_upload),

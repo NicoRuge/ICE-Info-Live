@@ -3,6 +3,7 @@ package com.nruge.iceinfo.ui
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.GpsFixed
@@ -24,6 +25,7 @@ fun RecordJourneyDialog(
     status: TrainStatus,
     isRecording: Boolean,
     traewellingConnected: Boolean,
+    onTargetStopChange: (String?) -> Unit,
     onRecord: (recordGps: Boolean) -> Unit,
     onCheckIn: (exitStop: TrainStop) -> Unit,
     onDismiss: () -> Unit
@@ -37,16 +39,11 @@ fun RecordJourneyDialog(
 
     var recordGps by remember { mutableStateOf(false) }
 
-    // Ausstiegs-Kandidaten: kommende, nicht ausgefallene Halte (Fallback: alle)
+    // Ausstiegs-Kandidaten: kommende, nicht ausgefallene Halte — dieselbe Liste wie im
+    // Ausstiegs-Picker auf dem Home-Screen. Die Auswahl ist bewusst kein lokaler State,
+    // sondern status.targetStopEva, damit Dialog und Home-Screen synchron bleiben.
     val exitOptions = status.stops.filter { !it.passed && !it.isCancelled }
-        .ifEmpty { status.stops.filter { !it.isCancelled } }
-    // Auswahl über die stabile evaNr merken, damit der 5-s-Status-Refresh sie nicht
-    // zurücksetzt; der Halt wird jeweils aus den aktuellen Optionen abgeleitet.
-    var selectedExitEva by remember {
-        mutableStateOf(status.targetStopEva ?: exitOptions.lastOrNull()?.evaNr)
-    }
-    val selectedExit = exitOptions.firstOrNull { it.evaNr == selectedExitEva }
-        ?: exitOptions.lastOrNull()
+    val selectedExit = exitOptions.firstOrNull { it.evaNr == status.targetStopEva }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -81,6 +78,11 @@ fun RecordJourneyDialog(
                         text = stringResource(R.string.record_dialog_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
+                    )
+                    ExitStopPicker(
+                        options = exitOptions,
+                        selected = selectedExit,
+                        onSelect = onTargetStopChange
                     )
                     if (isRecording) {
                         Row(
@@ -125,8 +127,16 @@ fun RecordJourneyDialog(
                             }
                             Switch(checked = recordGps, onCheckedChange = { recordGps = it })
                         }
+                        if (selectedExit == null) {
+                            Text(
+                                text = stringResource(R.string.record_exit_required),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
                         Button(
                             onClick = { onRecord(recordGps) },
+                            enabled = selectedExit != null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Icon(Icons.Default.FiberManualRecord, contentDescription = null,
@@ -145,33 +155,6 @@ fun RecordJourneyDialog(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
-                        var expanded by remember { mutableStateOf(false) }
-                        Box {
-                            OutlinedButton(
-                                onClick = { expanded = true },
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(
-                                    text = selectedExit?.name
-                                        ?: stringResource(R.string.checkin_exit_label),
-                                    modifier = Modifier.weight(1f),
-                                    textAlign = TextAlign.Start,
-                                    maxLines = 1
-                                )
-                                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
-                            }
-                            DropdownMenu(
-                                expanded = expanded,
-                                onDismissRequest = { expanded = false }
-                            ) {
-                                exitOptions.forEach { stop ->
-                                    DropdownMenuItem(
-                                        text = { Text(stop.name) },
-                                        onClick = { selectedExitEva = stop.evaNr; expanded = false }
-                                    )
-                                }
-                            }
-                        }
                         Button(
                             onClick = { selectedExit?.let(onCheckIn) },
                             enabled = selectedExit != null,
@@ -192,6 +175,61 @@ fun RecordJourneyDialog(
             }
         }
     )
+}
+
+@Composable
+private fun ExitStopPicker(
+    options: List<TrainStop>,
+    selected: TrainStop?,
+    onSelect: (String?) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(
+            onClick = { expanded = true },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(Icons.Default.Train, contentDescription = null,
+                modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = selected?.name ?: stringResource(R.string.checkin_exit_label),
+                modifier = Modifier.weight(1f),
+                textAlign = TextAlign.Start,
+                maxLines = 1
+            )
+            Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            options.forEach { stop ->
+                DropdownMenuItem(
+                    text = {
+                        Row(
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(stop.name)
+                            Text(
+                                stop.scheduledArrival,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    },
+                    leadingIcon = {
+                        if (stop.evaNr == selected?.evaNr) {
+                            Icon(Icons.Default.Check, contentDescription = null)
+                        }
+                    },
+                    onClick = { onSelect(stop.evaNr); expanded = false }
+                )
+            }
+        }
+    }
 }
 
 @Composable

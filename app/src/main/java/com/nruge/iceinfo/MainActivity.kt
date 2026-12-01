@@ -642,6 +642,7 @@ class MainActivity : ComponentActivity() {
                         status = trainStatus,
                         isRecording = isRecording,
                         traewellingConnected = traewellingAccount != null,
+                        onTargetStopChange = { viewModel.setTargetStop(it) },
                         onRecord = { recordGps -> viewModel.startRecording(recordGps) },
                         onCheckIn = { exitStop ->
                             coroutineScope.launch {

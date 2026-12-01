@@ -172,6 +172,9 @@
     <string name="home_target_title">Your destination</string>
     <string name="home_no_target">No destination chosen</string>
     <string name="home_next_stop_title">Next Stop</string>
+    <string name="home_speed_unit">km/h</string>
+    <string name="home_speed_vmax">Vmax %1$d km/h</string>
+    <string name="home_speed_standing">Train stopped</string>
     <string name="home_coach_map_title">Coach Layout</string>
     <string name="home_coach_map_subtitle">Sectors at %1$s</string>
     <string name="coach_closed">Closed</string>
@@ -302,6 +305,7 @@
     <string name="record_item_distance">Kilometers travelled</string>
     <string name="record_item_punctuality">Punctuality</string>
     <string name="record_gps_title">Record GPS track</string>
+    <string name="record_exit_required">Choose your exit stop first to record this journey.</string>
     <string name="record_gps_subtitle">Uses the train\'s GPS (not your phone\'s) · GPX export available</string>
     <string name="record_confirm">Record</string>
     <string name="record_decline">No, thanks</string>
@@ -336,6 +340,11 @@
     <string name="service_facilities">Facilities</string>
     <string name="service_source">Source: DB StaDa &amp; FaSta (CC BY 4.0)</string>
     <string name="service_out_of_order">Out of order</string>
+    <string name="service_station_overline">Station</string>
+    <string name="service_summary_active">%1$d working</string>
+    <string name="service_summary_broken">%1$d out of order</string>
+    <string name="service_group_count">%1$d/%2$d working</string>
+    <string name="service_static_desc">Available according to station data</string>
     <string name="facility_elevator">Elevators</string>
     <string name="facility_escalator">Escalators</string>
     <string name="facility_toilet">Toilets</string>
