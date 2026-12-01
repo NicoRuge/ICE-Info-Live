@@ -88,6 +88,11 @@ object StatsRepository {
     /** Liefert bei Erfolg den Server-Hash der Fahrt (auch bei erneutem Teilen), sonst null. */
     suspend fun shareJourney(context: Context, journey: SavedJourney): String? =
         withContext(Dispatchers.IO) {
+            // Beispielfahrten würden die öffentliche Statistik verfälschen
+            if (journey.isDemo) {
+                Log.w("StatsRepository", "shareJourney: Demo-Fahrt ${journey.id} wird nicht geteilt")
+                return@withContext null
+            }
             try {
                 val response = client.post(JOURNEYS_URL) {
                     header(HttpHeaders.Authorization, "Bearer ${BuildConfig.STATS_API_TOKEN}")

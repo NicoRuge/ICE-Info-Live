@@ -42,6 +42,16 @@ import androidx.compose.material.icons.filled.Train
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Wc
 import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.graphics.shapes.RoundedPolygon
+import com.nruge.iceinfo.sampleTrainStatus
+import com.nruge.iceinfo.ui.theme.ICEInfoTheme
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -116,6 +126,13 @@ fun ServiceScreen(
         }
     }
 
+    // Bahnhof-Seite im Material-3-Expressive-Stil (App-Farben/Typo bleiben)
+    MaterialExpressiveTheme(
+        colorScheme = MaterialTheme.colorScheme,
+        typography = MaterialTheme.typography,
+        shapes = MaterialTheme.shapes,
+        motionScheme = MotionScheme.expressive()
+    ) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -129,7 +146,7 @@ fun ServiceScreen(
             serviceStation.isLoading -> Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
-            ) { CircularProgressIndicator() }
+            ) { LoadingIndicator() }
             serviceStation.error != null -> ServiceErrorState(message = serviceStation.error)
             else -> StationFacilitiesContent(station = serviceStation)
         }
@@ -153,6 +170,7 @@ fun ServiceScreen(
                 }
             )
         }
+    }
     }
 }
 
@@ -256,6 +274,28 @@ private fun SearchOverlay(
     }
 }
 
+/** Icon in einer Material-Expressive-Form (Cookie, Burst …). */
+@Composable
+private fun ShapeIcon(
+    icon: ImageVector,
+    polygon: RoundedPolygon,
+    containerColor: Color,
+    contentColor: Color,
+    size: androidx.compose.ui.unit.Dp = 48.dp,
+    iconSize: androidx.compose.ui.unit.Dp = 24.dp
+) {
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(polygon.toShape())
+            .background(containerColor),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(iconSize))
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ServiceEmptyState(
     targetStop: TrainStop?,
@@ -268,17 +308,20 @@ private fun ServiceEmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            Icons.Default.Search,
-            contentDescription = null,
-            modifier = Modifier.size(52.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        ShapeIcon(
+            icon = Icons.Default.Search,
+            polygon = MaterialShapes.Cookie12Sided,
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            size = 112.dp,
+            iconSize = 48.dp
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(24.dp))
         Text(
             stringResource(R.string.service_select_station_title),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(8.dp))
         Text(
@@ -291,15 +334,16 @@ private fun ServiceEmptyState(
             Spacer(Modifier.height(24.dp))
             Button(
                 onClick = { onLoadTrainStation(targetStop.evaNr, targetStop.name) },
-                shape = MaterialTheme.shapes.extraLarge
+                contentPadding = ButtonDefaults.MediumContentPadding,
+                modifier = Modifier.heightIn(min = ButtonDefaults.MediumContainerHeight)
             ) {
                 Icon(
                     Icons.Default.MyLocation,
                     contentDescription = null,
-                    modifier = Modifier.size(ButtonDefaults.IconSize)
+                    modifier = Modifier.size(ButtonDefaults.MediumIconSize)
                 )
                 Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                Text(targetStop.name)
+                Text(targetStop.name, style = MaterialTheme.typography.titleMedium)
             }
         }
     }
@@ -307,20 +351,27 @@ private fun ServiceEmptyState(
 
 @Composable
 private fun ServiceErrorState(message: String) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                Icons.Default.Warning,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.error
+            ShapeIcon(
+                icon = Icons.Default.Warning,
+                polygon = MaterialShapes.SoftBurst,
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                size = 96.dp,
+                iconSize = 40.dp
             )
-            Spacer(Modifier.height(8.dp))
-            Text(message, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(16.dp))
+            Text(
+                message,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StationFacilitiesContent(station: StationInfo) {
     val groupedLive = station.liveFacilities
@@ -332,181 +383,283 @@ private fun StationFacilitiesContent(station: StationInfo) {
     val isScrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 } }
 
     Box(modifier = Modifier.fillMaxSize()) {
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item(key = "station_hero") {
+                StationHeroCard(station)
+            }
+
+            groupedLive.forEach { (type, facilities) ->
+                item(key = type.name) {
+                    FacilityTypeCard(type = type, facilities = facilities)
+                }
+            }
+
+            if (station.staticFacilities.isNotEmpty()) {
+                item(key = "static") {
+                    StaticFacilitiesCard(station.staticFacilities)
+                }
+            }
+
+            item(key = "source") {
+                Text(
+                    text = stringResource(R.string.service_source),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                )
+            }
+        }
+        if (isScrolled) HorizontalDivider()
+    }
+}
+
+/** Kopfkarte: Bahnhofsname + Gesamtstatus der Live-Anlagen. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StationHeroCard(station: StationInfo) {
+    val total = station.liveFacilities.size
+    val active = station.liveFacilities.count { it.status == FacilityStatus.ACTIVE }
+    val broken = total - active
+    val onContainer = MaterialTheme.colorScheme.onPrimaryContainer
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLargeIncreased,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = onContainer
+        )
     ) {
-        item {
-            Text(
-                text = stringResource(R.string.service_station_title, station.name),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-        }
-
-        groupedLive.forEach { (type, facilities) ->
-            stickyHeader(key = "header_${type.name}") {
-                StickyServiceHeader(listState, "header_${type.name}") {
-                    FacilitySectionHeader(icon = type.icon(), title = type.label())
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                ShapeIcon(
+                    icon = Icons.Default.Train,
+                    polygon = MaterialShapes.Cookie9Sided,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    size = 60.dp,
+                    iconSize = 30.dp
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.service_station_overline),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = onContainer.copy(alpha = 0.7f)
+                    )
+                    Text(
+                        text = station.name,
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
-            item(key = type.name) {
-                FacilityTypeGroup(type = type, facilities = facilities, showHeader = false)
-            }
-        }
-
-        if (station.staticFacilities.isNotEmpty()) {
-            stickyHeader(key = "static_header") {
-                StickyServiceHeader(listState, "static_header") {
-                    FacilitySectionHeader(title = stringResource(R.string.service_facilities))
-                }
-            }
-            item(key = "static") {
+            if (total > 0) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    station.staticFacilities.forEach { type ->
-                        StaticFacilityChip(type = type)
+                    StatusPill(
+                        icon = Icons.Default.CheckCircle,
+                        text = stringResource(R.string.service_summary_active, active),
+                        container = successContainer(),
+                        content = onSuccessContainer()
+                    )
+                    if (broken > 0) {
+                        StatusPill(
+                            icon = Icons.Default.Warning,
+                            text = stringResource(R.string.service_summary_broken, broken),
+                            container = MaterialTheme.colorScheme.errorContainer,
+                            content = MaterialTheme.colorScheme.onErrorContainer
+                        )
                     }
                 }
             }
         }
-
-        item {
-            Text(
-                text = stringResource(R.string.service_source),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp)
-            )
-        }
     }
-    if (isScrolled) HorizontalDivider()
-    } // Box
 }
 
 @Composable
-private fun StickyServiceHeader(
-    listState: LazyListState,
-    headerKey: String,
-    content: @Composable () -> Unit
-) {
-    val isStuck by remember(headerKey) {
-        derivedStateOf {
-            val idx = listState.layoutInfo.visibleItemsInfo
-                .firstOrNull { it.key == headerKey }?.index ?: return@derivedStateOf false
-            listState.firstVisibleItemIndex > idx
+private fun StatusPill(icon: ImageVector, text: String, container: Color, content: Color) {
+    Surface(shape = CircleShape, color = container) {
+        Row(
+            modifier = Modifier.padding(start = 10.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(18.dp))
+            Text(text, style = MaterialTheme.typography.labelLarge, color = content, fontWeight = FontWeight.SemiBold)
         }
-    }
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                if (isStuck) MaterialTheme.colorScheme.surfaceContainer
-                else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0f)
-            )
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-    ) {
-        content()
     }
 }
 
+/**
+ * Eine Karte je Anlagentyp. Die Kopf-Form zeigt den Status auf einen Blick:
+ * ruhiger Cookie = alles in Betrieb, "Burst" in Fehlerfarbe = Störung.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FacilityTypeGroup(type: FacilityType, facilities: List<StationFacility>, showHeader: Boolean = true) {
+private fun FacilityTypeCard(type: FacilityType, facilities: List<StationFacility>) {
     val active = facilities.filter { it.status == FacilityStatus.ACTIVE }
     val broken = facilities.filter { it.status != FacilityStatus.ACTIVE }
+    val hasBroken = broken.isNotEmpty()
+    val colors = MaterialTheme.colorScheme
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (showHeader) FacilitySectionHeader(icon = type.icon(), title = type.label())
-
-        if (active.isNotEmpty()) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+    AppCard(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                active.forEach { facility ->
-                    Surface(
-                        shape = CircleShape,
-                        color = successContainer()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = type.icon(),
-                                contentDescription = null,
-                                tint = onSuccessContainer(),
-                                modifier = Modifier.size(18.dp)
-                            )
-                            if (facility.label.isNotBlank()) {
-                                Text(
-                                    text = facility.label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = onSuccessContainer()
+                ShapeIcon(
+                    icon = type.icon(),
+                    polygon = if (hasBroken) MaterialShapes.SoftBurst else MaterialShapes.Cookie6Sided,
+                    containerColor = if (hasBroken) colors.errorContainer else colors.secondaryContainer,
+                    contentColor = if (hasBroken) colors.onErrorContainer else colors.onSecondaryContainer,
+                    size = 44.dp,
+                    iconSize = 22.dp
+                )
+                Text(
+                    text = type.label(),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = stringResource(R.string.service_group_count, active.size, facilities.size),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (hasBroken) colors.error else onSuccessContainer(),
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+
+            if (active.isNotEmpty()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    active.forEach { facility ->
+                        Surface(shape = CircleShape, color = successContainer()) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.CheckCircle,
+                                    contentDescription = null,
+                                    tint = onSuccessContainer(),
+                                    modifier = Modifier.size(16.dp)
                                 )
+                                if (facility.label.isNotBlank()) {
+                                    Text(
+                                        text = facility.label,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = onSuccessContainer()
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
-        }
 
-        broken.forEach { facility ->
-            AppCard(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+            broken.forEach { facility ->
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = colors.errorContainer.copy(alpha = 0.55f),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        modifier = Modifier.size(44.dp)
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = type.icon(),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = facility.label,
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Medium
+                        Icon(
+                            imageVector = Icons.Default.Warning,
+                            contentDescription = null,
+                            tint = colors.error,
+                            modifier = Modifier.size(20.dp)
                         )
-                        if (facility.description.isNotEmpty()) {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = facility.description,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                text = facility.label.ifBlank { type.label() },
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Medium,
+                                color = colors.onErrorContainer
                             )
+                            if (facility.description.isNotEmpty()) {
+                                Text(
+                                    text = facility.description,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.onErrorContainer.copy(alpha = 0.8f)
+                                )
+                            }
                         }
-                    }
-                    Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.errorContainer
-                    ) {
                         Text(
                             text = stringResource(R.string.service_out_of_order),
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            color = colors.error
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Statische Ausstattung (ohne Live-Status) als Chip-Sammlung in einer Karte. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StaticFacilitiesCard(types: List<FacilityType>) {
+    val colors = MaterialTheme.colorScheme
+    AppCard(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                ShapeIcon(
+                    icon = Icons.Default.Info,
+                    polygon = MaterialShapes.Cookie4Sided,
+                    containerColor = colors.tertiaryContainer,
+                    contentColor = colors.onTertiaryContainer,
+                    size = 44.dp,
+                    iconSize = 22.dp
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.service_facilities), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(R.string.service_static_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant
+                    )
+                }
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                types.forEach { type -> StaticFacilityChip(type) }
             }
         }
     }
@@ -514,10 +667,7 @@ private fun FacilityTypeGroup(type: FacilityType, facilities: List<StationFacili
 
 @Composable
 private fun StaticFacilityChip(type: FacilityType) {
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.secondaryContainer
-    ) {
+    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -525,7 +675,7 @@ private fun StaticFacilityChip(type: FacilityType) {
         ) {
             Icon(
                 imageVector = type.icon(),
-                contentDescription = type.label(),
+                contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.size(18.dp)
             )
@@ -535,29 +685,6 @@ private fun StaticFacilityChip(type: FacilityType) {
                 color = MaterialTheme.colorScheme.onSecondaryContainer
             )
         }
-    }
-}
-
-@Composable
-private fun FacilitySectionHeader(title: String, icon: ImageVector? = null) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-        }
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Bold
-        )
     }
 }
 
@@ -587,3 +714,59 @@ private fun FacilityType.label(): String = when (this) {
     FacilityType.BIKE_PARKING     -> stringResource(R.string.facility_bike_parking)
     FacilityType.WAITING_ROOM     -> stringResource(R.string.facility_waiting_room)
 }
+
+// ── Previews (Android Studio) ───────────────────────────────────────────────
+
+private val previewStation = StationInfo(
+    evaNr = "8000152",
+    name = "Hannover Hbf",
+    liveFacilities = listOf(
+        StationFacility("1", FacilityType.ELEVATOR, "Gleis 1/2", FacilityStatus.ACTIVE),
+        StationFacility("2", FacilityType.ELEVATOR, "Gleis 3/4", FacilityStatus.INACTIVE, "Wartungsarbeiten bis 14:00"),
+        StationFacility("3", FacilityType.ELEVATOR, "Gleis 5/6", FacilityStatus.ACTIVE),
+        StationFacility("4", FacilityType.ELEVATOR, "Gleis 7/8", FacilityStatus.ACTIVE),
+        StationFacility("5", FacilityType.ESCALATOR, "Ausgang Ernst-August-Platz", FacilityStatus.ACTIVE),
+        StationFacility("6", FacilityType.ESCALATOR, "Gleis 11/12", FacilityStatus.ACTIVE)
+    ),
+    staticFacilities = listOf(
+        FacilityType.TOILET, FacilityType.WIFI, FacilityType.INFO_DESK,
+        FacilityType.PARKING, FacilityType.BIKE_PARKING, FacilityType.WAITING_ROOM
+    )
+)
+
+@Composable
+private fun ServicePreviewFrame(station: StationInfo?, dark: Boolean = false) {
+    ICEInfoTheme(darkTheme = dark) {
+        ServiceScreen(
+            status = sampleTrainStatus,
+            serviceStation = station,
+            searchResults = emptyList(),
+            onSearchQueryChange = {},
+            onStationSelect = {},
+            onLoadTrainStation = { _, _ -> }
+        )
+    }
+}
+
+@Preview(name = "Bahnhof", showBackground = true, widthDp = 400, heightDp = 900)
+@Composable
+private fun ServiceScreenPreview() = ServicePreviewFrame(previewStation)
+
+@Preview(
+    name = "Bahnhof – Dark",
+    showBackground = true,
+    widthDp = 400,
+    heightDp = 900,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES
+)
+@Composable
+private fun ServiceScreenDarkPreview() = ServicePreviewFrame(previewStation, dark = true)
+
+@Preview(name = "Bahnhof – leer", showBackground = true, widthDp = 400, heightDp = 700)
+@Composable
+private fun ServiceScreenEmptyPreview() = ServicePreviewFrame(null)
+
+@Preview(name = "Bahnhof – Fehler", showBackground = true, widthDp = 400, heightDp = 500)
+@Composable
+private fun ServiceScreenErrorPreview() =
+    ServicePreviewFrame(StationInfo(evaNr = "1", name = "X", error = "Keine Daten verfügbar"))

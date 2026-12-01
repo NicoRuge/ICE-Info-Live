@@ -144,7 +144,8 @@ fun AppNavigation(
                 status = trainStatus,
                 osmData = osmData,
                 pois = pois,
-                isMockMode = isMockMode
+                isMockMode = isMockMode,
+                reducedMotion = reducedMotion
             )
             Screen.Service -> ServiceScreen(
                 status = trainStatus,

@@ -142,7 +142,7 @@ fun InfoDialog(onDismiss: () -> Unit) {
             InfoSection {
                 InfoRow(
                     icon = Icons.Default.Favorite,
-                    headline = "Für Jan und Marek"
+                    headline = "Für Jan"
                 )
             }
         }

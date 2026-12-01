@@ -61,6 +61,11 @@ internal val changelog = listOf(
         version = "6.4",
         newFeatures = listOf(
             "„Meine Fahrten“ überarbeitet: Fahrtkarten sind jetzt aufgeräumt und übersichtlich)"
+        ),
+        fixes = listOf(
+            "Zum Aufzeichnen einer Fahrt muss jetzt ein Ausstieg gewählt sein",
+            "Das Sharepic beim Tippen auf die Live-Geschwindigkeit wurde überarbeitet.",
+            "Ausstiegserkennung bei der Fahrtaufzeichnung weiter verbessert."
         )
     ),
     ChangelogEntry(

@@ -152,12 +152,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val trainType: String,
         val trainNumber: String,
         val originStation: String,
-        val destinationEvaNr: String,
-        val destinationStation: String,
+        // Ziel ist veränderlich: Wählt der Nutzer während der Aufzeichnung einen anderen
+        // Ausstieg, zieht die Aufzeichnung mit (siehe setTargetStop).
+        var destinationEvaNr: String,
+        var destinationStation: String,
         val date: String,
         val departureTime: String,
         val originDistanceFromStart: Int,
-        val destinationDistanceFromStart: Int,
+        var destinationDistanceFromStart: Int,
         val stopsCount: Int,
         val recordGps: Boolean = false,
         val startMs: Long = System.currentTimeMillis(),
@@ -165,7 +167,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val trackPoints: MutableList<TrackPoint> = mutableListOf(),
         var topSpeedKmh: Int = 0,
         // Letzter bekannter Stand für Offline-Abschluss ohne Zug-WLAN
-        val destinationScheduledArrivalMs: Long = 0L,
+        var destinationScheduledArrivalMs: Long = 0L,
         var lastDelayMinutes: Int = 0,
         var lastPassedCount: Int = 0,
         var lastDistanceFromStart: Int = 0,
@@ -258,6 +260,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         SettingsManager.setTargetStopEva(getApplication(), eva)
         _trainStatus.value = _trainStatus.value.copy(targetStopEva = eva)
         updateWidget(_trainStatus.value)
+        retargetRecording(eva)
 
         lastConnectionsFetchMs = 0L
         viewModelScope.launch {
@@ -540,9 +543,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val status = _trainStatus.value
         if (!status.isConnected) return
         if (_isRecording.value) return
-        val targetEva = status.targetStopEva
-        val destinationStop = targetEva?.let { eva -> status.stops.find { it.evaNr == eva && !it.passed } }
-            ?: status.stops.lastOrNull()
+        // Ohne gewählten (noch kommenden) Ausstieg keine Aufzeichnung — der Dialog sperrt
+        // den Button bereits, das hier ist die Absicherung.
+        val targetEva = status.targetStopEva ?: return
+        val destinationStop = status.stops.find { it.evaNr == targetEva && !it.passed && !it.isCancelled }
+            ?: return
         val originStop = status.stops.lastOrNull { it.passed }
             ?: status.stops.firstOrNull()
         _isRecording.value = true
@@ -551,16 +556,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             trainType = status.trainType,
             trainNumber = status.trainNumber,
             originStation = originStop?.name ?: "Unbekannt",
-            destinationEvaNr = destinationStop?.evaNr ?: "",
-            destinationStation = destinationStop?.name ?: status.destination,
+            destinationEvaNr = destinationStop.evaNr,
+            destinationStation = destinationStop.name,
             date = LocalDate.now().format(dateFormatter),
             departureTime = originStop?.actualDeparture?.ifEmpty { originStop.scheduledDeparture } ?: "",
             originDistanceFromStart = originStop?.distanceFromStart ?: 0,
-            destinationDistanceFromStart = destinationStop?.distanceFromStart ?: 0,
+            destinationDistanceFromStart = destinationStop.distanceFromStart,
             stopsCount = status.stops.count { !it.passed && !it.isCancelled },
             recordGps = recordGps,
-            destinationScheduledArrivalMs = destinationStop?.scheduledArrivalMs ?: 0L,
-            lastDelayMinutes = destinationStop?.delayMinutes ?: 0,
+            destinationScheduledArrivalMs = destinationStop.scheduledArrivalMs,
+            lastDelayMinutes = destinationStop.delayMinutes,
             lastDistanceFromStart = originStop?.distanceFromStart ?: 0,
             tzn = status.tzn,
             series = status.series,
@@ -586,6 +591,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             trackPointCount = 0,
             recordGps = rec.recordGps
         )
+    }
+
+    /**
+     * Überträgt einen neu gewählten Ausstieg auf die laufende Aufzeichnung. Ohne das
+     * behielt die Aufzeichnung das Ziel vom Start — lag das vor dem neuen Ausstieg,
+     * endete sie automatisch dort, also einen (oder mehrere) Halte zu früh.
+     * "Kein Ausstieg" (null) lässt das bisherige Ziel bestehen.
+     */
+    private fun retargetRecording(eva: String?) {
+        val rec = activeRecording ?: return
+        if (eva == null || eva == rec.destinationEvaNr) return
+        val stop = _trainStatus.value.stops
+            .find { it.evaNr == eva && !it.passed && !it.isCancelled } ?: return
+        rec.destinationEvaNr = stop.evaNr
+        rec.destinationStation = stop.name
+        rec.destinationDistanceFromStart = stop.distanceFromStart
+        rec.destinationScheduledArrivalMs = stop.scheduledArrivalMs
+        rec.lastDelayMinutes = stop.delayMinutes
+        _liveRecording.value = _liveRecording.value?.copy(destinationStation = stop.name)
+        maybeCheckpoint(force = true)
     }
 
     fun declineRecording() {
@@ -755,16 +780,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
             val lastPassedStop = status.stops.lastOrNull { it.passed }
             val nextStop = status.stops.firstOrNull { it.isNext }
+            // Gewählter Ausstieg hat Vorrang: Ist er bereits passiert oder der nächste
+            // Halt, steigt der Nutzer genau dort aus — egal ob die Positions-Heuristik
+            // unten das Erreichen schon erkennt (Poll-Ausfall beim Einfahren, Zug rollt
+            // noch, actualArrival noch leer …). Nur wenn der Nutzer VOR seinem Ausstieg
+            // speichert (Pläne geändert), greift die Heuristik.
+            val chosenIdx = status.stops.indexOfFirst { it.evaNr == rec.destinationEvaNr }
+            val nextIdx = status.stops.indexOfFirst { it.isNext }
+            val chosenReached = chosenIdx >= 0 &&
+                (status.stops[chosenIdx].passed || (nextIdx in 0..chosenIdx && status.stops
+                    .subList(nextIdx, chosenIdx).none { !it.isCancelled }))
             // Beim manuellen Speichern steht der Zug in aller Regel im Ausstiegsbahnhof.
             // Die ICE-API markiert einen Halt aber erst als "passed", wenn der Zug dort
             // wieder abfährt (an Endbahnhöfen nie) — dann liefert lastPassed noch die
             // Station davor. Hat der Zug den nächsten Halt bereits erreicht (Position dort
             // erreicht ODER Zug hält mit gesetzter Ist-Ankunft), gilt DIESER als Ausstieg.
-            val reachedNext = nextStop != null && (
+            val reachedNext = chosenReached || (nextStop != null && (
                 nextStop.distanceFromStart in 1..status.actualPosition ||
                 (status.speed == 0 && nextStop.actualArrival.isNotEmpty())
-            )
-            val exitStop = if (reachedNext) nextStop else lastPassedStop
+            ))
+            val exitStop = if (chosenReached) status.stops[chosenIdx]
+                else if (reachedNext) nextStop else lastPassedStop
             val currentDistanceFromStart = exitStop?.distanceFromStart
                 ?: status.stops.firstOrNull()?.distanceFromStart ?: 0
             val distanceKm = (currentDistanceFromStart - rec.originDistanceFromStart) / 1000
@@ -794,7 +830,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 topSpeedKmh = rec.topSpeedKmh,
                 avgSpeedKmh = avgSpeed,
                 durationMinutes = durationMinutes,
-                stopsCount = if (reachedNext) passedCount + 1 else passedCount,
+                stopsCount = if (reachedNext && exitStop?.passed != true) passedCount + 1 else passedCount,
                 recordedGps = rec.recordGps,
                 trackPoints = rec.trackPoints.toList(),
                 tzn = rec.tzn,
