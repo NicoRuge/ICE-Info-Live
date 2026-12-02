@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "iceinfo-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "/Users/nicoruge/Documents/GitHub/ICEinfo.de", "run", "dev", "--", "--port", "8765", "--strictPort"],
+      "port": 8765
+    },
+    {
+      "name": "iceinfo-web-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "/Users/nicoruge/Documents/GitHub/ICEinfo.de", "run", "preview", "--", "--host", "--port", "4173", "--strictPort"],
+      "port": 4173
+    }
+  ]
+}

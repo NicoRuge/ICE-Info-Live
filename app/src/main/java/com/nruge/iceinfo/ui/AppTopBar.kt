@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nruge.iceinfo.R
+import com.nruge.iceinfo.model.ConnectionState
 import com.nruge.iceinfo.util.SettingsManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -42,12 +43,8 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppTopBar(
-    isMockMode: Boolean,
-    isConnected: Boolean,
-    isOnTrainWifi: Boolean,
-    isReconnecting: Boolean = false,
+    connectionState: ConnectionState,
     serviceRunning: Boolean,
-    showPrideBadge: Boolean = false,
     isRecording: Boolean = false,
     onSaveRecording: () -> Unit = {},
     onCancelRecording: () -> Unit = {},
@@ -64,7 +61,8 @@ fun AppTopBar(
     showScrollDivider: Boolean = true,
     scrollBehavior: TopAppBarScrollBehavior? = null
 ) {
-    val apiUnreachable = isOnTrainWifi && !isConnected && !isMockMode
+    val isMockMode = connectionState == ConnectionState.DEMO
+    val hasData = connectionState.hasData
     val barContainerColor = MaterialTheme.colorScheme.surfaceContainer
     val barContentColor = MaterialTheme.colorScheme.onSurface
     val scrolledFraction = scrollBehavior?.state?.overlappedFraction ?: 0f
@@ -83,12 +81,9 @@ fun AppTopBar(
     Column {
         CenterAlignedTopAppBar(
         title = {
-            when {
-                isMockMode     -> ConnectionStatusBadge(state = ConnectionState.DEMO)
-                isReconnecting -> ConnectionStatusBadge(state = ConnectionState.RECONNECTING)
-                apiUnreachable -> ConnectionStatusBadge(state = ConnectionState.OFFLINE)
-                isConnected    -> ConnectionStatusBadge(state = ConnectionState.LIVE)
-                else           -> {}
+            // Ohne Zug-WLAN kein Badge (NoWifiScreen erklärt den Zustand selbst)
+            if (connectionState != ConnectionState.NO_TRAIN_WIFI) {
+                ConnectionStatusBadge(state = connectionState)
             }
         },
         navigationIcon = {
@@ -168,7 +163,7 @@ fun AppTopBar(
             if (isRecording) {
                 RecordingAction(onSave = onSaveRecording, onCancel = onCancelRecording)
             }
-            if (isConnected || isMockMode) {
+            if (hasData) {
                 IconButton(onClick = onToggleService) {
                     Icon(
                         imageVector = if (serviceRunning) Icons.Default.NotificationsActive else Icons.Default.Notifications,
@@ -185,7 +180,7 @@ fun AppTopBar(
                 onDismissRequest = { menuExpanded = false },
                 containerColor = MaterialTheme.colorScheme.surface
             ) {
-                if ((isConnected || isMockMode) && onShareTrip != null) {
+                if (hasData && onShareTrip != null) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.share_trip_cd)) },
                         onClick = { onShareTrip(); menuExpanded = false },
@@ -312,8 +307,6 @@ private fun RecordingAction(onSave: () -> Unit, onCancel: () -> Unit) {
     }
 }
 
-private enum class ConnectionState { LIVE, DEMO, RECONNECTING, OFFLINE }
-
 @Composable
 private fun ConnectionStatusBadge(state: ConnectionState) {
     val infiniteTransition = rememberInfiniteTransition(label = "connection")
@@ -378,7 +371,8 @@ private fun ConnectionStatusBadge(state: ConnectionState) {
                     color = Color(0xFFFFA726)
                 )
             }
-            ConnectionState.OFFLINE -> {
+            ConnectionState.NO_TRAIN_WIFI -> {}
+            ConnectionState.API_UNREACHABLE -> {
                 Icon(
                     imageVector = Icons.Default.WifiOff,
                     contentDescription = null,

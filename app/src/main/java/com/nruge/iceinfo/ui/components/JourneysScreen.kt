@@ -13,12 +13,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.AirlineSeatReclineNormal
@@ -54,6 +53,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.nruge.iceinfo.R
 import com.nruge.iceinfo.model.LiveRecordingState
@@ -70,6 +70,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun JourneysScreen(
     journeys: List<SavedJourney>,
@@ -160,6 +161,13 @@ fun JourneysScreen(
         )
     }
 
+    // Fahrten-Seite im Material-3-Expressive-Stil (App-Farben/Typo bleiben)
+    MaterialExpressiveTheme(
+        colorScheme = MaterialTheme.colorScheme,
+        typography = MaterialTheme.typography,
+        shapes = MaterialTheme.shapes,
+        motionScheme = MotionScheme.expressive()
+    ) {
     Box(
         modifier = modifier.fillMaxSize()
     ) {
@@ -179,47 +187,39 @@ fun JourneysScreen(
             enter = fadeIn(),
             exit = fadeOut()
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                JourneysHeader(
-                    journeyCount = journeys.size,
-                    hasTracks = hasTracks,
-                    hasJourneys = journeys.isNotEmpty(),
-                    onShowAllTracks = { showAllTracks = true },
-                    onShowStats = { showStats = true },
-                    onImport = launchImport,
-                    onExport = launchExport
-                )
-                // Scroll-Trennlinie an der echten Abrisskante (unter den Header-Buttons);
-                // die TopBar-Variante ist für diesen Screen deaktiviert (MainActivity).
-                val listState = rememberLazyListState()
-                val dividerAlpha by animateFloatAsState(
-                    targetValue = if (listState.canScrollBackward) 1f else 0f,
-                    label = "journeysScrollDivider"
-                )
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = dividerAlpha)
-                )
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(
-                        start = 16.dp, end = 16.dp,
-                        bottom = if (isConnected) 88.dp else 12.dp
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    if (liveRecording != null) {
-                        item(key = "live") {
-                            LiveJourneyCard(live = liveRecording)
-                        }
-                    }
-                    items(journeys, key = { it.id }) { journey ->
-                        JourneyCard(
-                            journey = journey,
-                            onDelete = { onDeleteJourney(journey.id) },
-                            onUpdate = onUpdateJourney
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = 16.dp, end = 16.dp, top = 8.dp,
+                    bottom = if (isConnected) 88.dp else 12.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                item(key = "header") {
+                    JourneysHeader(
+                        journeys = journeys,
+                        hasTracks = hasTracks,
+                        onShowAllTracks = { showAllTracks = true },
+                        onShowStats = { showStats = true },
+                        onImport = launchImport,
+                        onExport = launchExport
+                    )
+                }
+                if (liveRecording != null) {
+                    item(key = "live") {
+                        LiveJourneyCard(
+                            live = liveRecording,
+                            modifier = Modifier.animateItem()
                         )
                     }
+                }
+                items(journeys, key = { it.id }) { journey ->
+                    JourneyCard(
+                        journey = journey,
+                        onDelete = { onDeleteJourney(journey.id) },
+                        onUpdate = onUpdateJourney,
+                        modifier = Modifier.animateItem()
+                    )
                 }
             }
         }
@@ -241,32 +241,75 @@ fun JourneysScreen(
         }
 
     }
+    } // MaterialExpressiveTheme
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * Hero-Karte über der Fahrtenliste (scrollt mit): Anzahl, Gesamtstrecke und
+ * Gesamtdauer, darunter die Aktionen als Expressive-Buttons mit Form-Morph.
+ */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun JourneysHeader(
-    journeyCount: Int,
+    journeys: List<SavedJourney>,
     hasTracks: Boolean,
-    hasJourneys: Boolean,
     onShowAllTracks: () -> Unit,
     onShowStats: () -> Unit,
     onImport: () -> Unit,
     onExport: () -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 20.dp, end = 12.dp, top = 8.dp)
-    ) {
-        Text(
-            text = pluralStringResource(R.plurals.journeys_count, journeyCount, journeyCount),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+    val onContainer = MaterialTheme.colorScheme.onPrimaryContainer
+    val totalKm = journeys.sumOf { it.distanceKm }
+    val totalMinutes = journeys.sumOf { it.durationMinutes }
+    val hasJourneys = journeys.isNotEmpty()
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLargeIncreased,
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = onContainer
+            )
+        ) {
+            Row(
+                modifier = Modifier.padding(20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                ShapeIcon(
+                    icon = Icons.Default.Route,
+                    polygon = MaterialShapes.Cookie9Sided,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    size = 60.dp,
+                    iconSize = 30.dp
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = pluralStringResource(R.plurals.journeys_count, journeys.size, journeys.size),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    if (hasJourneys) {
+                        Text(
+                            text = stringResource(
+                                R.string.journeys_hero_summary,
+                                java.text.NumberFormat.getIntegerInstance().format(totalKm),
+                                formatDuration(totalMinutes)
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = onContainer.copy(alpha = 0.8f)
+                        )
+                    }
+                }
+            }
+        }
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             HeaderActionButton(
                 icon = Icons.Default.BarChart,
@@ -294,6 +337,7 @@ private fun JourneysHeader(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun HeaderActionButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
@@ -301,10 +345,11 @@ private fun HeaderActionButton(
     onClick: () -> Unit,
     enabled: Boolean = true
 ) {
-    TextButton(
+    FilledTonalButton(
         onClick = onClick,
         enabled = enabled,
-        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+        shapes = ButtonDefaults.shapes(),
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
     ) {
         Icon(
             imageVector = icon,
@@ -316,37 +361,42 @@ private fun HeaderActionButton(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun JourneysEmptyState(
     onImport: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier,
+        modifier = modifier.padding(horizontal = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            imageVector = Icons.Default.HistoryToggleOff,
-            contentDescription = null,
-            modifier = Modifier.size(64.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+        ShapeIcon(
+            icon = Icons.Default.HistoryToggleOff,
+            polygon = MaterialShapes.Cookie12Sided,
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            size = 112.dp,
+            iconSize = 48.dp
         )
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(24.dp))
         Text(
             text = stringResource(R.string.journeys_empty_title),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = stringResource(R.string.journeys_empty_text),
             style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(modifier = Modifier.height(16.dp))
-        TextButton(onClick = onImport) {
+        Spacer(modifier = Modifier.height(24.dp))
+        FilledTonalButton(onClick = onImport, shapes = ButtonDefaults.shapes()) {
             Icon(
                 imageVector = Icons.Default.FileDownload,
                 contentDescription = null,
@@ -358,11 +408,13 @@ private fun JourneysEmptyState(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun JourneyCard(
     journey: SavedJourney,
     onDelete: () -> Unit,
-    onUpdate: (SavedJourney) -> Unit = {}
+    onUpdate: (SavedJourney) -> Unit = {},
+    modifier: Modifier = Modifier
 ) {
     var showDetail by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -438,6 +490,10 @@ private fun JourneyCard(
                         }
                     }
                 ) {
+                    if (isSharingStats) {
+                        LoadingIndicator(modifier = Modifier.size(24.dp))
+                        Spacer(Modifier.width(8.dp))
+                    }
                     Text(stringResource(if (isSharingStats) R.string.journeys_share_stats_sending else R.string.journeys_share_stats_confirm))
                 }
             },
@@ -484,9 +540,9 @@ private fun JourneyCard(
 
     Surface(
         onClick = { showDetail = true },
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = MaterialTheme.shapes.extraLargeIncreased,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier.padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 16.dp),
@@ -499,14 +555,15 @@ private fun JourneyCard(
                 // Header: train + date + status glyphs
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Surface(
-                        shape = MaterialTheme.shapes.small,
+                        shape = CircleShape,
                         color = MaterialTheme.colorScheme.primaryContainer
                     ) {
                         Text(
                             text = "${journey.trainType} ${journey.trainNumber}",
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
+                            fontStyle = FontStyle.Italic,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
@@ -553,7 +610,7 @@ private fun JourneyCard(
                 ) {
                     Text(
                         text = journey.originStation,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f, fill = false)
                     )
@@ -565,7 +622,7 @@ private fun JourneyCard(
                     )
                     Text(
                         text = journey.destinationStation,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f, fill = false)
                     )
@@ -588,7 +645,7 @@ private fun JourneyCard(
                         DelayBadge(delayMinutes = journey.delayMinutes)
                     } else {
                         Surface(
-                            shape = MaterialTheme.shapes.extraSmall,
+                            shape = CircleShape,
                             color = MaterialTheme.colorScheme.secondaryContainer
                         ) {
                             Text(
@@ -647,7 +704,7 @@ private fun JourneyDetailSheet(
             // Header: train + date + status glyphs
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
-                    shape = MaterialTheme.shapes.small,
+                    shape = CircleShape,
                     color = MaterialTheme.colorScheme.primaryContainer
                 ) {
                     Text(
@@ -679,9 +736,9 @@ private fun JourneyDetailSheet(
             if (journey.name.isNotBlank()) {
                 Text(
                     text = journey.name,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
 
@@ -692,7 +749,7 @@ private fun JourneyDetailSheet(
             ) {
                 Text(
                     text = journey.originStation,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f, fill = false)
                 )
@@ -704,7 +761,7 @@ private fun JourneyDetailSheet(
                 )
                 Text(
                     text = journey.destinationStation,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f, fill = false)
                 )
@@ -727,7 +784,7 @@ private fun JourneyDetailSheet(
                     DelayBadge(delayMinutes = journey.delayMinutes)
                 } else {
                     Surface(
-                        shape = MaterialTheme.shapes.extraSmall,
+                        shape = CircleShape,
                         color = MaterialTheme.colorScheme.secondaryContainer
                     ) {
                         Text(
@@ -902,6 +959,7 @@ private fun JourneyDetailSheet(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DetailActionRow(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
@@ -912,16 +970,26 @@ private fun DetailActionRow(
     val color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     Surface(
         onClick = onClick,
+        shape = MaterialTheme.shapes.large,
         color = Color.Transparent
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp),
+                .padding(vertical = 6.dp, horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Icon(imageVector = icon, contentDescription = null, tint = color)
+            ShapeIcon(
+                icon = icon,
+                polygon = if (destructive) MaterialShapes.SoftBurst else MaterialShapes.Cookie4Sided,
+                containerColor = if (destructive) MaterialTheme.colorScheme.errorContainer
+                    else MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = if (destructive) MaterialTheme.colorScheme.onErrorContainer
+                    else MaterialTheme.colorScheme.onSecondaryContainer,
+                size = 40.dp,
+                iconSize = 20.dp
+            )
             Text(text = label, style = MaterialTheme.typography.bodyLarge, color = color)
         }
     }
@@ -1088,19 +1156,20 @@ private fun StatChip(
     label: String
 ) {
     Surface(
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceVariant
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             icon?.invoke()
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer
             )
         }
     }
@@ -1122,7 +1191,7 @@ private fun formatElapsed(startMs: Long, nowMs: Long): String {
 }
 
 @Composable
-private fun LiveJourneyCard(live: LiveRecordingState) {
+private fun LiveJourneyCard(live: LiveRecordingState, modifier: Modifier = Modifier) {
     // Sekundengenauer Ticker
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
@@ -1145,9 +1214,9 @@ private fun LiveJourneyCard(live: LiveRecordingState) {
     )
 
     Surface(
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = MaterialTheme.shapes.extraLargeIncreased,
         color = MaterialTheme.colorScheme.primaryContainer,
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
@@ -1157,7 +1226,7 @@ private fun LiveJourneyCard(live: LiveRecordingState) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Pulsierender LIVE-Badge
                 Surface(
-                    shape = MaterialTheme.shapes.small,
+                    shape = CircleShape,
                     color = MaterialTheme.colorScheme.error.copy(alpha = 0.15f)
                 ) {
                     Row(
@@ -1181,13 +1250,14 @@ private fun LiveJourneyCard(live: LiveRecordingState) {
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Surface(
-                    shape = MaterialTheme.shapes.small,
+                    shape = CircleShape,
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
                 ) {
                     Text(
                         text = "${live.trainType} ${live.trainNumber}",
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                        fontStyle = FontStyle.Italic,
+                        style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -1207,7 +1277,7 @@ private fun LiveJourneyCard(live: LiveRecordingState) {
             ) {
                 Text(
                     text = live.originStation,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f, fill = false)
                 )
@@ -1219,7 +1289,7 @@ private fun LiveJourneyCard(live: LiveRecordingState) {
                 )
                 Text(
                     text = live.destinationStation,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f, fill = false)
                 )

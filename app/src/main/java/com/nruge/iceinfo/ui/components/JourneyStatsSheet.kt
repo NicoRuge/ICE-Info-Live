@@ -1,5 +1,6 @@
 package com.nruge.iceinfo.ui.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,11 +16,22 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.Euro
+import androidx.compose.material.icons.filled.HourglassBottom
+import androidx.compose.material.icons.filled.Route
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,14 +39,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.graphics.shapes.RoundedPolygon
 import com.nruge.iceinfo.R
 import com.nruge.iceinfo.model.SavedJourney
 import com.nruge.iceinfo.util.IceUtils
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun JourneyStatsSheet(
     journeys: List<SavedJourney>,
@@ -60,6 +75,13 @@ fun JourneyStatsSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
     ) {
+        // Sheet im Material-3-Expressive-Stil (App-Farben/Typo bleiben)
+        MaterialExpressiveTheme(
+            colorScheme = MaterialTheme.colorScheme,
+            typography = MaterialTheme.typography,
+            shapes = MaterialTheme.shapes,
+            motionScheme = MotionScheme.expressive()
+        ) {
         Column(
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
@@ -69,44 +91,44 @@ fun JourneyStatsSheet(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 20.dp, end = 12.dp, top = 4.dp, bottom = 8.dp),
+                    .padding(start = 20.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = stringResource(R.string.journeys_stats),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
-                IconButton(onClick = onDismiss) {
+                FilledTonalIconButton(onClick = onDismiss, shapes = IconButtonDefaults.shapes()) {
                     Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
                 }
             }
 
-            // ── Jahresfilter ──────────────────────────────────────────────
+            // ── Jahresfilter (Expressive-Toggle-Buttons) ──────────────────
             if (years.size > 1) {
                 LazyRow(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 8.dp),
+                        .padding(bottom = 12.dp),
                     contentPadding = PaddingValues(horizontal = 20.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     item {
-                        FilterChip(
-                            selected = selectedYear == null,
-                            onClick = { selectedYear = null },
-                            label = { Text(stringResource(R.string.journeys_filter_all)) }
-                        )
+                        ToggleButton(
+                            checked = selectedYear == null,
+                            onCheckedChange = { selectedYear = null },
+                            shapes = ToggleButtonDefaults.shapes()
+                        ) { Text(stringResource(R.string.journeys_filter_all)) }
                     }
                     items(years) { year ->
-                        FilterChip(
-                            selected = selectedYear == year,
-                            onClick = {
+                        ToggleButton(
+                            checked = selectedYear == year,
+                            onCheckedChange = {
                                 selectedYear = if (selectedYear == year) null else year
                             },
-                            label = { Text(year) }
-                        )
+                            shapes = ToggleButtonDefaults.shapes()
+                        ) { Text(year) }
                     }
                 }
             }
@@ -115,26 +137,21 @@ fun JourneyStatsSheet(
                 modifier = Modifier.padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                // ── Hero: Fahrten + Kilometer ─────────────────────────────
+                StatsHeroCard(count = stats.count, totalKm = stats.totalKm)
+
                 // ── Highlights ────────────────────────────────────────────
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     HighlightCard(
-                        label = stringResource(R.string.stats_journeys),
-                        value = "${stats.count}",
-                        modifier = Modifier.weight(1f)
-                    )
-                    HighlightCard(
-                        label = stringResource(R.string.stats_kilometers),
-                        value = "%,d km".format(stats.totalKm).replace(',', '.'),
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    HighlightCard(
+                        icon = Icons.Default.Schedule,
+                        polygon = MaterialShapes.Cookie6Sided,
                         label = stringResource(R.string.stats_time_on_train),
                         value = formatMinutes(stats.totalMinutes),
                         modifier = Modifier.weight(1f)
                     )
                     HighlightCard(
+                        icon = Icons.Default.HourglassBottom,
+                        polygon = MaterialShapes.SoftBurst,
                         label = stringResource(R.string.stats_total_delay),
                         value = formatMinutes(stats.totalDelayMinutes),
                         emphasize = stats.totalDelayMinutes > 0,
@@ -143,11 +160,15 @@ fun JourneyStatsSheet(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     HighlightCard(
+                        icon = Icons.Default.CheckCircle,
+                        polygon = MaterialShapes.Cookie4Sided,
                         label = stringResource(R.string.stats_punctuality),
                         value = stats.punctualityPercent?.let { "$it %" } ?: "–",
                         modifier = Modifier.weight(1f)
                     )
                     HighlightCard(
+                        icon = Icons.Default.Eco,
+                        polygon = MaterialShapes.Clover4Leaf,
                         label = stringResource(R.string.stats_co2_saved),
                         value = formatCo2(stats.co2SavedKg),
                         modifier = Modifier.weight(1f)
@@ -155,6 +176,8 @@ fun JourneyStatsSheet(
                 }
                 stats.totalSpentEuro?.let { spent ->
                     HighlightCard(
+                        icon = Icons.Default.Euro,
+                        polygon = MaterialShapes.Cookie9Sided,
                         label = stringResource(R.string.stats_spent),
                         value = "%.2f €".format(spent).replace('.', ','),
                         modifier = Modifier.fillMaxWidth()
@@ -164,6 +187,8 @@ fun JourneyStatsSheet(
                 // ── Rekorde ───────────────────────────────────────────────
                 stats.topSpeedJourney?.let { j ->
                     RecordCard(
+                        icon = Icons.Default.Speed,
+                        polygon = MaterialShapes.Burst,
                         label = stringResource(R.string.stats_top_speed),
                         value = "${j.topSpeedKmh} km/h",
                         detail = "${j.trainType} ${j.trainNumber} · ${j.date}"
@@ -171,6 +196,8 @@ fun JourneyStatsSheet(
                 }
                 stats.longestJourney?.let { j ->
                     RecordCard(
+                        icon = Icons.Default.Route,
+                        polygon = MaterialShapes.Cookie9Sided,
                         label = stringResource(R.string.stats_longest_journey),
                         value = "${j.distanceKm} km",
                         detail = "${j.originStation} → ${j.destinationStation} · ${j.date}"
@@ -192,6 +219,8 @@ fun JourneyStatsSheet(
                 // ── Meistgefahrene Strecke ────────────────────────────────
                 stats.topRoute?.let { (origin, destination, count) ->
                     RecordCard(
+                        icon = Icons.Default.Star,
+                        polygon = MaterialShapes.Sunny,
                         label = stringResource(R.string.stats_top_route),
                         value = "$origin → $destination",
                         detail = "$count×",
@@ -202,68 +231,147 @@ fun JourneyStatsSheet(
 
             Spacer(modifier = Modifier.navigationBarsPadding().height(16.dp))
         }
+        } // MaterialExpressiveTheme
     }
 }
 
 // ── UI-Bausteine ─────────────────────────────────────────────────────────────
 
+/** Große Primärkarte oben: Anzahl Fahrten + Gesamtkilometer. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun StatsHeroCard(count: Int, totalKm: Int) {
+    val onContainer = MaterialTheme.colorScheme.onPrimaryContainer
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLargeIncreased,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = onContainer
+        )
+    ) {
+        Row(
+            modifier = Modifier.padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            ShapeIcon(
+                icon = Icons.Default.BarChart,
+                polygon = MaterialShapes.Cookie9Sided,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                size = 60.dp,
+                iconSize = 30.dp
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "%,d km".format(totalKm).replace(',', '.'),
+                    style = MaterialTheme.typography.displaySmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1
+                )
+                Text(
+                    text = pluralStringResource(R.plurals.journeys_count, count, count),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = onContainer.copy(alpha = 0.8f)
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun HighlightCard(
+    icon: ImageVector,
+    polygon: RoundedPolygon,
     label: String,
     value: String,
     modifier: Modifier = Modifier,
     emphasize: Boolean = false
 ) {
     Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = modifier
     ) {
-        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = if (emphasize) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.onSurface
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            ShapeIcon(
+                icon = icon,
+                polygon = polygon,
+                containerColor = if (emphasize) MaterialTheme.colorScheme.errorContainer
+                    else MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = if (emphasize) MaterialTheme.colorScheme.onErrorContainer
+                    else MaterialTheme.colorScheme.onSecondaryContainer,
+                size = 36.dp,
+                iconSize = 18.dp
             )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Column {
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = if (emphasize) MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1
+                )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
 
 @Composable
 private fun RecordCard(
+    icon: ImageVector,
+    polygon: RoundedPolygon,
     label: String,
     value: String,
     detail: String,
     valueStyle: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.titleLarge
 ) {
     Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            ShapeIcon(
+                icon = icon,
+                polygon = polygon,
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                size = 48.dp,
+                iconSize = 24.dp
             )
-            Text(
-                text = value,
-                style = valueStyle,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = detail,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = value,
+                    style = valueStyle,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = detail,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
@@ -276,47 +384,57 @@ private fun KmBarSection(
     if (entries.isEmpty()) return
     val maxKm = entries.maxOf { it.second }.coerceAtLeast(1)
 
+    // Balken wachsen beim Öffnen/Filtern mit Expressive-Federung auf
+    var revealed by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { revealed = true }
+
     Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold
             )
             entries.forEach { (label, km) ->
+                val fraction by animateFloatAsState(
+                    targetValue = if (revealed) km.toFloat() / maxKm else 0f,
+                    animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
+                    label = "kmBar"
+                )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.width(110.dp),
                         maxLines = 1
                     )
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(8.dp)
+                            .height(12.dp)
+                            .background(
+                                MaterialTheme.colorScheme.surfaceContainerHighest,
+                                shape = CircleShape
+                            )
                     ) {
                         Box(
                             modifier = Modifier
-                                .fillMaxWidth(km.toFloat() / maxKm)
-                                .height(8.dp)
-                                .background(
-                                    MaterialTheme.colorScheme.primary,
-                                    shape = MaterialTheme.shapes.extraSmall
-                                )
+                                .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                                .height(12.dp)
+                                .background(MaterialTheme.colorScheme.primary, shape = CircleShape)
                         )
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = "$km km",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

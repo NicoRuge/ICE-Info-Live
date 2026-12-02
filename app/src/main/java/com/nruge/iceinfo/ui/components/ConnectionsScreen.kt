@@ -3,7 +3,6 @@ package com.nruge.iceinfo.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
@@ -11,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DirectionsTransit
+import androidx.compose.material.icons.filled.TransferWithinAStation
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.animation.core.animateFloatAsState
@@ -31,7 +31,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nruge.iceinfo.R
 import com.nruge.iceinfo.model.ConnectingTrain
@@ -39,8 +41,11 @@ import com.nruge.iceinfo.model.Departure
 import com.nruge.iceinfo.model.TrainStatus
 import com.nruge.iceinfo.ui.theme.onSuccessContainer
 import com.nruge.iceinfo.ui.theme.onWarningContainer
+import com.nruge.iceinfo.ui.theme.successContainer
+import com.nruge.iceinfo.ui.theme.warningContainer
 import com.nruge.iceinfo.ui.theme.rainbowColor
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ConnectionsScreen(
     status: TrainStatus,
@@ -83,6 +88,13 @@ fun ConnectionsScreen(
     val listState = rememberLazyListState()
     val isScrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 } }
 
+    // Anschluss-Seite im Material-3-Expressive-Stil (App-Farben/Typo bleiben)
+    MaterialExpressiveTheme(
+        colorScheme = MaterialTheme.colorScheme,
+        typography = MaterialTheme.typography,
+        shapes = MaterialTheme.shapes,
+        motionScheme = MotionScheme.expressive()
+    ) {
     Box(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer)) {
     LazyColumn(
         state = listState,
@@ -95,13 +107,45 @@ fun ConnectionsScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Station header
+        // Station header (Hero-Karte)
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLargeIncreased,
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            ) {
+            Row(
+                modifier = Modifier.padding(20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+            ShapeIcon(
+                icon = Icons.Default.TransferWithinAStation,
+                polygon = MaterialShapes.Cookie9Sided,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                size = 60.dp,
+                iconSize = 30.dp
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
                 Text(
-                    text = stringResource(R.string.connections_header, stationName),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
+                    text = stringResource(R.string.connections_overline),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                )
+                Text(
+                    text = stationName,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
                 val stop = targetStop ?: status.stops.firstOrNull { !it.passed }
                 if (stop != null && stop.scheduledArrival.isNotEmpty()) {
@@ -122,17 +166,17 @@ fun ConnectionsScreen(
                         ) {
                             Text(
                                 text = stringResource(R.string.connections_arrival, stop.scheduledArrival),
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.bodyMedium,
                                 color = if (isDelayed)
-                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                                    MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.5f)
                                 else
-                                    MaterialTheme.colorScheme.onSurfaceVariant,
+                                    MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
                                 textDecoration = if (isDelayed) TextDecoration.LineThrough else TextDecoration.None
                             )
                             if (isDelayed) {
                                 Text(
                                     text = displayTime,
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = if (stop.delayMinutes < 0) rainbowColor()
                                     else if (stop.delayMinutes >= 5) MaterialTheme.colorScheme.error
@@ -143,7 +187,7 @@ fun ConnectionsScreen(
                         Text(
                             text = relativeArrival ?: "",
                             modifier = Modifier.alpha(headerRelAlpha),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = when {
                                 stop.delayMinutes < 0  -> rainbowColor()
@@ -154,106 +198,85 @@ fun ConnectionsScreen(
                     }
                 }
             }
+            } // Row
+            } // Card
         }
 
         if (connections.isEmpty() && departures.isEmpty()) {
             item {
-                Text(
-                    text = stringResource(R.string.connections_none),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 32.dp, start = 16.dp, end = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    ShapeIcon(
+                        icon = Icons.Default.DirectionsTransit,
+                        polygon = MaterialShapes.Cookie12Sided,
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        size = 96.dp,
+                        iconSize = 40.dp
+                    )
+                    Text(
+                        text = stringResource(R.string.connections_none),
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
 
         if (reachable.isNotEmpty()) {
-            stickyHeader(key = "header_reachable") {
-                StickyConnectionHeader(listState, "header_reachable") {
-                    ConnectionSectionHeader(Icons.Default.CheckCircle, stringResource(R.string.connections_section_reachable), onSuccessContainer())
-                }
-            }
             item(key = "group_reachable") {
-                ConnectionGroup(reachable) { conn -> ConnectionCardContent(conn, showRelative, referenceTime) }
+                ConnectionSection(reachable, Icons.Default.CheckCircle, stringResource(R.string.connections_section_reachable), successContainer(), onSuccessContainer(), MaterialShapes.Cookie6Sided) { conn -> ConnectionCardContent(conn, showRelative, referenceTime) }
             }
         }
 
         if (tight.isNotEmpty()) {
-            stickyHeader(key = "header_tight") {
-                StickyConnectionHeader(listState, "header_tight") {
-                    ConnectionSectionHeader(Icons.Default.Warning, stringResource(R.string.connections_section_tight), onWarningContainer())
-                }
-            }
             item(key = "group_tight") {
-                ConnectionGroup(tight) { conn -> ConnectionCardContent(conn, showRelative, referenceTime) }
+                ConnectionSection(tight, Icons.Default.Warning, stringResource(R.string.connections_section_tight), warningContainer(), onWarningContainer(), MaterialShapes.SoftBurst) { conn -> ConnectionCardContent(conn, showRelative, referenceTime) }
             }
         }
 
         if (missed.isNotEmpty()) {
-            stickyHeader(key = "header_missed") {
-                StickyConnectionHeader(listState, "header_missed") {
-                    ConnectionSectionHeader(Icons.Default.Cancel, stringResource(R.string.connections_section_missed), MaterialTheme.colorScheme.error)
-                }
-            }
             item(key = "group_missed") {
-                ConnectionGroup(missed) { conn -> ConnectionCardContent(conn, showRelative, referenceTime) }
+                ConnectionSection(missed, Icons.Default.Cancel, stringResource(R.string.connections_section_missed), MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer, MaterialShapes.Burst) { conn -> ConnectionCardContent(conn, showRelative, referenceTime) }
             }
         }
 
         if (!useDepartureBoard && departures.isNotEmpty()) {
-            stickyHeader(key = "header_departures") {
-                StickyConnectionHeader(listState, "header_departures") {
-                    ConnectionSectionHeader(Icons.Default.DirectionsTransit, stringResource(R.string.connections_section_departures))
-                }
-            }
             item(key = "group_departures") {
-                ConnectionGroup(departures) { dep -> DepartureCardContent(dep, showRelative, referenceTime) }
+                ConnectionSection(departures, Icons.Default.DirectionsTransit, stringResource(R.string.connections_section_departures), MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer, MaterialShapes.Cookie4Sided) { dep -> DepartureCardContent(dep, showRelative, referenceTime) }
             }
         }
 
         if (useDepartureBoard && boardEntries.isNotEmpty()) {
             if (!hasTransferInfo) {
                 // Keine Ankunfts-/Abfahrtszeiten in Epoch-Form → flache Abfahrtstafel
-                stickyHeader(key = "header_dep_board") {
-                    StickyConnectionHeader(listState, "header_dep_board") {
-                        ConnectionSectionHeader(Icons.Default.DirectionsTransit, stringResource(R.string.connections_section_departures_board))
-                    }
-                }
                 item(key = "group_dep_board") {
-                    ConnectionGroup(departures) { dep -> DepartureCardContent(dep, showRelative, referenceTime) }
+                    ConnectionSection(departures, Icons.Default.DirectionsTransit, stringResource(R.string.connections_section_departures_board), MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer, MaterialShapes.Cookie4Sided) { dep -> DepartureCardContent(dep, showRelative, referenceTime) }
                 }
             } else {
                 if (depReachable.isNotEmpty()) {
-                    stickyHeader(key = "header_dep_reachable") {
-                        StickyConnectionHeader(listState, "header_dep_reachable") {
-                            ConnectionSectionHeader(Icons.Default.CheckCircle, stringResource(R.string.connections_section_reachable), onSuccessContainer())
-                        }
-                    }
                     item(key = "group_dep_reachable") {
-                        ConnectionGroup(depReachable) { (dep, transfer) ->
+                        ConnectionSection(depReachable, Icons.Default.CheckCircle, stringResource(R.string.connections_section_reachable), successContainer(), onSuccessContainer(), MaterialShapes.Cookie6Sided) { (dep, transfer) ->
                             DepartureCardContent(dep, showRelative, referenceTime, transferMinutes = transfer)
                         }
                     }
                 }
                 if (depTight.isNotEmpty()) {
-                    stickyHeader(key = "header_dep_tight") {
-                        StickyConnectionHeader(listState, "header_dep_tight") {
-                            ConnectionSectionHeader(Icons.Default.Warning, stringResource(R.string.connections_section_tight), onWarningContainer())
-                        }
-                    }
                     item(key = "group_dep_tight") {
-                        ConnectionGroup(depTight) { (dep, transfer) ->
+                        ConnectionSection(depTight, Icons.Default.Warning, stringResource(R.string.connections_section_tight), warningContainer(), onWarningContainer(), MaterialShapes.SoftBurst) { (dep, transfer) ->
                             DepartureCardContent(dep, showRelative, referenceTime, transferMinutes = transfer)
                         }
                     }
                 }
                 if (depMissed.isNotEmpty()) {
-                    stickyHeader(key = "header_dep_missed") {
-                        StickyConnectionHeader(listState, "header_dep_missed") {
-                            ConnectionSectionHeader(Icons.Default.Cancel, stringResource(R.string.connections_section_missed), MaterialTheme.colorScheme.error)
-                        }
-                    }
                     item(key = "group_dep_missed") {
-                        ConnectionGroup(depMissed) { (dep, transfer) ->
+                        ConnectionSection(depMissed, Icons.Default.Cancel, stringResource(R.string.connections_section_missed), MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer, MaterialShapes.Burst) { (dep, transfer) ->
                             DepartureCardContent(dep, showRelative, referenceTime, transferMinutes = transfer)
                         }
                     }
@@ -263,80 +286,59 @@ fun ConnectionsScreen(
     }
     if (isScrolled) HorizontalDivider()
     } // Box
+    } // MaterialExpressiveTheme
 }
 
+/**
+ * Eine Karte je Abschnitt (Erreichbar / Knapp / Verpasst / Abfahrten) — analog zu
+ * den Anlagen-Karten der Bahnhof-Seite: Kopfzeile mit Form-Icon in Statusfarbe,
+ * Titel und Anzahl, darunter die Verbindungen durch Linien getrennt.
+ */
 @Composable
-private fun ConnectionSectionHeader(
+private fun <T> ConnectionSection(
+    items: List<T>,
     icon: ImageVector,
     title: String,
-    tint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary
+    containerColor: androidx.compose.ui.graphics.Color,
+    contentColor: androidx.compose.ui.graphics.Color,
+    polygon: androidx.graphics.shapes.RoundedPolygon,
+    itemContent: @Composable (T) -> Unit
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-            tint = tint
-        )
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            color = tint,
-            fontWeight = FontWeight.Bold
-        )
-    }
-}
-
-@Composable
-private fun StickyConnectionHeader(
-    listState: LazyListState,
-    headerKey: String,
-    content: @Composable () -> Unit
-) {
-    val isStuck by remember(headerKey) {
-        derivedStateOf {
-            val idx = listState.layoutInfo.visibleItemsInfo
-                .firstOrNull { it.key == headerKey }?.index ?: return@derivedStateOf false
-            listState.firstVisibleItemIndex > idx
-        }
-    }
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                if (isStuck) MaterialTheme.colorScheme.surfaceContainer
-                else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0f)
+    AppCard(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge) {
+        Row(
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            ShapeIcon(
+                icon = icon,
+                polygon = polygon,
+                containerColor = containerColor,
+                contentColor = contentColor,
+                size = 44.dp,
+                iconSize = 22.dp
             )
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-    ) {
-        content()
-    }
-}
-
-@Composable
-private fun <T> ConnectionGroup(
-    items: List<T>,
-    containerColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.surface,
-    content: @Composable (T) -> Unit
-) {
-    Surface(
-        shape = MaterialTheme.shapes.extraLarge,
-        color = containerColor,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column {
-            items.forEachIndexed { index, item ->
-                content(item)
-                if (index < items.lastIndex) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                    )
-                }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = items.size.toString(),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        items.forEachIndexed { index, item ->
+            itemContent(item)
+            if (index < items.lastIndex) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
             }
         }
+        Spacer(Modifier.height(4.dp))
     }
 }
