@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Animation
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.ReportProblem
 import androidx.compose.material.icons.filled.DarkMode
@@ -43,11 +44,15 @@ import com.nruge.iceinfo.util.SettingsManager
 fun SettingsScreen(
     appTheme: AppTheme,
     onThemeChange: (AppTheme) -> Unit,
+    monochromeTheme: Boolean,
+    onToggleMonochromeTheme: (Boolean) -> Unit,
     isMockMode: Boolean,
     showDemoSpeed: Boolean,
     onToggleDemoSpeed: (Boolean) -> Unit,
     reducedMotion: Boolean,
     onToggleReducedMotion: (Boolean) -> Unit,
+    showTrainAnimation: Boolean,
+    onToggleTrainAnimation: (Boolean) -> Unit,
     language: String,
     onLanguageChange: (String) -> Unit,
     crashReportingEnabled: Boolean,
@@ -138,6 +143,16 @@ fun SettingsScreen(
                     }
                 }
             }
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_monochrome_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_monochrome_desc)) },
+                leadingContent = { Icon(Icons.Default.Contrast, contentDescription = null) },
+                trailingContent = {
+                    Switch(checked = monochromeTheme, onCheckedChange = onToggleMonochromeTheme)
+                },
+                colors = transparent,
+                modifier = Modifier.align(Alignment.Start)
+            )
         }
 
         if (isMockMode) {
@@ -176,6 +191,18 @@ fun SettingsScreen(
             leadingContent = { Icon(Icons.Default.Animation, contentDescription = null) },
             trailingContent = {
                 Switch(checked = reducedMotion, onCheckedChange = onToggleReducedMotion)
+            },
+            colors = transparent,
+            modifier = Modifier.align(Alignment.Start)
+        )
+
+        HorizontalDivider()
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.settings_train_animation_title)) },
+            supportingContent = { Text(stringResource(R.string.settings_train_animation_desc)) },
+            leadingContent = { Icon(Icons.Default.Train, contentDescription = null) },
+            trailingContent = {
+                Switch(checked = showTrainAnimation, onCheckedChange = onToggleTrainAnimation)
             },
             colors = transparent,
             modifier = Modifier.align(Alignment.Start)

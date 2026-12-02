@@ -8,6 +8,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -56,13 +57,17 @@ import kotlinx.coroutines.launch
 private const val DEFAULT_VMAX_KMH = 300
 
 /**
- * Hero-Karte der Home-Seite im Material-3-Expressive-Stil: fahrender Zug auf
- * Schienen, darunter Zugname/Baureihe und die Live-Geschwindigkeit als große
- * Zahl mit wellenförmigem Fortschrittsbalken (Anteil an Vmax).
+ * Hero-Karte der Home-Seite im Material-3-Expressive-Stil: optional fahrender Zug
+ * auf Schienen (Einstellung, Standard aus), darunter Zugname/Baureihe und die
+ * Live-Geschwindigkeit als große Zahl mit Tacho-Halbkreis (Anteil an Vmax).
  * Tippen auf die Geschwindigkeit kopiert die Share-Karte in die Zwischenablage.
  */
 @Composable
-fun TrainHeader(status: TrainStatus, reducedMotion: Boolean = false) {
+fun TrainHeader(
+    status: TrainStatus,
+    reducedMotion: Boolean = false,
+    showTrainAnimation: Boolean = false
+) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val motion = MaterialTheme.motionScheme
@@ -71,8 +76,9 @@ fun TrainHeader(status: TrainStatus, reducedMotion: Boolean = false) {
     var trackOffset by remember { mutableFloatStateOf(0f) }
     val currentStatus by rememberUpdatedState(status)
 
-    LaunchedEffect(reducedMotion) {
-        if (reducedMotion) {
+    LaunchedEffect(reducedMotion, showTrainAnimation) {
+        // Frame-Schleife nur, wenn die Schienen überhaupt sichtbar sind
+        if (reducedMotion || !showTrainAnimation) {
             trackOffset = 0f
             return@LaunchedEffect
         }
@@ -97,8 +103,8 @@ fun TrainHeader(status: TrainStatus, reducedMotion: Boolean = false) {
     }
 
     Column(modifier = Modifier.fillMaxWidth().padding(top = 5.dp)) {
-        // ── Schienen + Zug ──────────────────────────────────────────────
-        Box(
+        // ── Schienen + Zug (optional, Einstellungen) ────────────────────
+        if (showTrainAnimation) Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp)
@@ -254,7 +260,7 @@ fun TrainHeader(status: TrainStatus, reducedMotion: Boolean = false) {
     }
 }
 
-/** Große Geschwindigkeitsanzeige + wellenförmiger Balken (Anteil an Vmax). */
+/** Große Geschwindigkeitsanzeige + Tacho-Halbkreis (Anteil an Vmax). */
 @Composable
 private fun SpeedDisplay(
     status: TrainStatus,
@@ -279,10 +285,11 @@ private fun SpeedDisplay(
     val scope = rememberCoroutineScope()
     val spatial = motion.fastSpatialSpec<Float>()
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(modifier = Modifier.fillMaxWidth()) {
         Row(
             verticalAlignment = Alignment.Bottom,
             modifier = Modifier
+                .align(Alignment.CenterVertically)
                 .graphicsLayer {
                     scaleX = pressScale.value
                     scaleY = pressScale.value
@@ -316,43 +323,94 @@ private fun SpeedDisplay(
                     .padding(start = 8.dp)
                     .alignByBaseline()
             )
-            Spacer(Modifier.weight(1f))
-            if (status.speed == 0) {
-                Text(
-                    text = stringResource(R.string.home_speed_standing),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = onContainer.copy(alpha = 0.7f),
-                    modifier = Modifier.alignByBaseline()
-                )
-            }
         }
+        Spacer(Modifier.weight(1f))
+        SpeedGauge(
+            progress = progress,
+            vmax = vmax,
+            standing = status.speed == 0,
+            modifier = Modifier.align(Alignment.CenterVertically)
+        )
+    }
+}
 
-        val strokeWidth = with(LocalDensity.current) { 8.dp.toPx() }
-        val stroke = remember(strokeWidth) { Stroke(width = strokeWidth, cap = StrokeCap.Round) }
-        LinearWavyProgressIndicator(
-            progress = { progress },
+/**
+ * Kompakter Tacho rechts neben der Geschwindigkeit: Halbkreis-Skala mit Füllbogen
+ * und einer Nadel, die mit der (animiert hoch-/runterzählenden) Geschwindigkeit
+ * von 0 (links) bis Vmax (rechts) dreht.
+ */
+@Composable
+private fun SpeedGauge(
+    progress: Float,
+    vmax: Int,
+    standing: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val onContainer = MaterialTheme.colorScheme.onPrimaryContainer
+    val arcColor = MaterialTheme.colorScheme.primary
+    val trackColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.6f)
+    val needleColor = MaterialTheme.colorScheme.onPrimaryContainer
+    val strokeWidth = 6.dp
+    val hubRadius = 5.dp
+
+    Column(
+        modifier = modifier.width(96.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(20.dp),
-            color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.6f),
-            stroke = stroke,
-            trackStroke = stroke,
-            // Welle nur, wenn der Zug fährt — steht er, bleibt die Linie glatt
-            amplitude = { if (status.speed > 0 && !reducedMotion) 1f else 0f },
-            wavelength = 36.dp,
-            waveSpeed = if (reducedMotion) 0.dp else (12 + status.speed / 6).dp
-        )
+                .height(48.dp + hubRadius)
+        ) {
+            val sw = strokeWidth.toPx()
+            val stroke = Stroke(width = sw, cap = StrokeCap.Round)
+            // Kreismittelpunkt auf 48 dp, darunter Platz für die Nabe
+            val radius = size.width / 2 - sw / 2
+            val center = Offset(size.width / 2, sw / 2 + radius)
+            val arcTopLeft = Offset(center.x - radius, center.y - radius)
+            val arcSize = androidx.compose.ui.geometry.Size(radius * 2, radius * 2)
 
-        Row(modifier = Modifier.fillMaxWidth()) {
+            drawArc(trackColor, 180f, 180f, false, arcTopLeft, arcSize, style = stroke)
+            if (progress > 0f) {
+                drawArc(arcColor, 180f, 180f * progress, false, arcTopLeft, arcSize, style = stroke)
+            }
+
+            // Nadel: 0 → 180° (links), Vmax → 360° (rechts)
+            val angle = Math.PI.toFloat() * (1f + progress)
+            val needleLength = radius - sw * 1.5f
+            val tip = Offset(
+                center.x + needleLength * kotlin.math.cos(angle),
+                center.y + needleLength * kotlin.math.sin(angle)
+            )
+            drawLine(
+                color = needleColor,
+                start = center,
+                end = tip,
+                strokeWidth = 3.dp.toPx(),
+                cap = StrokeCap.Round
+            )
+            drawCircle(needleColor, radius = hubRadius.toPx(), center = center)
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text(
                 text = "0",
                 style = MaterialTheme.typography.labelSmall,
                 color = onContainer.copy(alpha = 0.6f)
             )
             Spacer(Modifier.weight(1f))
+            if (standing) {
+                Text(
+                    text = stringResource(R.string.home_speed_standing),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = onContainer.copy(alpha = 0.7f)
+                )
+                Spacer(Modifier.weight(1f))
+            }
             Text(
-                text = stringResource(R.string.home_speed_vmax, vmax),
+                text = vmax.toString(),
                 style = MaterialTheme.typography.labelSmall,
                 color = onContainer.copy(alpha = 0.6f)
             )
@@ -405,7 +463,7 @@ private fun TrainHeaderPreviewFrame(status: TrainStatus, dark: Boolean = false) 
                     .background(MaterialTheme.colorScheme.surfaceContainer)
                     .padding(16.dp)
             ) {
-                TrainHeader(status = status)
+                TrainHeader(status = status, showTrainAnimation = true)
             }
         }
     }

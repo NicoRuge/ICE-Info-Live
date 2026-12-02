@@ -227,11 +227,12 @@ class MainActivity : ComponentActivity() {
             val isMockMode: Boolean by viewModel.isMockMode.collectAsStateWithLifecycle()
             val demoSpeed: Int by viewModel.demoSpeed.collectAsStateWithLifecycle()
             val reducedMotion: Boolean by viewModel.reducedMotion.collectAsStateWithLifecycle()
+            val showTrainAnimation: Boolean by viewModel.showTrainAnimation.collectAsStateWithLifecycle()
             val connections: List<ConnectingTrain> by viewModel.connections.collectAsStateWithLifecycle()
             val departures: List<Departure> by viewModel.departures.collectAsStateWithLifecycle()
             val weather by viewModel.weather.collectAsStateWithLifecycle()
             val isWIFIonICEStatus: Boolean by viewModel.isWIFIonICE.collectAsStateWithLifecycle()
-            val isReconnecting: Boolean by viewModel.isReconnecting.collectAsStateWithLifecycle()
+            val connectionState: ConnectionState by viewModel.connectionState.collectAsStateWithLifecycle()
             val serviceStation by viewModel.serviceStation.collectAsStateWithLifecycle()
             val stationSearchResults by viewModel.stationSearchResults.collectAsStateWithLifecycle()
             val osmData by viewModel.osmData.collectAsStateWithLifecycle()
@@ -260,7 +261,11 @@ class MainActivity : ComponentActivity() {
                 AppTheme.SYSTEM -> isSystemInDarkTheme()
             }
 
-            ICEInfoTheme(darkTheme = isDark) {
+            var monochromeTheme by rememberSaveable {
+                mutableStateOf(com.nruge.iceinfo.util.SettingsManager.isMonochromeTheme(initialContext))
+            }
+
+            ICEInfoTheme(darkTheme = isDark, monochrome = monochromeTheme) {
                 val view = LocalView.current
                 val context = LocalContext.current
 
@@ -343,13 +348,17 @@ class MainActivity : ComponentActivity() {
                 var demoBackProgress by remember { mutableFloatStateOf(0f) }
                 var demoBackInProgress by remember { mutableStateOf(false) }
 
-                // NoWifiScreen auch zeigen, wenn WIFIonICE zwar verbunden ist, aber das
-                // Bordportal nichts liefert (dann mit entsprechender Meldung). Während einer
-                // laufenden Aufzeichnung bleibt die App in dem Fall sichtbar.
-                val noWifiOverlayVisible = !trainStatus.isConnected && !isMockMode
-                    && !isReconnecting
-                    && !(isWIFIonICEStatus && isRecording)
-                    && currentRoute != com.nruge.iceinfo.ui.Screen.Journeys.route
+                // NoWifiScreen ohne Zug-WLAN — und auch im Zug-WLAN, wenn das Bordportal
+                // nichts liefert (dann mit entsprechender Meldung). Ausnahmen: während einer
+                // laufenden Aufzeichnung im Zug-WLAN bleibt die App sichtbar, und das über das
+                // Top-Bar-Menü geöffnete Fahrten-Overlay ist bewusst offline erreichbar.
+                // (Der Fahrten-*Tab* im Pager ist keine Ausnahme mehr — sonst blieb man dort
+                // ohne Bottom-Navigation hängen.)
+                val noWifiOverlayVisible = when (connectionState) {
+                    ConnectionState.NO_TRAIN_WIFI -> !showJourneys
+                    ConnectionState.API_UNREACHABLE -> !showJourneys && !isRecording
+                    else -> false
+                }
 
                 Scaffold(
                     modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -361,12 +370,8 @@ class MainActivity : ComponentActivity() {
                     },
                     topBar = {
                         AppTopBar(
-                            isMockMode = isMockMode,
-                            isConnected = trainStatus.isConnected,
-                            isOnTrainWifi = isWIFIonICEStatus,
-                            isReconnecting = isReconnecting,
+                            connectionState = connectionState,
                             serviceRunning = serviceRunning,
-                            showPrideBadge = !trainStatus.isConnected && !isMockMode && !isWIFIonICEStatus,
                             isRecording = isRecording,
                             onSaveRecording = { viewModel.saveRecordingNow() },
                             onCancelRecording = { viewModel.cancelRecording() },
@@ -406,13 +411,11 @@ class MainActivity : ComponentActivity() {
                             onNavigateBack = if (showJourneys || showConnections || showSettings) {
                                 { showJourneys = false; showConnections = false; showSettings = false }
                             } else null,
-                            // Journeys zeichnet die Linie selbst unter seinem Header
-                            showScrollDivider = currentRoute != com.nruge.iceinfo.ui.Screen.Journeys.route,
                             scrollBehavior = scrollBehavior
                         )
                     },
                     bottomBar = {
-                        if ((trainStatus.isConnected || isMockMode || isWIFIonICEStatus) && !demoBackInProgress
+                        if (connectionState != ConnectionState.NO_TRAIN_WIFI && !demoBackInProgress
                             && !noWifiOverlayVisible
                             && !showJourneys && !showConnections && !showSettings) {
                             AppNavigationBar(
@@ -444,11 +447,11 @@ class MainActivity : ComponentActivity() {
 
                     Box(modifier = Modifier.fillMaxSize()) {
                         if (demoBackInProgress) {
+                            // Vorschau beim Zurück-Wischen aus der Demo (Zustand ist hier noch DEMO)
                             NoWifiScreen(
                                 modifier = Modifier.padding(innerPadding),
-                                status = trainStatus,
-                                isWIFIonICE = isWIFIonICEStatus,
-                                onRetry = {},
+                                apiUnreachable = isWIFIonICEStatus,
+                                reducedMotion = reducedMotion,
                                 onMockMode = {}
                             )
                         }
@@ -480,6 +483,7 @@ class MainActivity : ComponentActivity() {
                                     demoSpeed = demoSpeed,
                                     showDemoSpeed = showDemoSpeed,
                                     reducedMotion = reducedMotion,
+                                    showTrainAnimation = showTrainAnimation,
                                     onDemoSpeedChange = {
                                         viewModel.setDemoSpeed(it)
                                         if (serviceRunning && isMockMode) {
@@ -524,17 +528,17 @@ class MainActivity : ComponentActivity() {
                                         .fillMaxSize()
                                         .background(MaterialTheme.colorScheme.surfaceContainer)
                                         .padding(innerPadding),
-                                    status = trainStatus,
-                                    isWIFIonICE = isWIFIonICEStatus,
-                                    onRetry = { viewModel.retryConnection() },
+                                    apiUnreachable = connectionState == ConnectionState.API_UNREACHABLE,
+                                    reducedMotion = reducedMotion,
                                     onMockMode = { viewModel.setMockMode(true) }
                                 )
                             }
 
                             // Popup: WIFIonICE verbunden, aber keine API-Verbindung — nur wenn
-                            // der NoWifiScreen die Meldung nicht ohnehin schon zeigt
+                            // der NoWifiScreen die Meldung nicht ohnehin schon zeigt. Nicht beim
+                            // Neuverbinden (eigener Zustand), sonst widerspräche es dem TopBar-Badge.
                             AnimatedVisibility(
-                                visible = isWIFIonICEStatus && !trainStatus.isConnected && !isMockMode
+                                visible = connectionState == ConnectionState.API_UNREACHABLE
                                     && !isRecording && !noWifiOverlayVisible,
                                 enter = slideInVertically { it } + fadeIn(),
                                 exit = slideOutVertically { it } + fadeOut(),
@@ -598,11 +602,18 @@ class MainActivity : ComponentActivity() {
                                         appTheme = it
                                         com.nruge.iceinfo.util.SettingsManager.setAppTheme(context, it.name)
                                     },
+                                    monochromeTheme = monochromeTheme,
+                                    onToggleMonochromeTheme = {
+                                        monochromeTheme = it
+                                        com.nruge.iceinfo.util.SettingsManager.setMonochromeTheme(context, it)
+                                    },
                                     isMockMode = isMockMode,
                                     showDemoSpeed = showDemoSpeed,
                                     onToggleDemoSpeed = { showDemoSpeed = it },
                                     reducedMotion = reducedMotion,
                                     onToggleReducedMotion = { viewModel.setReducedMotion(it) },
+                                    showTrainAnimation = showTrainAnimation,
+                                    onToggleTrainAnimation = { viewModel.setShowTrainAnimation(it) },
                                     language = com.nruge.iceinfo.util.SettingsManager.getLanguage(context),
                                     onLanguageChange = {
                                         com.nruge.iceinfo.util.SettingsManager.setLanguage(context, it)

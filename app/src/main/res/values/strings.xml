@@ -65,7 +65,7 @@
 
     <!-- Connections -->
     <string name="connections_title">🔀 Anschlüsse in %1$s</string>
-    <string name="connections_header">Anschlüsse und Abfahrten in %1$s</string>
+    <string name="connections_overline">Anschlüsse &amp; Abfahrten</string>
     <string name="connections_none">Keine Anschlüsse oder Abfahrten verfügbar</string>
     <string name="connection_reachable">erreichbar</string>
     <string name="connection_missed">verpasst</string>
@@ -171,11 +171,15 @@
     <string name="menu_settings">Einstellungen</string>
     <string name="settings_title">Einstellungen</string>
     <string name="settings_appearance">Erscheinungsbild</string>
+    <string name="settings_monochrome_title">Einfarbig</string>
+    <string name="settings_monochrome_desc">Neutrale Graustufen statt der Material-3-Systemfarben</string>
     <string name="settings_demo_speed_title">Demo-Geschwindigkeit</string>
     <string name="settings_demo_speed_desc">Slider zum Anpassen anzeigen</string>
     <string name="settings_reduced_motion_title">Reduzierte Bewegung</string>
     <string name="settings_language_title">Sprache</string>
-    <string name="settings_reduced_motion_desc">Zug-Animation und Übergänge deaktivieren</string>
+    <string name="settings_reduced_motion_desc">Übergänge und Animationen reduzieren</string>
+    <string name="settings_train_animation_title">Animierter ICE</string>
+    <string name="settings_train_animation_desc">Fahrenden Zug auf Schienen über der Geschwindigkeit anzeigen</string>
     <string name="settings_crash_reporting_title">Absturzberichte senden</string>
     <string name="settings_crash_reporting_desc">Anonyme Crash- und Stabilitätsdaten an Firebase Crashlytics senden, um die App zu verbessern. Keine personenbezogenen Daten.</string>
     <string name="crash_consent_title">Absturzberichte senden?</string>
@@ -233,6 +237,7 @@
     <string name="journeys_map_all">Alle Strecken auf Karte</string>
     <string name="journeys_map_all_short">Karte</string>
     <string name="journeys_all_tracks_title">Alle Strecken</string>
+    <string name="journeys_hero_summary">%1$s km gesamt · %2$s unterwegs</string>
     <plurals name="journeys_count">
         <item quantity="one">1 Fahrt</item>
         <item quantity="other">%1$d Fahrten</item>
@@ -329,8 +334,6 @@
     <string name="record_gps_subtitle">Nutzt das Zug-GPS (nicht dein Handy-GPS) · GPX-Export möglich</string>
     <string name="record_confirm">Aufzeichnen</string>
     <string name="record_decline">Nein, danke</string>
-    <string name="stats_journeys">Fahrten</string>
-    <string name="stats_kilometers">Kilometer</string>
     <string name="stats_time_on_train">Zeit im Zug</string>
     <string name="stats_total_delay">Verspätung gesamt</string>
     <string name="stats_punctuality">Pünktlich (&lt; 6 min)</string>

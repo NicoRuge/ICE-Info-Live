@@ -43,7 +43,7 @@
     <string name="pois_title">🏔️ Points of Interest</string>
     <string name="pois_demo">Demo</string>
     <string name="connections_title">🔀 Connecting trains in %1$s</string>
-    <string name="connections_header">Connections and departures in %1$s</string>
+    <string name="connections_overline">Connections &amp; departures</string>
     <string name="connections_none">No connections or departures available</string>
     <string name="connection_reachable">reachable</string>
     <string name="connection_missed">missed</string>
@@ -151,11 +151,15 @@
     <string name="menu_settings">Settings</string>
     <string name="settings_title">Settings</string>
     <string name="settings_appearance">Appearance</string>
+    <string name="settings_monochrome_title">Monochrome</string>
+    <string name="settings_monochrome_desc">Neutral greyscale instead of Material 3 system colours</string>
     <string name="settings_demo_speed_title">Demo speed</string>
     <string name="settings_demo_speed_desc">Show slider to adjust</string>
     <string name="settings_reduced_motion_title">Reduced motion</string>
     <string name="settings_language_title">Language</string>
-    <string name="settings_reduced_motion_desc">Disable train animation and transitions</string>
+    <string name="settings_reduced_motion_desc">Reduce transitions and animations</string>
+    <string name="settings_train_animation_title">Animated ICE</string>
+    <string name="settings_train_animation_desc">Show a moving train on tracks above the speed</string>
     <string name="settings_crash_reporting_title">Send crash reports</string>
     <string name="settings_crash_reporting_desc">Send anonymous crash and stability data to Firebase Crashlytics to help improve the app. No personal data.</string>
     <string name="crash_consent_title">Send crash reports?</string>
@@ -213,6 +217,7 @@
     <string name="journeys_map_all">All tracks on map</string>
     <string name="journeys_map_all_short">Map</string>
     <string name="journeys_all_tracks_title">All tracks</string>
+    <string name="journeys_hero_summary">%1$s km total · %2$s on board</string>
     <plurals name="journeys_count">
         <item quantity="one">1 journey</item>
         <item quantity="other">%1$d journeys</item>
@@ -310,8 +315,6 @@
     <string name="record_confirm">Record</string>
     <string name="record_decline">No, thanks</string>
     <string name="info_api_db_wagenreihung">DB carriage sequence – bahn.de</string>
-    <string name="stats_journeys">Journeys</string>
-    <string name="stats_kilometers">Kilometers</string>
     <string name="stats_time_on_train">Time on board</string>
     <string name="stats_total_delay">Total delay</string>
     <string name="stats_punctuality">On time (&lt; 6 min)</string>

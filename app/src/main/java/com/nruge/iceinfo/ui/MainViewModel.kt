@@ -26,7 +26,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -59,8 +62,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _reducedMotion: MutableStateFlow<Boolean> = MutableStateFlow(SettingsManager.isReducedMotion(application))
     val reducedMotion: StateFlow<Boolean> = _reducedMotion.asStateFlow()
 
-    private val _isChecking: MutableStateFlow<Boolean> = MutableStateFlow(false)
-    val isChecking: StateFlow<Boolean> = _isChecking.asStateFlow()
+    private val _showTrainAnimation = MutableStateFlow(SettingsManager.isTrainAnimationEnabled(application))
+    val showTrainAnimation: StateFlow<Boolean> = _showTrainAnimation.asStateFlow()
 
     private val _isWIFIonICE: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val isWIFIonICE: StateFlow<Boolean> = _isWIFIonICE.asStateFlow()
@@ -107,9 +110,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val isRecording: StateFlow<Boolean> = _isRecording.asStateFlow()
 
     private val _isReconnecting = MutableStateFlow(false)
-    val isReconnecting: StateFlow<Boolean> = _isReconnecting.asStateFlow()
     private var lastConnectedMs = 0L
     private val RECONNECTING_WINDOW_MS = 30_000L
+
+    /** Einzige Quelle für verbindungsabhängige UI (Overlay, Navigation, Badge, Popup). */
+    val connectionState: StateFlow<ConnectionState> = combine(
+        _isMockMode, _trainStatus, _isWIFIonICE, _isReconnecting
+    ) { mock, status, onTrainWifi, reconnecting ->
+        when {
+            mock -> ConnectionState.DEMO
+            status.isConnected -> ConnectionState.LIVE
+            reconnecting -> ConnectionState.RECONNECTING
+            onTrainWifi -> ConnectionState.API_UNREACHABLE
+            else -> ConnectionState.NO_TRAIN_WIFI
+        }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, ConnectionState.NO_TRAIN_WIFI)
 
     private val _liveRecording = MutableStateFlow<LiveRecordingState?>(null)
     val liveRecording: StateFlow<LiveRecordingState?> = _liveRecording.asStateFlow()
@@ -305,6 +320,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val currentTarget = SettingsManager.getTargetStopEva(getApplication())
         if (enabled) {
             stopPolling()
+            // Sonst stünde nach Demo-Ende kurz ein veraltetes "verbinde neu" im Zustand
+            _isReconnecting.value = false
             val status = sampleTrainStatus.copy(
                 isConnected = true,
                 speed = _demoSpeed.value,
@@ -342,6 +359,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setReducedMotion(enabled: Boolean) {
         _reducedMotion.value = enabled
         SettingsManager.setReducedMotion(getApplication(), enabled)
+    }
+
+    fun setShowTrainAnimation(enabled: Boolean) {
+        _showTrainAnimation.value = enabled
+        SettingsManager.setTrainAnimationEnabled(getApplication(), enabled)
     }
 
     fun setDemoSpeed(speed: Int) {
@@ -386,21 +408,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setSimulateWifiOnIce(enabled: Boolean) {
         _simulateWifiOnIce.value = enabled
         _isWIFIonICE.value = lastRealWifiOnIce || enabled
-    }
-
-    fun retryConnection() {
-        _isMockMode.value = false
-        _isChecking.value = true
-        viewModelScope.launch {
-            val status = applyDirectionChanges(TrainRepository.fetchTrainStatus())
-            _trainStatus.value = status
-            _pois.value = TrainRepository.fetchPois(status.latitude, status.longitude)
-            _isChecking.value = false
-            if (status.isConnected) {
-                startPolling()
-            }
-            updateWidget(status)
-        }
     }
 
     private fun startPolling() {

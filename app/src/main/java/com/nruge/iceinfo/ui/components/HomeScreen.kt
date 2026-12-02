@@ -40,6 +40,7 @@ fun HomeScreen(
     demoSpeed: Int = 114,
     showDemoSpeed: Boolean = true,
     reducedMotion: Boolean = false,
+    showTrainAnimation: Boolean = false,
     coaches: List<Coach> = emptyList(),
     coachStopName: String = "",
     selectedCoach: Int? = null,
@@ -110,7 +111,11 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item(key = "train_header") {
-                TrainHeader(status = status, reducedMotion = reducedMotion)
+                TrainHeader(
+                    status = status,
+                    reducedMotion = reducedMotion,
+                    showTrainAnimation = showTrainAnimation
+                )
             }
             item(key = "next_stop") {
                 NextStopCard(

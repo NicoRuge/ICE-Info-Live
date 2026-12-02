@@ -274,27 +274,6 @@ private fun SearchOverlay(
     }
 }
 
-/** Icon in einer Material-Expressive-Form (Cookie, Burst …). */
-@Composable
-private fun ShapeIcon(
-    icon: ImageVector,
-    polygon: RoundedPolygon,
-    containerColor: Color,
-    contentColor: Color,
-    size: androidx.compose.ui.unit.Dp = 48.dp,
-    iconSize: androidx.compose.ui.unit.Dp = 24.dp
-) {
-    Box(
-        modifier = Modifier
-            .size(size)
-            .clip(polygon.toShape())
-            .background(containerColor),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(iconSize))
-    }
-}
-
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ServiceEmptyState(

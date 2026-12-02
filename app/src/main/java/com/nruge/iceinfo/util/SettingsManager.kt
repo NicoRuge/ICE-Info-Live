@@ -14,7 +14,9 @@ object SettingsManager {
     private const val KEY_ONBOARDING_SHOWN = "onboarding_shown"
     private const val KEY_LAST_SEEN_VERSION = "last_seen_version"
     private const val KEY_REDUCED_MOTION = "reduced_motion"
+    private const val KEY_TRAIN_ANIMATION = "train_animation"
     private const val KEY_APP_THEME = "app_theme"
+    private const val KEY_MONOCHROME_THEME = "monochrome_theme"
     private const val KEY_CRASH_REPORTING = "crash_reporting_enabled"
     private const val KEY_CRASH_CONSENT_VERSION = "crash_consent_version_code"
     private const val KEY_LAST_JOURNEY_KEY = "last_journey_key"
@@ -75,6 +77,16 @@ object SettingsManager {
             .getString(KEY_APP_THEME, "SYSTEM") ?: "SYSTEM"
     }
 
+    /** Einfarbiges (Graustufen-)Farbschema statt Material-3-Systemfarben. Standard: aus. */
+    fun isMonochromeTheme(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_MONOCHROME_THEME, false)
+
+    fun setMonochromeTheme(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_MONOCHROME_THEME, enabled).apply()
+    }
+
     fun isSystemReducedMotion(context: Context): Boolean {
         val resolver = context.contentResolver
         val transition = Settings.Global.getFloat(resolver, Settings.Global.TRANSITION_ANIMATION_SCALE, 1f)
@@ -85,6 +97,16 @@ object SettingsManager {
     fun setReducedMotion(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putBoolean(KEY_REDUCED_MOTION, enabled).apply()
+    }
+
+    /** Animierter ICE auf Schienen über der Hero-Karte (Home). Standard: aus. */
+    fun isTrainAnimationEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_TRAIN_ANIMATION, false)
+
+    fun setTrainAnimationEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_TRAIN_ANIMATION, enabled).apply()
     }
 
     fun isReducedMotion(context: Context): Boolean {
