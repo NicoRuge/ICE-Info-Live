@@ -2,6 +2,7 @@ package com.nruge.iceinfo.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -10,23 +11,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.nruge.iceinfo.R
 import com.nruge.iceinfo.model.MenuItem
 
 private const val IMAGE_BASE_URL = "https://iceportal.de/"
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MenuItemRow(item: MenuItem) {
-    val contentAlpha = if (!item.visible) 0.38f else 1f
+    val available = item.visible
+    val contentAlpha = if (!available) 0.38f else 1f
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         AsyncImage(
@@ -34,17 +39,16 @@ fun MenuItemRow(item: MenuItem) {
             contentDescription = item.title,
             contentScale = ContentScale.Crop,
             modifier = Modifier
-                .size(72.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .size(80.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .alpha(contentAlpha)
         )
 
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = item.title,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleSmallEmphasized,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha)
@@ -58,23 +62,53 @@ fun MenuItemRow(item: MenuItem) {
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            val keys = item.declarationKeys
-            if (keys.isNotEmpty()) {
-                Text(
-                    text = keys.joinToString(", "),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha * 0.6f)
-                )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                PriceOrSoldOut(item, available)
+                val keys = item.declarationKeys
+                if (keys.isNotEmpty()) {
+                    Text(
+                        text = keys.joinToString(", "),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                            .copy(alpha = contentAlpha * 0.7f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
-
-        item.eurPrice?.let { price ->
-            Text(
-                text = "€ %.2f".format(price).replace('.', ','),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha)
-            )
-        }
     }
+}
+
+/** Preis als betonte Pille; nicht verfügbare Artikel bekommen stattdessen „Ausverkauft“. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun PriceOrSoldOut(item: MenuItem, available: Boolean) {
+    val (text, container, content) = when {
+        !available -> Triple(
+            stringResource(R.string.menu_sold_out),
+            MaterialTheme.colorScheme.errorContainer,
+            MaterialTheme.colorScheme.onErrorContainer
+        )
+        item.eurPrice != null -> Triple(
+            "%.2f €".format(item.eurPrice).replace('.', ','),
+            MaterialTheme.colorScheme.tertiaryContainer,
+            MaterialTheme.colorScheme.onTertiaryContainer
+        )
+        else -> return
+    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelLargeEmphasized,
+        fontWeight = FontWeight.Bold,
+        color = content,
+        maxLines = 1,
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(container)
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+    )
 }

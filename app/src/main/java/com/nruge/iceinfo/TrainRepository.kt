@@ -5,6 +5,7 @@ import com.nruge.iceinfo.util.ICE_HOSTS
 import com.nruge.iceinfo.util.buildIceHttpClient
 import com.nruge.iceinfo.util.calculateDelayMinutes
 import com.nruge.iceinfo.util.detectDirectionChanges
+import com.nruge.iceinfo.util.mapPortalTrip
 import io.ktor.client.call.*
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
@@ -16,6 +17,7 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import android.util.Log
 import java.time.Instant
@@ -25,7 +27,8 @@ import java.time.format.DateTimeFormatter
 object TrainRepository {
 
     private const val API_PATH_STATUS = "/api1/rs/status"
-    private const val API_PATH_TRIP   = "/api1/rs/tripInfo/trip"
+    private const val API_PATH_TRIP   = "/api1/rs/trip"            // seit Dez 2026
+    private const val API_PATH_TRIP_LEGACY = "/api1/rs/tripInfo/trip" // ältere Firmware
     private const val API_PATH_POIS   = "/api1/rs/pois/map"
     private const val API_PATH_CONN   = "/api1/rs/tripInfo/connection"
     private const val API_PATH_CONFIG = "/bap/api/config"
@@ -94,13 +97,53 @@ object TrainRepository {
     suspend fun fetchTrainStatus(): TrainStatus = withContext(Dispatchers.IO) {
         try {
             val status: StatusResponse = getWithFallback(API_PATH_STATUS)
-            val tripResponse: TripResponse = getWithFallback(API_PATH_TRIP)
-            val trip = tripResponse.trip ?: return@withContext fallback()
-            mapToTrainStatus(status, trip)
+            // Reihenfolge: neues /api1/rs/trip → altes /tripInfo/trip (ältere Firmware) →
+            // Status-only (nur Speed + GPS), falls beides fehlt.
+            val trip = fetchPortalTrip(status) ?: try {
+                getWithFallback<TripResponse>(API_PATH_TRIP_LEGACY).trip
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("ICERepo", "Trip nicht verfügbar, Status-only-Modus: ${e.message}")
+                null
+            }
+            if (trip == null || trip.stops.isEmpty()) {
+                mapToTrainStatus(status, TripInfo(
+                    trainType = trip?.trainType?.takeIf { it.isNotBlank() }
+                        ?: status.trainType.ifBlank { "ICE" },
+                    vzn = trip?.vzn?.takeIf { it.isNotBlank() }
+                        ?: status.vzn?.contentOrNull.orEmpty()
+                ))
+            } else {
+                mapToTrainStatus(status, trip)
+            }
         } catch (e: Exception) {
             Log.e("ICERepo", "Status Fehler: ${e.message}", e)
             fallback()
         }
+    }
+
+    /** Neues Portal-Format; null, wenn der Endpunkt fehlt oder keine Halte liefert. */
+    private suspend fun fetchPortalTrip(status: StatusResponse): TripInfo? {
+        val portalTrip = try {
+            getWithFallback<PortalTrip>(API_PATH_TRIP)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("ICERepo", "Neuer Trip-Endpunkt nicht verfügbar: ${e.message}")
+            return null
+        }
+        if (portalTrip.stops.isEmpty()) return null
+        val coords = StationCoordinatesRepository.coordinatesFor(
+            portalTrip.stops.associate { it.stationEvaNumber to it.stationName }
+        )
+        return mapPortalTrip(
+            trip = portalTrip,
+            coords = coords,
+            trainLat = status.latitude,
+            trainLon = status.longitude,
+            fallbackTrainType = status.trainType
+        )
     }
 
     private fun mapToTrainStatus(status: StatusResponse, trip: TripInfo): TrainStatus {
@@ -327,10 +370,9 @@ object TrainRepository {
                 tripError = "Leere Antwort"
             } else {
                 try {
-                    val tripResponse = json.decodeFromString<TripResponse>(tripRaw)
-                    evaNr = tripResponse.trip?.stops
-                        ?.firstOrNull { it.info?.passed == false }
-                        ?.station?.evaNr ?: ""
+                    val portalTrip = json.decodeFromString<PortalTrip>(tripRaw)
+                    evaNr = portalTrip.stops.getOrNull(portalTrip.actualNextStop)
+                        ?.stationEvaNumber ?: ""
                 } catch (_: Exception) {}
             }
         } catch (e: Exception) {

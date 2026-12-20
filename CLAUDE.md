@@ -76,7 +76,7 @@ app/src/main/
 │   ├── IceNotificationService.kt  ← Foreground Service (Live-Polling alle ~5 s)
 │   ├── IceInfoApplication.kt      ← Application-Klasse
 │   └── MainActivity.kt
-├── assets/                   ← ice_names*.json (Zugnamen), ice_special_names.json
+├── assets/                   ← ice_names_2026.json (Taufnamen je Tz), ice_special_names.json
 └── res/                      ← values (de), values-en, values-night, drawable, xml/…
 ```
 
@@ -96,8 +96,7 @@ Fahrten). Overlay über das Top-Bar-Menü: „Meine Fahrten" (Journeys-Overlay �
 | Quelle | Basis-URL | Zweck | Auth |
 |--------|-----------|-------|------|
 | **ICE-Bordportal** | `http(s)://iceportal.de` | Live-Status, Trip-Info, POIs, Anschlüsse, Bordmenü, Bestellungen | keine (nur im Zug-WLAN erreichbar) |
-| **bahn.de Abfahrten** | `https://www.bahn.de/web/api/reiseloesung/abfahrten` | Abfahrtstafel (Primärquelle; Zeiten lokal Europe/Berlin ohne Offset) | keine |
-| **DB transport.rest** | `https://v6.db.transport.rest` | Abfahrtstafel-**Fallback** (community-gehostet, häufig Timeouts) / Stationssuche | keine (öffentlich) |
+| **bahn.de Abfahrten** | `https://www.bahn.de/web/api/reiseloesung/abfahrten` | Abfahrtstafel (einzige Quelle; Zeiten lokal Europe/Berlin ohne Offset; Parameter `ortId` Pflicht) | keine |
 | **DB Wagenreihung** | `https://www.bahn.de/web/api/reisebegleitung/wagenreihung/vehicle-sequence` | Wagenreihung / Sektoren | keine |
 | **DB API Marketplace** (StaDa + FaSta) | `https://apis.deutschebahn.com/db-api-marketplace/apis/...` | Bahnhofsdaten + Facilities (Aufzüge etc.) | `DB_CLIENT_ID` / `DB_CLIENT_SECRET` |
 | **Overpass (OSM)** | `https://overpass-api.de/api/interpreter` | Gleis-/Streckenfeatures (Tunnel, Brücken, Speed) | keine |

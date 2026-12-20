@@ -14,6 +14,11 @@ import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.*
@@ -26,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.nruge.iceinfo.PlannedCoachSequence
 import com.nruge.iceinfo.R
 import com.nruge.iceinfo.model.Coach
 import com.nruge.iceinfo.sampleCoaches
@@ -37,28 +43,33 @@ private val NOSE_DEPTH   = 18.dp
 // ─── Public card ─────────────────────────────────────────────────────────────
 
 @Composable
-fun WagenreihungCard(coaches: List<Coach>, stopName: String = "", selectedCoach: Int?) {
+fun WagenreihungCard(
+    coaches: List<Coach>,
+    stopName: String = "",
+    selectedCoach: Int?,
+    differsFromSchedule: Boolean = false,
+    plannedSequence: PlannedCoachSequence = PlannedCoachSequence.Idle,
+    onLoadPlannedSequence: () -> Unit = {}
+) {
     if (coaches.isEmpty()) return
+
+    var showCompare by rememberSaveable { mutableStateOf(false) }
+    if (showCompare && differsFromSchedule) {
+        LaunchedEffect(Unit) { onLoadPlannedSequence() }
+        WagenreihungCompareSheet(
+            actual = coaches,
+            planned = plannedSequence,
+            stopName = stopName,
+            selectedCoach = selectedCoach,
+            onDismiss = { showCompare = false }
+        )
+    }
 
     val firstClassBg  = MaterialTheme.colorScheme.primaryContainer
     val secondClassBg = MaterialTheme.colorScheme.surfaceContainerHigh
     val diningBg      = MaterialTheme.colorScheme.tertiaryContainer
-    val locoBg        = MaterialTheme.colorScheme.secondaryContainer
-    val selectedColor = MaterialTheme.colorScheme.primary
     val outlineColor  = MaterialTheme.colorScheme.outlineVariant
-    val onSurface     = MaterialTheme.colorScheme.onSurface
     val onSurfaceVar  = MaterialTheme.colorScheme.onSurfaceVariant
-
-    // Group consecutive same-sector coaches into segments (preserves train order)
-    data class Segment(val sector: String, val coaches: List<Coach>)
-    val segments = coaches.fold(listOf<Segment>()) { acc, coach ->
-        val last = acc.lastOrNull()
-        if (last != null && last.sector == coach.sector) {
-            acc.dropLast(1) + last.copy(coaches = last.coaches + coach)
-        } else {
-            acc + Segment(coach.sector, listOf(coach))
-        }
-    }
 
     val hasDining = coaches.any { it.vehicleCategory.contains("DINING", ignoreCase = true) }
 
@@ -100,83 +111,158 @@ fun WagenreihungCard(coaches: List<Coach>, stopName: String = "", selectedCoach:
                 }
             }
 
-            // ── Horizontal, scrollable train ──────────────────────────────────
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(0.dp)
-            ) {
-                segments.forEachIndexed { segIdx, segment ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-
-                        // Sector chip above the group
-                        if (segment.sector.isNotBlank()) {
-                            Surface(
-                                shape = MaterialTheme.shapes.extraSmall,
-                                color = MaterialTheme.colorScheme.secondaryContainer,
-                                modifier = Modifier.padding(bottom = 4.dp)
-                            ) {
-                                Text(
-                                    text = segment.sector,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
-                            }
-                        } else {
-                            Spacer(Modifier.height(20.dp))
-                        }
-
-                        // Wagons in this sector
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(2.dp),
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            segment.coaches.forEachIndexed { coachIdx, coach ->
-                                val flatIdx = segments.take(segIdx).sumOf { it.coaches.size } + coachIdx
-                                val isFirst = flatIdx == 0
-                                val isLast  = flatIdx == coaches.lastIndex
-                                val prevCoach = coaches.getOrNull(flatIdx - 1)
-                                val prevIsLocoOrControl = prevCoach != null &&
-                                    (prevCoach.vehicleCategory == "LOCOMOTIVE" ||
-                                     prevCoach.vehicleCategory.contains("CONTROLCAR", ignoreCase = true))
-                                val isLocoOrControl = coach.vehicleCategory == "LOCOMOTIVE" ||
-                                    coach.vehicleCategory.contains("CONTROLCAR", ignoreCase = true)
-                                val forceNoseRight = isLocoOrControl && !isFirst && !isLast && !prevIsLocoOrControl
-                                WagonItem(
-                                    coach          = coach,
-                                    isSelected     = coach.coachNumber == selectedCoach,
-                                    isFirstInTrain = isFirst,
-                                    isLastInTrain  = isLast,
-                                    forceNoseRight = forceNoseRight,
-                                    firstClassBg  = firstClassBg,
-                                    secondClassBg = secondClassBg,
-                                    diningBg      = diningBg,
-                                    locoBg        = locoBg,
-                                    selectedColor = selectedColor,
-                                    outlineColor  = outlineColor,
-                                    onSurface     = onSurface,
-                                    onSurfaceVar  = onSurfaceVar
-                                )
-                            }
-                        }
-                    }
-
-                    // Vertical divider between sectors
-                    if (segIdx < segments.lastIndex) {
-                        Spacer(Modifier.width(2.dp))
-                        Box(
-                            modifier = Modifier
-                                .width(1.dp)
-                                .height(COACH_HEIGHT + 26.dp)
-                                .padding(top = 24.dp)
-                                .background(outlineColor.copy(alpha = 0.35f))
+            // ── Hinweis: Reihung weicht vom Plan ab ───────────────────────────
+            if (differsFromSchedule) {
+                Surface(
+                    onClick = { showCompare = true },
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Info,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.size(18.dp)
                         )
-                        Spacer(Modifier.width(2.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.home_coach_map_differs),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                            Text(
+                                text = stringResource(R.string.home_coach_map_differs_action),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.Filled.ChevronRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
                 }
+            }
+
+            // ── Horizontal, scrollable train ──────────────────────────────────
+            CoachTrainRow(coaches = coaches, selectedCoach = selectedCoach)
+        }
+    }
+}
+
+// ─── Zug-Darstellung (auch im Plan-/Ist-Vergleich genutzt) ───────────────────
+
+/** Horizontal scrollbare Wagenfolge mit Sektor-Chips; [selectedCoach] wird hervorgehoben. */
+@Composable
+fun CoachTrainRow(
+    coaches: List<Coach>,
+    selectedCoach: Int?,
+    modifier: Modifier = Modifier
+) {
+    val firstClassBg  = MaterialTheme.colorScheme.primaryContainer
+    val secondClassBg = MaterialTheme.colorScheme.surfaceContainerHigh
+    val diningBg      = MaterialTheme.colorScheme.tertiaryContainer
+    val locoBg        = MaterialTheme.colorScheme.secondaryContainer
+    val selectedColor = MaterialTheme.colorScheme.primary
+    val outlineColor  = MaterialTheme.colorScheme.outlineVariant
+    val onSurface     = MaterialTheme.colorScheme.onSurface
+    val onSurfaceVar  = MaterialTheme.colorScheme.onSurfaceVariant
+
+    // Group consecutive same-sector coaches into segments (preserves train order)
+    data class Segment(val sector: String, val coaches: List<Coach>)
+    val segments = coaches.fold(listOf<Segment>()) { acc, coach ->
+        val last = acc.lastOrNull()
+        if (last != null && last.sector == coach.sector) {
+            acc.dropLast(1) + last.copy(coaches = last.coaches + coach)
+        } else {
+            acc + Segment(coach.sector, listOf(coach))
+        }
+    }
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(0.dp)
+    ) {
+        segments.forEachIndexed { segIdx, segment ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+
+                // Sector chip above the group
+                if (segment.sector.isNotBlank()) {
+                    Surface(
+                        shape = MaterialTheme.shapes.extraSmall,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        modifier = Modifier.padding(bottom = 4.dp)
+                    ) {
+                        Text(
+                            text = segment.sector,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                } else {
+                    Spacer(Modifier.height(20.dp))
+                }
+
+                // Wagons in this sector
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    segment.coaches.forEachIndexed { coachIdx, coach ->
+                        val flatIdx = segments.take(segIdx).sumOf { it.coaches.size } + coachIdx
+                        val isFirst = flatIdx == 0
+                        val isLast  = flatIdx == coaches.lastIndex
+                        val prevCoach = coaches.getOrNull(flatIdx - 1)
+                        val prevIsLocoOrControl = prevCoach != null &&
+                            (prevCoach.vehicleCategory == "LOCOMOTIVE" ||
+                             prevCoach.vehicleCategory.contains("CONTROLCAR", ignoreCase = true))
+                        val isLocoOrControl = coach.vehicleCategory == "LOCOMOTIVE" ||
+                            coach.vehicleCategory.contains("CONTROLCAR", ignoreCase = true)
+                        val forceNoseRight = isLocoOrControl && !isFirst && !isLast && !prevIsLocoOrControl
+                        WagonItem(
+                            coach          = coach,
+                            isSelected     = coach.coachNumber == selectedCoach,
+                            isFirstInTrain = isFirst,
+                            isLastInTrain  = isLast,
+                            forceNoseRight = forceNoseRight,
+                            firstClassBg  = firstClassBg,
+                            secondClassBg = secondClassBg,
+                            diningBg      = diningBg,
+                            locoBg        = locoBg,
+                            selectedColor = selectedColor,
+                            outlineColor  = outlineColor,
+                            onSurface     = onSurface,
+                            onSurfaceVar  = onSurfaceVar
+                        )
+                    }
+                }
+            }
+
+            // Vertical divider between sectors
+            if (segIdx < segments.lastIndex) {
+                Spacer(Modifier.width(2.dp))
+                Box(
+                    modifier = Modifier
+                        .width(1.dp)
+                        .height(COACH_HEIGHT + 26.dp)
+                        .padding(top = 24.dp)
+                        .background(outlineColor.copy(alpha = 0.35f))
+                )
+                Spacer(Modifier.width(2.dp))
             }
         }
     }
@@ -445,6 +531,28 @@ fun String.toWagonAmenityIcon(): ImageVector? = when (this) {
     else                     -> null
 }
 
+/** Platzhalter, wenn bahn.de für den aktuellen Zug keine Wagenreihung liefert. */
+@Composable
+fun WagenreihungUnavailableCard() {
+    AppCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.home_coach_map_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = stringResource(R.string.home_coach_map_unavailable),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
 // ─── Preview ──────────────────────────────────────────────────────────────────
 
 @Preview(showBackground = true)
@@ -452,7 +560,7 @@ fun String.toWagonAmenityIcon(): ImageVector? = when (this) {
 private fun WagenreihungCardPreview() {
     ICEInfoTheme {
         Box(modifier = Modifier.padding(16.dp)) {
-            WagenreihungCard(coaches = sampleCoaches, stopName = "Erfurt Hbf", selectedCoach = 24)
+            WagenreihungCard(coaches = sampleCoaches, stopName = "Erfurt Hbf", selectedCoach = 24, differsFromSchedule = true)
         }
     }
 }

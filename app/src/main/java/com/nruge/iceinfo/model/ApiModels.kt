@@ -10,7 +10,11 @@ data class StatusResponse(
     val tzn: String = "",
     val series: String = "",
     val wagonClass: String = "",
-    val connectivity: Connectivity? = null
+    val connectivity: Connectivity? = null,
+    // Für den Status-only-Modus, wenn /tripInfo/trip nicht verfügbar ist.
+    val trainType: String = "",
+    // Kommt je nach Firmware als Zahl (585) oder String — daher JsonPrimitive.
+    val vzn: kotlinx.serialization.json.JsonPrimitive? = null
 )
 
 @Serializable
@@ -18,6 +22,46 @@ data class Connectivity(
     val currentState: String = "",
     val nextState: String? = null,
     val remainingTimeSeconds: Int? = null
+)
+
+/**
+ * Neues Trip-Format von `/api1/rs/trip` (seit Dez 2026; `/api1/rs/tripInfo/trip` liefert 404).
+ * Flach, ohne Distanzen und ohne Stations-Koordinaten; pro Halt nur EIN Ereignis.
+ * Wird über `util/PortalTripMapper.kt` ins alte [TripInfo] übersetzt.
+ */
+@Serializable
+data class PortalTrip(
+    val displayValue: String = "",
+    val vzn: String = "",
+    val actualFirstStop: Int = 0,
+    val actualLastStop: Int = 0,
+    val actualNextStop: Int = 0,
+    /** Fortschritt in Prozent — zeitbasiert, nicht streckenbasiert. */
+    val progress: Int = 0,
+    val stops: List<PortalStop> = emptyList()
+)
+
+@Serializable
+data class PortalStop(
+    /** "ARRIVAL" oder "DEPARTURE" (nur Starthalt). */
+    val eventType: String = "",
+    val stationName: String = "",
+    val stationEvaNumber: String = "",
+    /** ISO-8601 in UTC, z.B. "2026-12-03T10:49:00Z". */
+    val scheduledTime: String? = null,
+    val actualTime: String? = null,
+    val scheduledPlatform: String? = null,
+    val actualPlatform: String? = null,
+    val cancelled: Boolean = false,
+    val additional: Boolean = false,
+    val passengerChangeAllowed: Boolean = true,
+    val notifications: List<PortalNotification> = emptyList()
+)
+
+@Serializable
+data class PortalNotification(
+    val code: String = "",
+    val text: String = ""
 )
 
 @Serializable
@@ -132,11 +176,16 @@ data class Coach(
 data class WagenreihungResponse(
     val departurePlatform: String = "",
     val departurePlatformSchedule: String = "",
-    val groups: List<WagenreihungGroup> = emptyList()
+    val groups: List<WagenreihungGroup> = emptyList(),
+    /** z.B. "DIFFERS_FROM_SCHEDULE", wenn die Reihung heute vom Plan abweicht
+     *  (verkürzter Zug, fehlende/zusätzliche Wagen, andere Reihenfolge). */
+    val sequenceStatus: String = ""
 )
 
 @Serializable
 data class WagenreihungGroup(
+    /** Triebzugnummer des Zugteils, z.B. "ICE9212" (gleiches Format wie `tzn` im Bordportal). */
+    val name: String = "",
     val vehicles: List<WagenreihungVehicle> = emptyList()
 )
 
@@ -181,4 +230,78 @@ data class CoachList(
 @Serializable
 data class CoachConfigResponse(
     val coachList: CoachList? = null
+)
+
+// ─── ICE-Bordportal Podcasts (/api1/rs/page/podcasts) ─────────────────────────
+
+/** Domänenmodell eines Podcasts für die Unterhaltungs-Sektion. */
+data class Podcast(
+    val title: String,
+    /** Kategorie/Genre aus dem Portal, z.B. "Unterhaltung, Wissen & Wissenschaft". */
+    val category: String = "",
+    /** Relativer Portal-Pfad, z.B. "/podcasts/aha-alltagswissen". */
+    val href: String,
+    /** Relativer Bildpfad, z.B. "img/podcast/…jpg" (ohne Host). */
+    val imageUrl: String = "",
+    /** Anzahl verfügbarer Folgen. 0 = unbekannt. */
+    val episodes: Int = 0,
+    /** Optionales Band, z.B. "Neue Folge". Leer = keines. */
+    val badge: String = ""
+)
+
+@Serializable
+data class PodcastPageResponse(
+    val teaserGroups: List<PodcastTeaserGroup> = emptyList()
+)
+
+@Serializable
+data class PodcastTeaserGroup(
+    val items: List<PodcastTeaser> = emptyList()
+)
+
+@Serializable
+data class PodcastTeaser(
+    val title: String = "",
+    val subtitle: String = "",
+    val episodes: Int = 0,
+    val navigation: PodcastNavigation? = null,
+    val picture: PodcastPicture? = null,
+    val marker: PodcastMarker? = null
+)
+
+@Serializable
+data class PodcastNavigation(val href: String = "")
+
+@Serializable
+data class PodcastPicture(val images: List<PodcastImage> = emptyList())
+
+@Serializable
+data class PodcastImage(val src: String = "")
+
+@Serializable
+data class PodcastMarker(val text: String = "")
+
+
+// ─── Podcast-Folgen (Detailseite /api1/rs/page/podcasts/{slug}) ───────────────
+
+/** Einzelne Podcast-Folge für die Detail-Ansicht. */
+data class PodcastEpisode(
+    val title: String,
+    /** Laufzeit in Sekunden. 0 = unbekannt. */
+    val durationSec: Int = 0,
+    val description: String = "",
+    val serialNumber: Int = 0
+)
+
+@Serializable
+data class PodcastDetailResponse(
+    val files: List<PodcastFile> = emptyList()
+)
+
+@Serializable
+data class PodcastFile(
+    val title: String = "",
+    val duration: Int = 0,
+    val description: String = "",
+    val serialNumber: Int = 0
 )

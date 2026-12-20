@@ -11,22 +11,19 @@ import io.ktor.client.request.*
 import io.ktor.serialization.kotlinx.json.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.time.Instant
 import java.time.LocalDateTime
-import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 object DepartureBoardRepository {
 
-    // Primärquelle: internes Web-API von bahn.de (gleiches Backend wie die Website,
-    // kein API-Key, gleiches Muster wie WagenreihungRepository). transport.rest ist
-    // nur noch Fallback, da die community-gehostete Instanz häufig Timeouts hat.
+    // Internes Web-API von bahn.de (gleiches Backend wie die Website, kein API-Key,
+    // gleiches Muster wie WagenreihungRepository). Der frühere Fallback v6.db.transport.rest
+    // wurde vom Betreiber im Oktober 2026 abgeschaltet und ist entfernt.
     private const val BAHN_URL = "https://www.bahn.de/web/api/reiseloesung/abfahrten"
-    private const val FALLBACK_URL = "https://v6.db.transport.rest"
 
     /** Bahn-Produkte, die auf der Abfahrtstafel erscheinen (kein Bus/Tram/U-Bahn). */
     private val RAIL_PRODUCTS = setOf("ICE", "EC_IC", "IR", "REGIONAL", "SBAHN")
@@ -70,13 +67,8 @@ object DepartureBoardRepository {
         try {
             fetchFromBahnDe(evaNr, fromMs, durationMin)
         } catch (e: Exception) {
-            Log.w("DepartureBoard", "bahn.de failed (${e.message}), trying transport.rest")
-            try {
-                fetchFromTransportRest(evaNr, fromMs, durationMin)
-            } catch (e2: Exception) {
-                Log.e("DepartureBoard", "fetchDepartures failed: ${e2.message}")
-                emptyList()
-            }
+            Log.e("DepartureBoard", "fetchDepartures failed: ${e.message}")
+            emptyList()
         }
     }
 
@@ -90,6 +82,9 @@ object DepartureBoardRepository {
         val from = Instant.ofEpochMilli(fromMs).atZone(bahnZone)
         val response: BahnBoardResponse = client.get(BAHN_URL) {
             parameter("ortExtId", evaNr)
+            // Seit Dez. 2026 Pflicht, sonst HTTP 500. Eine minimale HAFAS-Ortskennung
+            // mit nur der EVA-Nummer genügt (Stationsname wird nicht benötigt).
+            parameter("ortId", "A=1@L=$evaNr@")
             parameter("datum", from.format(DateTimeFormatter.ISO_LOCAL_DATE))
             parameter("zeit", from.format(DateTimeFormatter.ofPattern("HH:mm:ss")))
         }.body()
@@ -139,42 +134,6 @@ object DepartureBoardRepository {
     /** Zwischentyp, damit nach Zeitfenster gefiltert/sortiert werden kann. */
     private data class TimedDeparture(val departure: Departure, val effectiveMs: Long)
 
-    // ── transport.rest (Fallback) ────────────────────────────────────────────
-
-    private suspend fun fetchFromTransportRest(
-        evaNr: String,
-        fromMs: Long,
-        durationMin: Int
-    ): List<Departure> {
-        val whenIso = OffsetDateTime.ofInstant(Instant.ofEpochMilli(fromMs), ZoneId.systemDefault())
-            .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
-        val response: DeparturesResponse = client.get("$FALLBACK_URL/stops/$evaNr/departures") {
-            parameter("when", whenIso)
-            parameter("duration", durationMin)
-            parameter("results", MAX_RESULTS)
-        }.body()
-
-        return response.departures.mapNotNull { d ->
-            val plannedMs = d.plannedWhen?.let { OffsetDateTime.parse(it).toInstant().toEpochMilli() }
-                ?: return@mapNotNull null
-            val delayMin = (d.delay ?: 0) / 60
-            val lineName = d.line?.name?.trim().orEmpty()
-            if (lineName.isEmpty()) return@mapNotNull null
-            Departure(
-                line = lineName,
-                destination = d.direction.orEmpty(),
-                scheduledTime = displayFormatter.format(Instant.ofEpochMilli(plannedMs)),
-                delayMinutes = delayMin,
-                platform = d.platform ?: d.plannedPlatform.orEmpty(),
-                platformChanged = !d.platform.isNullOrEmpty() &&
-                    !d.plannedPlatform.isNullOrEmpty() &&
-                    d.platform != d.plannedPlatform,
-                cancelled = d.cancelled == true,
-                plannedMs = plannedMs
-            )
-        }
-    }
-
     // ── DTOs bahn.de ─────────────────────────────────────────────────────────
 
     @Serializable
@@ -203,29 +162,5 @@ object DepartureBoardRepository {
     @Serializable
     private data class BahnMeldung(
         val text: String? = null
-    )
-
-    // ── DTOs transport.rest ──────────────────────────────────────────────────
-
-    @Serializable
-    private data class DeparturesResponse(
-        val departures: List<TrDeparture> = emptyList()
-    )
-
-    @Serializable
-    private data class TrDeparture(
-        @SerialName("plannedWhen") val plannedWhen: String? = null,
-        @SerialName("when") val whenStr: String? = null,
-        val delay: Int? = null,
-        val platform: String? = null,
-        val plannedPlatform: String? = null,
-        val direction: String? = null,
-        val line: TrLine? = null,
-        val cancelled: Boolean? = null
-    )
-
-    @Serializable
-    private data class TrLine(
-        val name: String? = null
     )
 }

@@ -106,14 +106,6 @@ fun InfoDialog(onDismiss: () -> Unit) {
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent)
                 )
-                ListItem(
-                    leadingContent = { Icon(Icons.Default.Cloud, contentDescription = null) },
-                    overlineContent = { Text(stringResource(R.string.info_api_title_community)) },
-                    headlineContent = {
-                        Text(stringResource(R.string.info_api_community_transport))
-                    },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-                )
                 InfoRow(
                     icon = Icons.Default.Code,
                     overline = stringResource(R.string.info_built_with_title),

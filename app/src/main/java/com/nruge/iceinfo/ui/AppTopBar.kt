@@ -10,6 +10,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -31,6 +32,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,6 +42,28 @@ import com.nruge.iceinfo.model.ConnectionState
 import com.nruge.iceinfo.util.SettingsManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+/**
+ * Feedback-Link aus dem 3-Punkt-Menü. Eigene Subdomain, die per Cloudflare-Redirect-Regel
+ * auf das eigentliche Formular (Tally) zeigt – so lässt sich das Ziel später
+ * austauschen, ohne ein App-Update zu veröffentlichen.
+ */
+private const val FEEDBACK_URL = "https://feedback.iceinfo.de"
+
+private fun openFeedback(context: android.content.Context) {
+    // Tally übernimmt Query-Parameter in gleichnamige "Hidden Fields" des Formulars.
+    val uri = android.net.Uri.parse(FEEDBACK_URL).buildUpon()
+        .appendQueryParameter("version", com.nruge.iceinfo.BuildConfig.VERSION_NAME)
+        .appendQueryParameter("android", android.os.Build.VERSION.RELEASE)
+        .appendQueryParameter("device", "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
+        .build()
+    val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, uri)
+    try {
+        context.startActivity(intent)
+    } catch (_: android.content.ActivityNotFoundException) {
+        android.widget.Toast.makeText(context, R.string.feedback_no_browser, android.widget.Toast.LENGTH_SHORT).show()
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -81,9 +106,26 @@ fun AppTopBar(
     Column {
         CenterAlignedTopAppBar(
         title = {
-            // Ohne Zug-WLAN kein Badge (NoWifiScreen erklärt den Zustand selbst)
-            if (connectionState != ConnectionState.NO_TRAIN_WIFI) {
-                ConnectionStatusBadge(state = connectionState)
+            // Status-Chips: Verbindung (ohne Zug-WLAN keiner — NoWifiScreen erklärt das selbst)
+            // und, während eine Fahrt aufgezeichnet wird, der Aufzeichnungs-Chip daneben.
+            BoxWithConstraints {
+                // Schmale Displays: Aufzeichnungs-Chip mit Kurzlabel, damit beide Chips passen
+                val compact = maxWidth < 190.dp
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (connectionState != ConnectionState.NO_TRAIN_WIFI) {
+                        ConnectionStatusBadge(state = connectionState)
+                    }
+                    if (isRecording) {
+                        RecordingChip(
+                            compact = compact,
+                            onSave = onSaveRecording,
+                            onCancel = onCancelRecording
+                        )
+                    }
+                }
             }
         },
         navigationIcon = {
@@ -160,9 +202,6 @@ fun AppTopBar(
         actions = {
             var menuExpanded by remember { mutableStateOf(false) }
 
-            if (isRecording) {
-                RecordingAction(onSave = onSaveRecording, onCancel = onCancelRecording)
-            }
             if (hasData) {
                 IconButton(onClick = onToggleService) {
                     Icon(
@@ -212,6 +251,11 @@ fun AppTopBar(
                     leadingIcon = { Icon(Icons.Default.NewReleases, null) }
                 )
                 DropdownMenuItem(
+                    text = { Text(stringResource(R.string.menu_feedback)) },
+                    onClick = { openFeedback(context); menuExpanded = false },
+                    leadingIcon = { Icon(Icons.Default.Feedback, null) }
+                )
+                DropdownMenuItem(
                     text = { Text(stringResource(R.string.menu_info)) },
                     onClick = { onShowInfo(); menuExpanded = false },
                     leadingIcon = { Icon(Icons.Default.Info, null) }
@@ -233,17 +277,12 @@ fun AppTopBar(
     } // Column
 }
 
-/** Pulsierender Aufnahme-Punkt im Header; Tap öffnet Speichern/Abbrechen. */
+/** Aufzeichnungs-Chip im Header (pulsierender roter Punkt + Label); Tap öffnet Speichern/Abbrechen. */
 @Composable
-private fun RecordingAction(onSave: () -> Unit, onCancel: () -> Unit) {
+private fun RecordingChip(compact: Boolean, onSave: () -> Unit, onCancel: () -> Unit) {
     var menuExpanded by remember { mutableStateOf(false) }
     var showCancelConfirm by remember { mutableStateOf(false) }
-    val infiniteTransition = rememberInfiniteTransition(label = "recording")
-    val alpha by infiniteTransition.animateFloat(
-        initialValue = 1f, targetValue = 0.3f,
-        animationSpec = infiniteRepeatable(tween(1200), RepeatMode.Reverse),
-        label = "recordPulse"
-    )
+    val alpha = rememberPulseAlpha(1200, "recordPulse")
 
     if (showCancelConfirm) {
         AlertDialog(
@@ -274,13 +313,15 @@ private fun RecordingAction(onSave: () -> Unit, onCancel: () -> Unit) {
     }
 
     Box {
-        IconButton(onClick = { menuExpanded = true }) {
-            Icon(
-                imageVector = Icons.Default.FiberManualRecord,
-                contentDescription = stringResource(R.string.recording_active_cd),
-                tint = MaterialTheme.colorScheme.error.copy(alpha = alpha),
-                modifier = Modifier.size(18.dp)
-            )
+        val cd = stringResource(R.string.recording_active_cd)
+        StatusChip(
+            label = stringResource(if (compact) R.string.recording_chip_short else R.string.recording_chip),
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            onClick = { menuExpanded = true },
+            modifier = Modifier.semantics { contentDescription = cd }
+        ) {
+            StatusDot(MaterialTheme.colorScheme.error.copy(alpha = alpha))
         }
         DropdownMenu(
             expanded = menuExpanded,
@@ -307,87 +348,132 @@ private fun RecordingAction(onSave: () -> Unit, onCancel: () -> Unit) {
     }
 }
 
+/** Pulsierender Alpha-Wert für Status-Punkte. */
+@Composable
+private fun rememberPulseAlpha(durationMs: Int, label: String): Float {
+    val transition = rememberInfiniteTransition(label = label)
+    val alpha by transition.animateFloat(
+        initialValue = 1f, targetValue = 0.3f,
+        animationSpec = infiniteRepeatable(tween(durationMs), RepeatMode.Reverse),
+        label = label
+    )
+    return alpha
+}
+
+@Composable
+private fun StatusDot(color: Color) {
+    Canvas(modifier = Modifier.size(10.dp)) { drawCircle(color = color) }
+}
+
+/**
+ * Kompakter Status-Chip im Material-3-Expressive-Stil: volle Pill-Form, tonaler Container,
+ * führendes Element (Punkt/Icon) und Label. Mit [onClick] antippbar.
+ */
+@Composable
+private fun StatusChip(
+    label: String,
+    containerColor: Color,
+    contentColor: Color,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    leading: @Composable () -> Unit
+) {
+    val content: @Composable () -> Unit = {
+        Row(
+            modifier = Modifier
+                .heightIn(min = 32.dp)
+                .padding(start = 10.dp, end = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            leading()
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1
+            )
+        }
+    }
+    if (onClick != null) {
+        Surface(
+            onClick = onClick,
+            shape = CircleShape,
+            color = containerColor,
+            contentColor = contentColor,
+            modifier = modifier,
+            content = content
+        )
+    } else {
+        Surface(
+            shape = CircleShape,
+            color = containerColor,
+            contentColor = contentColor,
+            modifier = modifier,
+            content = content
+        )
+    }
+}
+
 @Composable
 private fun ConnectionStatusBadge(state: ConnectionState) {
-    val infiniteTransition = rememberInfiniteTransition(label = "connection")
-
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp)
-    ) {
-        when (state) {
-            ConnectionState.LIVE -> {
-                val alpha by infiniteTransition.animateFloat(
-                    initialValue = 1f, targetValue = 0.3f,
-                    animationSpec = infiniteRepeatable(
-                        tween(1200), RepeatMode.Reverse
-                    ), label = "livePulse"
-                )
-                val dotColor = Color(0xFF4CAF50)
-                Canvas(modifier = Modifier.size(11.dp)) {
-                    drawCircle(color = dotColor.copy(alpha = alpha))
-                }
-                Text(
-                    text = "Live",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            ConnectionState.DEMO -> {
-                val alpha by infiniteTransition.animateFloat(
-                    initialValue = 1f, targetValue = 0.3f,
-                    animationSpec = infiniteRepeatable(
-                        tween(1400), RepeatMode.Reverse
-                    ), label = "demoPulse"
-                )
-                val dotColor = Color(0xFFAB47BC)
-                Canvas(modifier = Modifier.size(11.dp)) {
-                    drawCircle(color = dotColor.copy(alpha = alpha))
-                }
-                Text(
-                    text = stringResource(R.string.status_demo),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFFAB47BC)
-                )
-            }
-            ConnectionState.RECONNECTING -> {
-                val rotation by infiniteTransition.animateFloat(
-                    initialValue = 0f, targetValue = 360f,
-                    animationSpec = infiniteRepeatable(
-                        tween(1000, easing = LinearEasing), RepeatMode.Restart
-                    ), label = "spin"
-                )
+    when (state) {
+        ConnectionState.LIVE -> {
+            val alpha = rememberPulseAlpha(1200, "livePulse")
+            StatusChip(
+                label = "Live",
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            ) { StatusDot(LiveGreen.copy(alpha = alpha)) }
+        }
+        ConnectionState.DEMO -> {
+            val alpha = rememberPulseAlpha(1400, "demoPulse")
+            StatusChip(
+                label = stringResource(R.string.status_demo),
+                containerColor = DemoPurple.copy(alpha = 0.16f),
+                contentColor = DemoPurple
+            ) { StatusDot(DemoPurple.copy(alpha = alpha)) }
+        }
+        ConnectionState.RECONNECTING -> {
+            val transition = rememberInfiniteTransition(label = "connection")
+            val rotation by transition.animateFloat(
+                initialValue = 0f, targetValue = 360f,
+                animationSpec = infiniteRepeatable(
+                    tween(1000, easing = LinearEasing), RepeatMode.Restart
+                ), label = "spin"
+            )
+            StatusChip(
+                label = stringResource(R.string.status_reconnecting),
+                containerColor = ReconnectOrange.copy(alpha = 0.16f),
+                contentColor = ReconnectOrange
+            ) {
                 Icon(
                     imageVector = Icons.Default.Refresh,
                     contentDescription = null,
-                    modifier = Modifier
-                        .size(11.dp)
-                        .rotate(rotation),
-                    tint = Color(0xFFFFA726)
-                )
-                Text(
-                    text = stringResource(R.string.status_reconnecting),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFFFFA726)
+                    modifier = Modifier.size(14.dp).rotate(rotation)
                 )
             }
-            ConnectionState.NO_TRAIN_WIFI -> {}
-            ConnectionState.API_UNREACHABLE -> {
+        }
+        ConnectionState.NO_TRAIN_WIFI -> {}
+        ConnectionState.API_UNREACHABLE -> {
+            StatusChip(
+                label = stringResource(R.string.status_api_unreachable),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+            ) {
                 Icon(
                     imageVector = Icons.Default.WifiOff,
                     contentDescription = null,
-                    modifier = Modifier.size(17.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = stringResource(R.string.status_api_unreachable),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    modifier = Modifier.size(16.dp)
                 )
             }
         }
     }
 }
+
+private val LiveGreen = Color(0xFF4CAF50)
+private val DemoPurple = Color(0xFFAB47BC)
+private val ReconnectOrange = Color(0xFFFFA726)
 
 @Composable
 private fun PrideDialog(onDismiss: () -> Unit) {

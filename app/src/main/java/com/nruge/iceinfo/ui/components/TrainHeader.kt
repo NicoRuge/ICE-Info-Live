@@ -1,29 +1,21 @@
 package com.nruge.iceinfo.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -66,8 +58,12 @@ private const val DEFAULT_VMAX_KMH = 300
 fun TrainHeader(
     status: TrainStatus,
     reducedMotion: Boolean = false,
-    showTrainAnimation: Boolean = false
+    showTrainAnimation: Boolean = false,
+    /** Triebzugnummer aus der bahn.de-Wagenreihung, falls das Bordportal kein `tzn` liefert. */
+    fallbackTzn: String = ""
 ) {
+    // Bordportal hat Vorrang (gilt für den Zugteil, in dem man sitzt), sonst Wagenreihung.
+    val tzn = status.tzn.ifBlank { fallbackTzn }
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val motion = MaterialTheme.motionScheme
@@ -134,7 +130,7 @@ fun TrainHeader(
             }
 
             Image(
-                painter = painterResource(id = IceUtils.getIceDrawable(status.tzn)),
+                painter = painterResource(id = IceUtils.getIceDrawable(tzn)),
                 contentDescription = null,
                 alignment = Alignment.CenterStart,
                 contentScale = ContentScale.FillHeight,
@@ -149,18 +145,23 @@ fun TrainHeader(
         }
 
         // ── Hero-Karte ──────────────────────────────────────────────────
-        val isRainbowIce = IceUtils.getSpecialName(status.tzn)
+        val isRainbowIce = IceUtils.getSpecialName(tzn)
             ?.name?.contains("Regenbogen", ignoreCase = true) == true
-        val seriesLabel = IceUtils.getIceClassFromSeries(status.series, status.tzn)
-        val vmax = IceUtils.getIceVmax(status.series, status.tzn)
-        val specialName = IceUtils.getSpecialName(status.tzn)
-        val tzName = IceUtils.getTzName(status.tzn)
+        val seriesLabel = IceUtils.getIceClassFromSeries(status.series, tzn)
+        val vmax = IceUtils.getIceVmax(status.series, tzn)
+        val specialName = IceUtils.getSpecialName(tzn)
+        val tzNumber = IceUtils.parseTzNumber(tzn).takeIf { it.isNotBlank() }
+        val tzName = tzn.takeIf { it.isNotBlank() }?.let { IceUtils.getTzName(it) }
+        // Chip: Baureihe + Tz-Nummer; der Taufname steht (oft lang) in einer eigenen Zeile darunter.
         val baseLabel = listOfNotNull(
             seriesLabel.ifEmpty { null },
-            tzName?.let { "„${it.name}“" }
-        ).joinToString(" ")
-        val hasDetails = vmax != null || specialName != null
-        var expanded by remember { mutableStateOf(false) }
+            tzNumber?.let { stringResource(R.string.home_tz_number, it) }
+        ).joinToString(" · ")
+        // Taufname und ggf. Sonderlackierung, z.B. „München“ · Regenbogen ICE
+        val nameLine = listOfNotNull(
+            tzName?.let { "„${it.name}“" },
+            specialName?.name
+        ).joinToString(" · ")
 
         val onContainer = MaterialTheme.colorScheme.onPrimaryContainer
 
@@ -194,54 +195,25 @@ fun TrainHeader(
                         modifier = Modifier.weight(1f)
                     )
                     if (baseLabel.isNotEmpty()) {
-                        val arrowRotation by animateFloatAsState(
-                            targetValue = if (expanded) 180f else 0f,
-                            animationSpec = motion.fastSpatialSpec(),
-                            label = "seriesArrow"
-                        )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
+                        Text(
+                            text = baseLabel,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = onContainer,
+                            maxLines = 1,
                             modifier = Modifier
                                 .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.6f))
-                                .clickable(enabled = hasDetails) { expanded = !expanded }
-                                .padding(start = 12.dp, end = if (hasDetails) 6.dp else 12.dp, top = 6.dp, bottom = 6.dp)
-                        ) {
-                            Text(
-                                text = baseLabel,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = onContainer,
-                                maxLines = 1
-                            )
-                            if (hasDetails) {
-                                Icon(
-                                    imageVector = Icons.Default.KeyboardArrowDown,
-                                    contentDescription = null,
-                                    tint = onContainer,
-                                    modifier = Modifier
-                                        .padding(start = 2.dp)
-                                        .size(18.dp)
-                                        .rotate(arrowRotation)
-                                )
-                            }
-                        }
+                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
                     }
                 }
 
-                AnimatedVisibility(
-                    visible = expanded,
-                    enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
-                    exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec())
-                ) {
-                    val details = buildList {
-                        if (specialName != null) add(specialName.name)
-                        if (vmax != null) add(stringResource(R.string.home_speed_vmax, vmax))
-                    }.joinToString(" · ")
+                if (nameLine.isNotEmpty()) {
                     Text(
-                        text = details,
-                        style = MaterialTheme.typography.bodySmall,
+                        text = nameLine,
+                        style = MaterialTheme.typography.titleMedium,
                         fontStyle = FontStyle.Italic,
-                        color = onContainer.copy(alpha = 0.7f)
+                        color = onContainer
                     )
                 }
 
@@ -409,10 +381,12 @@ private fun SpeedGauge(
                 )
                 Spacer(Modifier.weight(1f))
             }
+            // Endwert = Vmax der Baureihe: größer und kräftiger als die 0, gut ablesbar.
             Text(
                 text = vmax.toString(),
-                style = MaterialTheme.typography.labelSmall,
-                color = onContainer.copy(alpha = 0.6f)
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = onContainer.copy(alpha = 0.85f)
             )
         }
     }

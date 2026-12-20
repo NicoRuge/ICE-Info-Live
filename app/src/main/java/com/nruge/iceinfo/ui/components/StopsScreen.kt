@@ -14,6 +14,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.DirectionsRailway
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Forest
@@ -55,6 +58,14 @@ import com.nruge.iceinfo.model.PoiItem
 import com.nruge.iceinfo.model.TrainStatus
 import com.nruge.iceinfo.model.TrainStop
 import com.nruge.iceinfo.ui.theme.onSuccessContainer
+import com.nruge.iceinfo.ui.theme.successContainer
+import com.nruge.iceinfo.util.IceUtils
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.graphics.shapes.RoundedPolygon
 import com.nruge.iceinfo.ui.theme.rainbowColor
 
 @Composable
@@ -201,30 +212,34 @@ fun JourneyScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            stickyHeader(key = "header_stops") {
-                StickyStopsHeader(listState, "header_stops") {
-                    TrackSectionHeader(
-                        icon = Icons.AutoMirrored.Filled.List,
-                        title = stringResource(R.string.stops_title)
-                    )
-                }
+            item(key = "card_train") {
+                TrainHeroCard(status)
             }
             item(key = "card_stops") {
-                if (status.stops.isNotEmpty()) {
-                    AppCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.extraLargeIncreased
-                    ) {
+                SectionCard(
+                    icon = Icons.AutoMirrored.Filled.List,
+                    title = stringResource(R.string.stops_title),
+                    polygon = MaterialShapes.Cookie9Sided,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    shape = MaterialTheme.shapes.extraLargeIncreased
+                ) {
+                    if (status.stops.isNotEmpty()) {
                         StopTimeline(
                             status = status,
                             showRelative = showRelative,
                             referenceTime = referenceTime,
                             reducedMotion = reducedMotion,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)
+                            modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)
+                        )
+                    } else {
+                        Text(
+                            stringResource(R.string.stops_none),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
                         )
                     }
-                } else {
-                    Text(stringResource(R.string.stops_none))
                 }
             }
 
@@ -261,35 +276,34 @@ fun JourneyScreen(
                         }
                     }
                     else -> {
-                        stickyHeader(key = "header_track") {
-                            StickyStopsHeader(listState, "header_track") {
-                                TrackSectionHeader(
-                                    icon = Icons.Default.Train,
-                                    title = stringResource(R.string.track_section_track)
-                                )
-                            }
-                        }
                         item(key = "card_track") {
-                            TrackPropertiesCard(trackInfo = osmData.trackInfo)
+                            SectionCard(
+                                icon = Icons.Default.Train,
+                                title = stringResource(R.string.track_section_track),
+                                polygon = MaterialShapes.Cookie6Sided,
+                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                            ) {
+                                TrackPropertiesContent(osmData.trackInfo)
+                            }
                         }
 
-                        stickyHeader(key = "header_features") {
-                            StickyStopsHeader(listState, "header_features") {
-                                TrackSectionHeader(
-                                    icon = Icons.Default.Route,
-                                    title = stringResource(R.string.track_section_features)
-                                )
-                            }
-                        }
                         item(key = "card_features") {
-                            if (osmData.features.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.track_no_features),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            } else {
-                                AppCard(modifier = Modifier.fillMaxWidth()) {
+                            SectionCard(
+                                icon = Icons.Default.Route,
+                                title = stringResource(R.string.track_section_features),
+                                polygon = MaterialShapes.Cookie4Sided,
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                            ) {
+                                if (osmData.features.isEmpty()) {
+                                    Text(
+                                        text = stringResource(R.string.track_no_features),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                                    )
+                                } else {
                                     osmData.features.forEachIndexed { index, feature ->
                                         FeatureRow(
                                             label = feature.type.shortLabel(),
@@ -307,16 +321,14 @@ fun JourneyScreen(
                         }
 
                         if (pois.isNotEmpty()) {
-                            stickyHeader(key = "header_pois") {
-                                StickyStopsHeader(listState, "header_pois") {
-                                    TrackSectionHeader(
-                                        icon = Icons.Default.Place,
-                                        title = stringResource(R.string.pois_title_plain)
-                                    )
-                                }
-                            }
                             item(key = "card_pois") {
-                                AppCard(modifier = Modifier.fillMaxWidth()) {
+                                SectionCard(
+                                    icon = Icons.Default.Place,
+                                    title = stringResource(R.string.pois_title_plain),
+                                    polygon = MaterialShapes.Cookie12Sided,
+                                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                                ) {
                                     pois.forEachIndexed { index, poi ->
                                         FeatureRow(
                                             label = poi.type.poiLabel(),
@@ -350,28 +362,137 @@ fun JourneyScreen(
     }
 }
 
+/**
+ * Kopfkarte des Journey-Tabs im Stil der Bahnhofskarte: Zugnummer groß, darunter
+ * Strecke sowie Pillen für Baureihe und Pünktlichkeit am nächsten Halt.
+ */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun StickyStopsHeader(
-    listState: LazyListState,
-    headerKey: String,
-    content: @Composable () -> Unit
-) {
-    val isStuck by remember(headerKey) {
-        derivedStateOf {
-            val idx = listState.layoutInfo.visibleItemsInfo
-                .firstOrNull { it.key == headerKey }?.index ?: return@derivedStateOf false
-            listState.firstVisibleItemIndex > idx
+private fun TrainHeroCard(status: TrainStatus) {
+    val onContainer = MaterialTheme.colorScheme.onPrimaryContainer
+    val trainName = listOf(status.trainType, status.trainNumber)
+        .filter { it.isNotBlank() }.joinToString(" ")
+    val origin = status.stops.firstOrNull()?.name
+    val destination = status.stops.lastOrNull()?.name ?: status.destination.takeIf { status.stops.isNotEmpty() }
+    val series = IceUtils.getIceClassFromSeries(status.series, status.tzn)
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLargeIncreased,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = onContainer
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                ShapeIcon(
+                    icon = Icons.Default.Train,
+                    polygon = MaterialShapes.Cookie9Sided,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    size = 60.dp,
+                    iconSize = 30.dp
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.journey_train_overline),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = onContainer.copy(alpha = 0.7f)
+                    )
+                    Text(
+                        text = trainName.ifBlank { "–" },
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (origin != null && destination != null && origin != destination) {
+                        Text(
+                            text = "$origin → $destination",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = onContainer.copy(alpha = 0.85f),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+            val showDelay = status.isConnected && status.stops.isNotEmpty()
+            if (series.isNotEmpty() || showDelay) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (series.isNotEmpty()) {
+                        StatusPill(
+                            icon = Icons.Default.DirectionsRailway,
+                            text = series,
+                            container = MaterialTheme.colorScheme.secondaryContainer,
+                            content = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
+                    if (showDelay) {
+                        val delay = status.delayMinutes
+                        when {
+                            delay >= 6 -> StatusPill(
+                                icon = Icons.Default.Schedule,
+                                text = stringResource(R.string.journey_delay_minutes, delay),
+                                container = MaterialTheme.colorScheme.errorContainer,
+                                content = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                            delay > 0 -> StatusPill(
+                                icon = Icons.Default.Schedule,
+                                text = stringResource(R.string.journey_delay_minutes, delay),
+                                container = MaterialTheme.colorScheme.tertiaryContainer,
+                                content = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                            else -> StatusPill(
+                                icon = Icons.Default.CheckCircle,
+                                text = stringResource(R.string.journeys_on_time),
+                                container = successContainer(),
+                                content = onSuccessContainer()
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                if (isStuck) MaterialTheme.colorScheme.surfaceContainer
-                else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0f)
+}
+
+/**
+ * Karte mit Kopfzeile im Stil der Bahnhof-Karten (Aufzüge/Ausstattung):
+ * Expressive-Form-Icon + Titel innen, darunter der Inhalt.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun SectionCard(
+    icon: ImageVector,
+    title: String,
+    polygon: RoundedPolygon,
+    containerColor: Color,
+    contentColor: Color,
+    shape: Shape = MaterialTheme.shapes.extraLarge,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    AppCard(modifier = Modifier.fillMaxWidth(), shape = shape) {
+        Box(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)) {
+            TrackSectionHeader(
+                icon = icon,
+                title = title,
+                polygon = polygon,
+                containerColor = containerColor,
+                contentColor = contentColor
             )
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-    ) {
+        }
         content()
     }
 }

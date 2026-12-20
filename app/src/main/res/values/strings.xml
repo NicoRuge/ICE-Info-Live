@@ -17,9 +17,13 @@
     <string name="theme_dynamic">Dynamisch</string>
     <string name="menu_info">Informationen</string>
     <string name="menu_changelog">Änderungsprotokoll</string>
+    <string name="menu_feedback">Feedback geben</string>
+    <string name="feedback_no_browser">Kein Browser zum Öffnen des Feedback-Formulars gefunden</string>
     <string name="changelog_title">Änderungsprotokoll</string>
     <string name="changelog_new_features">Neue Funktionen</string>
     <string name="changelog_fixes">Fehlerbehebungen</string>
+    <string name="whats_new_title">Neu in Version %1$s</string>
+    <string name="whats_new_continue">Los geht’s</string>
 
     <!-- No WiFi Screen -->
     <string name="welcome_title">Willkommen an Bord</string>
@@ -106,8 +110,6 @@
     <string name="info_api_db_fasta">DB FaSta – Facility Status v2</string>
     <string name="info_api_db_wagenreihung">DB Wagenreihung – bahn.de</string>
     <string name="info_api_db_abfahrten">DB Abfahrtstafel – bahn.de</string>
-    <string name="info_api_title_community">Community APIs</string>
-    <string name="info_api_community_transport">v6.db.transport.rest (db.transport.rest)</string>
     <string name="info_built_with_title">Entwickelt mit</string>
     <string name="info_built_with_text">Kotlin · Jetpack Compose · OSMDroid · Material 3</string>
     <string name="info_legal_title">Rechtliches</string>
@@ -158,6 +160,24 @@
     <string name="menu_disclaimer">(Ohne Gewähr)</string>
     <string name="menu_coming_soon">Hier erscheint bald die Bordgastronomie.</string>
     <string name="menu_no_connection">Verbinde dich mit dem ICE WLAN, um die Speisekarte zu laden.</string>
+    <string name="menu_sold_out">Ausverkauft</string>
+    <plurals name="menu_item_count">
+        <item quantity="one">%d Artikel</item>
+        <item quantity="other">%d Artikel</item>
+    </plurals>
+    <string name="podcast_section_title">Podcasts</string>
+    <string name="podcast_section_subtitle">Im Bordportal anhören</string>
+    <string name="podcast_no_connection">Verbinde dich mit dem ICE WLAN, um die Podcasts zu laden.</string>
+    <string name="podcast_open_in_browser">Im Browser öffnen</string>
+    <string name="podcast_open_portal">Im Browser anhören</string>
+    <string name="podcast_episodes_title">Folgen</string>
+    <string name="podcast_duration_min">%1$d Min</string>
+    <string name="podcast_duration_hour_min">%1$d Std %2$d Min</string>
+    <string name="podcast_episodes_empty">Keine Folgen gefunden.</string>
+    <plurals name="podcast_episode_count">
+        <item quantity="one">%d Folge</item>
+        <item quantity="other">%d Folgen</item>
+    </plurals>
     <string name="nav_service">Bahnhof</string>
     <string name="nav_connections">Anschlüsse</string>
     <string name="nav_journeys">Fahrten</string>
@@ -197,10 +217,28 @@
     <string name="home_no_target">Kein Ausstieg gewählt</string>
     <string name="home_next_stop_title">Nächster Halt</string>
     <string name="home_speed_unit">km/h</string>
-    <string name="home_speed_vmax">Vmax %1$d km/h</string>
+    <string name="home_tz_number">Tz %1$s</string>
     <string name="home_speed_standing">Zug steht</string>
     <string name="home_coach_map_title">Wagenreihung</string>
     <string name="home_coach_map_subtitle">Sektoren in %1$s</string>
+    <string name="home_coach_map_unavailable">Für diesen Zug ist gerade keine Wagenreihung verfügbar.</string>
+    <string name="home_coach_map_differs">Abweichende Wagenreihung: Der Zug fährt heute anders als geplant. Wagen und Sektoren können sich verschieben.</string>
+    <string name="home_coach_map_differs_action">Plan und Ist vergleichen</string>
+    <string name="coach_compare_title">Abweichende Wagenreihung</string>
+    <string name="coach_compare_actual">Heute</string>
+    <string name="coach_compare_planned">Planmäßig</string>
+    <string name="coach_compare_planned_source">Zuletzt planmäßig gefahren am %1$s</string>
+    <string name="coach_compare_loading">Planreihung wird gesucht …</string>
+    <string name="coach_compare_not_found">In den letzten Tagen ist dieser Zug nie planmäßig gefahren – die Planreihung ist daher nicht bekannt.</string>
+    <string name="coach_compare_changes">Unterschiede</string>
+    <string name="coach_compare_your_coach_missing">Dein Wagen %1$d fährt heute nicht mit.</string>
+    <string name="coach_compare_your_coach_sector">Dein Wagen %1$d hält heute in Sektor %2$s statt %3$s.</string>
+    <string name="coach_compare_reversed">Umgekehrte Wagenreihung – die Wagen halten in anderen Sektoren.</string>
+    <string name="coach_compare_reordered">Die Wagen fahren in geänderter Reihenfolge.</string>
+    <string name="coach_compare_missing">Fehlende Wagen: %1$s</string>
+    <string name="coach_compare_additional">Zusätzliche Wagen: %1$s</string>
+    <string name="coach_compare_no_visible">Keine Unterschiede in der Wagenfolge erkennbar – die Abweichung betrifft vermutlich Fahrzeugtyp oder Ausstattung.</string>
+    <string name="coach_compare_hint">Die Planreihung stammt aus der letzten planmäßigen Fahrt dieses Zuges (laut bahn.de) und kann je nach Wochentag abweichen.</string>
     <string name="coach_closed">Gesperrt</string>
     <string name="home_coach_label">Wagen</string>
     <string name="home_seat_label">Sitzplatz</string>
@@ -217,6 +255,8 @@
     <string name="stop_additional">Zusatzhalt</string>
     <string name="stop_cancelled">Entfällt</string>
     <string name="stop_direction_change">Fahrtrichtungswechsel</string>
+    <string name="recording_chip">Aufzeichnung</string>
+    <string name="recording_chip_short">Rec</string>
     <string name="recording_active_cd">Aufzeichnung läuft</string>
     <string name="recording_save_now">Jetzt speichern</string>
     <string name="recording_cancel">Aufzeichnung abbrechen</string>
@@ -363,6 +403,8 @@
     <string name="service_source">Quelle: DB StaDa &amp; FaSta (CC BY 4.0)</string>
     <string name="service_out_of_order">Außer Betrieb</string>
     <string name="service_station_overline">Bahnhof</string>
+    <string name="journey_train_overline">Zug</string>
+    <string name="journey_delay_minutes">+%1$d min</string>
     <string name="service_summary_active">%1$d in Betrieb</string>
     <string name="service_summary_broken">%1$d außer Betrieb</string>
     <string name="service_group_count">%1$d/%2$d in Betrieb</string>

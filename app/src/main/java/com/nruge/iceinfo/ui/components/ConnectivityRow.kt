@@ -68,8 +68,12 @@ private fun wagonClassLabel(wagonClass: String): String = when (wagonClass) {
     else -> "—"
 }
 
+/**
+ * @param seatClassOverride Klasse des vom Nutzer gewählten Wagens ("FIRST"/"SECOND") aus der
+ *   bahn.de-Wagenreihung. Hat Vorrang vor `status.wagonClass` aus dem Bordportal; `null` → Portalwert.
+ */
 @Composable
-fun ConnectivityRow(status: TrainStatus) {
+fun ConnectivityRow(status: TrainStatus, seatClassOverride: String? = null) {
     val colors = connectivityColors(status.connectivity)
     val nextColors = if (status.nextConnectivity != null) {
         connectivityColors(status.nextConnectivity)
@@ -95,7 +99,7 @@ fun ConnectivityRow(status: TrainStatus) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = wagonClassLabel(status.wagonClass),
+                        text = wagonClassLabel(seatClassOverride ?: status.wagonClass),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface

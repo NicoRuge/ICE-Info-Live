@@ -19,11 +19,11 @@ sealed class Screen(val route: String, val icon: ImageVector, @StringRes val lab
     object Journeys : Screen("journeys", Icons.Default.History, R.string.nav_journeys)
 }
 
-// Speisekarte ist kein eigener Tab mehr — sie hängt als ausklappbare Sektion am Home-Screen.
+// Speisekarte und Podcasts sind keine eigenen Tabs — sie hängen als ausklappbare Sektionen am Home-Screen.
+// "Meine Fahrten" ist kein Bottom-Tab mehr — nur noch über das Top-Bar-Menü (Overlay).
 val navigationItems = listOf(
     Screen.Home,
     Screen.Stops,
     Screen.Service,
-    Screen.Connections,
-    Screen.Journeys
+    Screen.Connections
 )
