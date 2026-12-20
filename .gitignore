@@ -21,3 +21,14 @@ local.properties
 **/release/output-metadata.json
 **/release/mapping.txt
 
+
+# Kotlin / Gradle
+.kotlin/
+
+# Claude Code (lokale Worktrees)
+.claude/worktrees/
+
+# Server
+server/.env
+__pycache__/
+*.pyc

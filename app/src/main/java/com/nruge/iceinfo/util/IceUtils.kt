@@ -24,7 +24,7 @@ object IceUtils {
         "605" to SeriesInfo("ICE TD",           200)
     )
 
-    // ── Tz-Namen (ice_names.json + ice_special_names.json) ───────────────────
+    // ── Tz-Namen (ice_names_2026.json + ice_special_names.json) ───────────────────
 
     @Serializable
     data class TzNameEntry(
@@ -48,7 +48,7 @@ object IceUtils {
     private var specialNames: Map<String, SpecialNameEntry> = emptyMap()
 
     fun init(context: Context) {
-        tzNames = context.assets.open("ice_names.json").bufferedReader().use { it.readText() }
+        tzNames = context.assets.open("ice_names_2026.json").bufferedReader().use { it.readText() }
             .let { jsonParser.decodeFromString<List<TzNameEntry>>(it) }
             .associateBy { it.tz }
         specialNames = context.assets.open("ice_special_names.json").bufferedReader().use { it.readText() }

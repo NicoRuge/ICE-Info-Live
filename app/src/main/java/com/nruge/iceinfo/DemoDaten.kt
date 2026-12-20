@@ -176,6 +176,19 @@ val sampleCoaches = listOf(
     ),
 )
 
+// Demo-Planreihung: umgekehrte Wagenfolge, Wagen 29 vorgesehen (heute fehlend)
+val samplePlannedCoaches = listOf(
+    sampleCoaches.last().copy(sector = "A"),
+    Coach(
+        coachNumber = 29,
+        hasFirstClass = true, hasSecondClass = false,
+        vehicleCategory = "PASSENGERCARRIAGE_FIRST_CLASS",
+        sector = "A"
+    )
+) + sampleCoaches.dropLast(1).reversed()
+    .filter { !it.isClosed }
+    .mapIndexed { i, c -> c.copy(sector = if (i < 3) "B" else "C") }
+
 val samplePois = listOf(
     PoiItem(
         name = "Erfurter Dom",
@@ -533,4 +546,29 @@ val sampleMenuCategories = listOf(
         menuItem(9000043, "König Pilsener", "0,33 l Flasche", "$IMG/11_Alkoholische_Getraenke/Koenig_Pilsener/Bild_Koenig_Pilsener.data.jpg", 4.2, 5.0),
         menuItem(9000044, "Jever Fun Alkoholfrei", "0,33 l Flasche", "$IMG/11_Alkoholische_Getraenke/Jever_Fun_Alkoholfrei/Bild_Jever_Fun_Alkoholfrei.data.jpg", 4.2, 5.0),
     )),
+)
+
+val samplePodcasts = listOf(
+    Podcast(
+        title = "Aha! Zehn Minuten Alltags-Wissen",
+        category = "Unterhaltung, Wissen & Wissenschaft",
+        href = "/podcasts/aha-alltagswissen",
+        imageUrl = "img/podcast/aha-alltagswissen/aha-alltagswissen_20260223-113545.jpg",
+        episodes = 10,
+        badge = "Neue Folge"
+    ),
+    Podcast(
+        title = "Lage der Nation",
+        category = "Politik",
+        href = "/podcasts/lage-der-nation",
+        imageUrl = "",
+        episodes = 8
+    ),
+    Podcast(
+        title = "Hotel Matze",
+        category = "Gesellschaft & Interview",
+        href = "/podcasts/hotel-matze",
+        imageUrl = "",
+        episodes = 6
+    ),
 )

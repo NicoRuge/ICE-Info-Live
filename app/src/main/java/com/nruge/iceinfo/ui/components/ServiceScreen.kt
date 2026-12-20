@@ -472,7 +472,7 @@ private fun StationHeroCard(station: StationInfo) {
 }
 
 @Composable
-private fun StatusPill(icon: ImageVector, text: String, container: Color, content: Color) {
+internal fun StatusPill(icon: ImageVector, text: String, container: Color, content: Color) {
     Surface(shape = CircleShape, color = container) {
         Row(
             modifier = Modifier.padding(start = 10.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),

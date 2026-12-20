@@ -242,8 +242,17 @@ class MainActivity : ComponentActivity() {
             val liveRecording by viewModel.liveRecording.collectAsStateWithLifecycle()
             val menuItems by viewModel.menuCategories.collectAsStateWithLifecycle()
             val isMenuLoading by viewModel.isMenuLoading.collectAsStateWithLifecycle()
+            val podcasts by viewModel.podcasts.collectAsStateWithLifecycle()
+            val isPodcastsLoading by viewModel.isPodcastsLoading.collectAsStateWithLifecycle()
+            val podcastEpisodes by viewModel.podcastEpisodes.collectAsStateWithLifecycle()
+            val episodesLoadingFor by viewModel.episodesLoadingFor.collectAsStateWithLifecycle()
             val coaches by viewModel.coaches.collectAsStateWithLifecycle()
             val coachStopName by viewModel.coachStopName.collectAsStateWithLifecycle()
+            val wagenreihungTzns by viewModel.wagenreihungTzns.collectAsStateWithLifecycle()
+            val coachSequenceDiffers by viewModel.coachSequenceDiffers.collectAsStateWithLifecycle()
+            val plannedCoachSequence by viewModel.plannedCoachSequence.collectAsStateWithLifecycle()
+            val coachSequenceUnavailable by viewModel.coachSequenceUnavailable.collectAsStateWithLifecycle()
+            val coachCatalog by viewModel.coachCatalog.collectAsStateWithLifecycle()
             val selectedCoach by viewModel.selectedCoach.collectAsStateWithLifecycle()
             val seatNumber by viewModel.seatNumber.collectAsStateWithLifecycle()
 
@@ -496,6 +505,12 @@ class MainActivity : ComponentActivity() {
                                     onTargetStopChange = { viewModel.setTargetStop(it) },
                                     coaches = coaches,
                                     coachStopName = coachStopName,
+                                    wagenreihungTzns = wagenreihungTzns,
+                                    coachSequenceDiffers = coachSequenceDiffers,
+                                    plannedCoachSequence = plannedCoachSequence,
+                                    onLoadPlannedCoachSequence = { viewModel.loadPlannedCoachSequence() },
+                                    coachSequenceUnavailable = coachSequenceUnavailable,
+                                    coachCatalog = coachCatalog,
                                     selectedCoach = selectedCoach,
                                     seatNumber = seatNumber,
                                     onCoachChange = { viewModel.setCoach(it) },
@@ -515,7 +530,13 @@ class MainActivity : ComponentActivity() {
                                     onImportJourneys = { uri, cb -> viewModel.importJourneys(uri, cb) },
                                     menuItems = menuItems,
                                     isMenuLoading = isMenuLoading,
-                                    onLoadMenu = { viewModel.fetchMenuIfNeeded() }
+                                    onLoadMenu = { viewModel.fetchMenuIfNeeded() },
+                                    podcasts = podcasts,
+                                    isPodcastsLoading = isPodcastsLoading,
+                                    onLoadPodcasts = { viewModel.fetchPodcastsIfNeeded() },
+                                    podcastEpisodes = podcastEpisodes,
+                                    episodesLoadingFor = episodesLoadingFor,
+                                    onLoadEpisodes = { viewModel.fetchEpisodesIfNeeded(it) }
                                 )
                             // NoWifiScreen als Overlay wenn nicht verbunden und nicht auf Journeys-Screen
                             AnimatedVisibility(

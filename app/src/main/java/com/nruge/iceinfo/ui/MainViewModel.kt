@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.nruge.iceinfo.DepartureBoardRepository
 import com.nruge.iceinfo.JourneyRepository
 import com.nruge.iceinfo.MenuRepository
+import com.nruge.iceinfo.PodcastRepository
 import com.nruge.iceinfo.OsmRepository
 import com.nruge.iceinfo.StationFacilitiesRepository
 import com.nruge.iceinfo.TrainRepository
@@ -16,9 +17,11 @@ import com.nruge.iceinfo.sampleConnections
 import com.nruge.iceinfo.sampleDepartures
 import com.nruge.iceinfo.sampleJourneys
 import com.nruge.iceinfo.sampleCoaches
+import com.nruge.iceinfo.samplePlannedCoaches
 import com.nruge.iceinfo.sampleMenuCategories
 import com.nruge.iceinfo.sampleOsmTrackData
 import com.nruge.iceinfo.samplePois
+import com.nruge.iceinfo.samplePodcasts
 import com.nruge.iceinfo.sampleTrainStatus
 import com.nruge.iceinfo.sampleWeather
 import kotlinx.coroutines.Job
@@ -44,6 +47,7 @@ import java.util.UUID
 import com.nruge.iceinfo.util.SettingsManager
 import com.nruge.iceinfo.widget.WidgetUpdater
 import com.nruge.iceinfo.WagenreihungRepository
+import com.nruge.iceinfo.PlannedCoachSequence
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -135,6 +139,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _isMenuLoading = MutableStateFlow(false)
     val isMenuLoading: StateFlow<Boolean> = _isMenuLoading.asStateFlow()
 
+    private val _podcasts = MutableStateFlow<List<com.nruge.iceinfo.model.Podcast>>(emptyList())
+    val podcasts: StateFlow<List<com.nruge.iceinfo.model.Podcast>> = _podcasts.asStateFlow()
+
+    private val _isPodcastsLoading = MutableStateFlow(false)
+    val isPodcastsLoading: StateFlow<Boolean> = _isPodcastsLoading.asStateFlow()
+
+    // Folgen je Podcast, gecacht nach Portal-Pfad (href).
+    private val _podcastEpisodes =
+        MutableStateFlow<Map<String, List<com.nruge.iceinfo.model.PodcastEpisode>>>(emptyMap())
+    val podcastEpisodes: StateFlow<Map<String, List<com.nruge.iceinfo.model.PodcastEpisode>>> =
+        _podcastEpisodes.asStateFlow()
+
+    // href des Podcasts, dessen Folgen gerade geladen werden (für den Spinner).
+    private val _episodesLoadingFor = MutableStateFlow<String?>(null)
+    val episodesLoadingFor: StateFlow<String?> = _episodesLoadingFor.asStateFlow()
+
     private val _activeOrder = MutableStateFlow<com.nruge.iceinfo.model.ActiveOrder?>(null)
     val activeOrder: StateFlow<com.nruge.iceinfo.model.ActiveOrder?> = _activeOrder.asStateFlow()
 
@@ -144,6 +164,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var orderPollingJob: Job? = null
 
     private var menuFetchedForTrain: String? = null
+    private var podcastsFetchedForTrain: String? = null
     private var wagenreihungFetchedForTrain: String? = null
     private var directionChangesFetchedForTrain: String? = null
     private var directionChanges: Map<String, Boolean> = emptyMap()
@@ -152,8 +173,33 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val coaches: StateFlow<List<com.nruge.iceinfo.model.Coach>> = _coaches.asStateFlow()
 
     // Bahnhof, für den die aktuell angezeigten Sektoren gelten (nächster Halt bzw. Ausstieg)
+    // Triebzugnummern laut bahn.de-Wagenreihung — Fallback, wenn das Bordportal kein tzn liefert.
+    private val _wagenreihungTzns = MutableStateFlow<List<String>>(emptyList())
+    val wagenreihungTzns: StateFlow<List<String>> = _wagenreihungTzns.asStateFlow()
+
     private val _coachStopName = MutableStateFlow("")
     val coachStopName: StateFlow<String> = _coachStopName.asStateFlow()
+
+    /** bahn.de meldet eine vom Plan abweichende Wagenreihung (z.B. verkürzter Zug). */
+    private val _coachSequenceDiffers = MutableStateFlow(false)
+    val coachSequenceDiffers: StateFlow<Boolean> = _coachSequenceDiffers.asStateFlow()
+
+    /** Planreihung zum Vergleich — lädt erst, wenn der Nutzer den Abweichungs-Hinweis öffnet. */
+    private val _plannedCoachSequence = MutableStateFlow<PlannedCoachSequence>(PlannedCoachSequence.Idle)
+    val plannedCoachSequence: StateFlow<PlannedCoachSequence> = _plannedCoachSequence.asStateFlow()
+
+    /** Zug + Halt der zuletzt angezeigten Ist-Reihung, damit der Plan-Vergleich dieselbe Abfrage nutzt. */
+    private var lastWagenreihungQuery: Pair<com.nruge.iceinfo.model.TrainStatus, com.nruge.iceinfo.model.TrainStop?>? = null
+    private var plannedCoachJob: Job? = null
+
+    /** bahn.de hat für den verbundenen Zug keine Wagenreihung geliefert. */
+    private val _coachSequenceUnavailable = MutableStateFlow(false)
+    val coachSequenceUnavailable: StateFlow<Boolean> = _coachSequenceUnavailable.asStateFlow()
+
+    /** Wagennummern aus /bap/api/config — nur als Auswahlliste für die Sitzplatz-Zeile,
+     *  wenn bahn.de nichts liefert. KEINE Wagenreihung: fester Katalog ohne Reihenfolge. */
+    private val _coachCatalog = MutableStateFlow<List<com.nruge.iceinfo.model.Coach>>(emptyList())
+    val coachCatalog: StateFlow<List<com.nruge.iceinfo.model.Coach>> = _coachCatalog.asStateFlow()
 
     private val _selectedCoach = MutableStateFlow<Int?>(SettingsManager.getCoachNumber(application))
     val selectedCoach: StateFlow<Int?> = _selectedCoach.asStateFlow()
@@ -254,10 +300,48 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _weather.value = sampleWeather
             _osmData.value = sampleOsmTrackData
             _coaches.value = sampleCoaches
+            _coachSequenceDiffers.value = true // Demo zeigt den Plan-/Ist-Vergleich
+            _plannedCoachSequence.value = PlannedCoachSequence.Idle
+            _coachSequenceUnavailable.value = false
+            _coachCatalog.value = emptyList()
             _coachStopName.value = relevantBoardStop(_trainStatus.value)?.name.orEmpty()
+            _podcasts.value = samplePodcasts
+            podcastsFetchedForTrain = "${sampleTrainStatus.trainType}${sampleTrainStatus.trainNumber}"
             updateWidget(_trainStatus.value)
         } else {
             startPolling()
+        }
+    }
+
+    /** Neue Ist-Reihung → zuvor geladene Planreihung gilt nicht mehr (anderer Halt/Zug). */
+    private fun onWagenreihungQueried(
+        status: com.nruge.iceinfo.model.TrainStatus,
+        queryStop: com.nruge.iceinfo.model.TrainStop?
+    ) {
+        lastWagenreihungQuery = status to queryStop
+        plannedCoachJob?.cancel()
+        _plannedCoachSequence.value = PlannedCoachSequence.Idle
+    }
+
+    /** Lädt die Planreihung einmalig für die aktuelle Abfrage (beim Öffnen des Vergleichs). */
+    fun loadPlannedCoachSequence() {
+        val current = _plannedCoachSequence.value
+        if (current is PlannedCoachSequence.Loading || current is PlannedCoachSequence.Loaded) return
+        if (_isMockMode.value) {
+            _plannedCoachSequence.value = PlannedCoachSequence.Loaded(
+                coaches = samplePlannedCoaches,
+                dateMs = System.currentTimeMillis() - 2L * 24 * 60 * 60 * 1000
+            )
+            return
+        }
+        val (status, queryStop) = lastWagenreihungQuery ?: run {
+            _plannedCoachSequence.value = PlannedCoachSequence.NotFound
+            return
+        }
+        _plannedCoachSequence.value = PlannedCoachSequence.Loading
+        plannedCoachJob = viewModelScope.launch {
+            _plannedCoachSequence.value =
+                WagenreihungRepository.fetchPlanned(status, queryStop) ?: PlannedCoachSequence.NotFound
         }
     }
 
@@ -298,10 +382,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val trainKey = "${status.trainType}${status.trainNumber}_${queryStop?.evaNr.orEmpty()}"
             if (wagenreihungFetchedForTrain != trainKey) {
                 wagenreihungFetchedForTrain = trainKey
-                val wagenreihung = WagenreihungRepository.fetch(status, queryStop)
-                if (wagenreihung.isNotEmpty()) {
-                    _coaches.value = wagenreihung
+                val result = WagenreihungRepository.fetch(status, queryStop)
+                if (result.coaches.isNotEmpty()) {
+                    onWagenreihungQueried(status, queryStop)
+                    _coaches.value = result.coaches
+                    _wagenreihungTzns.value = result.trainsetNumbers
                     _coachStopName.value = queryStop?.name.orEmpty()
+                    _coachSequenceDiffers.value = result.differsFromSchedule
+                    _coachSequenceUnavailable.value = false
+                    _coachCatalog.value = emptyList()
                 }
             }
         }
@@ -337,8 +426,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _osmData.value = sampleOsmTrackData
             _menuCategories.value = sampleMenuCategories
             _coaches.value = sampleCoaches
+            _coachSequenceDiffers.value = true // Demo zeigt den Plan-/Ist-Vergleich
+            _plannedCoachSequence.value = PlannedCoachSequence.Idle
+            _coachSequenceUnavailable.value = false
+            _coachCatalog.value = emptyList()
             _coachStopName.value = relevantBoardStop(status)?.name.orEmpty()
             menuFetchedForTrain = "${sampleTrainStatus.trainType}${sampleTrainStatus.trainNumber}"
+            _podcasts.value = samplePodcasts
+            podcastsFetchedForTrain = "${sampleTrainStatus.trainType}${sampleTrainStatus.trainNumber}"
             updateWidget(status)
         } else {
             _trainStatus.value = _trainStatus.value.copy(isConnected = false, targetStopEva = currentTarget)
@@ -349,6 +444,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _osmData.value = OsmTrackData()
             _menuCategories.value = emptyList()
             menuFetchedForTrain = null
+            _podcasts.value = emptyList()
+            podcastsFetchedForTrain = null
+            _coachSequenceDiffers.value = false
+            _wagenreihungTzns.value = emptyList()
+            _plannedCoachSequence.value = PlannedCoachSequence.Idle
             lastWeatherEva = ""
             lastOsmLat = 0.0
             lastOsmLon = 0.0
@@ -465,11 +565,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val trainKey = "${status.trainType}${status.trainNumber}_${queryStop?.evaNr.orEmpty()}"
                     if (status.isConnected && wagenreihungFetchedForTrain != trainKey) {
                         wagenreihungFetchedForTrain = trainKey
-                        val wagenreihung = WagenreihungRepository.fetch(status, queryStop)
-                        _coaches.value = wagenreihung.ifEmpty {
-                            TrainRepository.fetchCoaches()
-                        }
+                        val result = WagenreihungRepository.fetch(status, queryStop)
+                        onWagenreihungQueried(status, queryStop)
+                        val wagenreihung = result.coaches
+                        // Nur echte bahn.de-Daten als Wagenreihung anzeigen. Der /bap/api/config-
+                        // Katalog dient ausschließlich als Auswahlliste für die Sitzplatz-Zeile.
+                        _coaches.value = wagenreihung
+                        _wagenreihungTzns.value = result.trainsetNumbers
+                        _coachCatalog.value =
+                            if (wagenreihung.isEmpty()) TrainRepository.fetchCoaches() else emptyList()
+                        _coachSequenceUnavailable.value = wagenreihung.isEmpty()
                         _coachStopName.value = if (wagenreihung.isNotEmpty()) queryStop?.name.orEmpty() else ""
+                        _coachSequenceDiffers.value = wagenreihung.isNotEmpty() && result.differsFromSchedule
                     }
 
                     // Verbindungsstatus tracken
@@ -1114,6 +1221,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _menuCategories.value = categories
             if (categories.isNotEmpty()) menuFetchedForTrain = trainKey
             _isMenuLoading.value = false
+        }
+    }
+
+    fun fetchPodcastsIfNeeded() {
+        val trainKey = _trainStatus.value.let { "${it.trainType}${it.trainNumber}" }
+            .takeIf { it.isNotBlank() } ?: return
+        if (podcastsFetchedForTrain == trainKey && _podcasts.value.isNotEmpty()) return
+        viewModelScope.launch {
+            _isPodcastsLoading.value = true
+            val result = PodcastRepository.fetchPodcasts()
+            _podcasts.value = result
+            if (result.isNotEmpty()) podcastsFetchedForTrain = trainKey
+            _isPodcastsLoading.value = false
+        }
+    }
+
+    fun fetchEpisodesIfNeeded(podcast: com.nruge.iceinfo.model.Podcast) {
+        val href = podcast.href.takeIf { it.isNotBlank() } ?: return
+        if (_podcastEpisodes.value.containsKey(href)) return
+        viewModelScope.launch {
+            _episodesLoadingFor.value = href
+            val episodes = PodcastRepository.fetchEpisodes(href)
+            _podcastEpisodes.value = _podcastEpisodes.value + (href to episodes)
+            _episodesLoadingFor.value = null
         }
     }
 

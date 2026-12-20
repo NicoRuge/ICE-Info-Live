@@ -58,9 +58,40 @@ internal data class ChangelogEntry(
 
 internal val changelog = listOf(
     ChangelogEntry(
+        version = "7.1",
+        newFeatures = listOf(
+            "Triebzugnummer und Taufname des Zuges über dem Tacho – auch ohne Zug-WLAN aus der Wagenreihung",
+            "Aktualisierte Liste aller ICE-Taufnamen (Stand Dezember 2026)",
+            "Podcasts aus dem Bordportal jetzt als ausklappbare Karte direkt unter der Speisekarte",
+            "Neue Status-Chips oben: „Live“ und – während einer Aufzeichnung – „Aufzeichnung“ mit Speichern/Abbrechen"
+        ),
+        fixes = listOf(
+            "Abfahrtstafel lädt wieder (geänderte bahn.de-Schnittstelle); der abgeschaltete Dienst transport.rest wurde entfernt",
+            "Höchstgeschwindigkeit am Tacho besser lesbar; doppelte Vmax-Anzeige beim Zugtyp entfernt"
+        )
+    ),
+    ChangelogEntry(
+        version = "7.0",
+        newFeatures = listOf(
+            "Neues Design im Material-3-Expressive-Stil für Zug, Fahrten, Anschlüsse und Startbildschirm – inklusive Tacho für die Geschwindigkeit",
+            "Angepasst an das neue ICE Portal: Halte, Zeiten, Gleise und Verspätungsgründe werden wieder geladen",
+            "Speisekarte im neuen Material-Expressive-Design – die Kategorien bleiben beim Scrollen oben sichtbar",
+            "„Meine Fahrten“ zeigt jetzt Gesamtkilometer und Reisezeit auf einen Blick",
+            "Neue Einstellung „Einfarbig“: neutrale Graustufen statt der Systemfarben",
+            "Neue Einstellung „Animierter ICE“: fahrender Zug über der Geschwindigkeit ein- oder ausblenden",
+            "Neuer „Was ist neu“-Bildschirm nach Updates"
+        ),
+        fixes = listOf(
+            "Verbindungsstatus vereinheitlicht: Live-Anzeige, Wiederverbinden und Hinweis bei nicht erreichbarem Bordportal sind jetzt konsistent",
+            "Geschwindigkeit und Position werden auch angezeigt, wenn das Bordportal keine Fahrtdaten liefert",
+            "Distanzen zwischen den Halten werden jetzt aus Bahnhofskoordinaten berechnet (Luftlinie)",
+            "Ausverkaufte Artikel werden in der Speisekarte gekennzeichnet"
+        )
+    ),
+    ChangelogEntry(
         version = "6.4",
         newFeatures = listOf(
-            "„Meine Fahrten“ überarbeitet: Fahrtkarten sind jetzt aufgeräumt und übersichtlich)"
+            "„Meine Fahrten“ überarbeitet: Fahrtkarten sind jetzt aufgeräumt und übersichtlich"
         ),
         fixes = listOf(
             "Zum Aufzeichnen einer Fahrt muss jetzt ein Ausstieg gewählt sein",
@@ -445,7 +476,7 @@ private fun ChangeGroup(
 }
 
 @Composable
-private fun AnnotatedChangelogText(
+internal fun AnnotatedChangelogText(
     text: String,
     style: TextStyle,
     color: Color = Color.Unspecified
@@ -483,74 +514,5 @@ private fun AnnotatedChangelogText(
         text = annotatedString,
         style = style,
         color = color
-    )
-}
-
-@Composable
-fun WhatsNewDialog(onDismiss: () -> Unit) {
-    val entry = changelog.first()
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Default.NewReleases, contentDescription = null) },
-        title = { Text("Version ${entry.version}") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (entry.newFeatures.isNotEmpty()) {
-                    Text(
-                        text = stringResource(R.string.changelog_new_features),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        entry.newFeatures.forEach { feature ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Icon(
-                                    Icons.Default.AutoAwesome,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp).padding(top = 2.dp),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                                AnnotatedChangelogText(
-                                    text = feature,
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
-                        }
-                    }
-                }
-                if (entry.fixes.isNotEmpty()) {
-                    if (entry.newFeatures.isNotEmpty()) HorizontalDivider()
-                    Text(
-                        text = stringResource(R.string.changelog_fixes),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        entry.fixes.forEach { fix ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Icon(
-                                    Icons.Default.BugReport,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp).padding(top = 2.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                AnnotatedChangelogText(
-                                    text = fix,
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            Button(onClick = onDismiss) {
-                Text(stringResource(R.string.info_close))
-            }
-        }
     )
 }

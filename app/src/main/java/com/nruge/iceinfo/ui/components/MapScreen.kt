@@ -23,6 +23,8 @@ import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Train
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.graphics.shapes.RoundedPolygon
 import com.nruge.iceinfo.R
 import com.nruge.iceinfo.model.OsmTrackData
 import com.nruge.iceinfo.model.PoiItem
@@ -81,13 +84,25 @@ internal fun TrackContent(trackInfo: TrackInfo, features: List<RailFeature>, poi
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            TrackSectionHeader(icon = Icons.Default.Train, title = stringResource(R.string.track_section_track))
+            TrackSectionHeader(
+                icon = Icons.Default.Train,
+                title = stringResource(R.string.track_section_track),
+                polygon = MaterialShapes.Cookie6Sided,
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+            )
             Spacer(Modifier.height(8.dp))
             TrackPropertiesCard(trackInfo = trackInfo)
         }
 
         item {
-            TrackSectionHeader(icon = Icons.Default.Route, title = stringResource(R.string.track_section_features))
+            TrackSectionHeader(
+                icon = Icons.Default.Route,
+                title = stringResource(R.string.track_section_features),
+                polygon = MaterialShapes.Cookie4Sided,
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+            )
             Spacer(Modifier.height(8.dp))
             if (features.isEmpty()) {
                 Text(
@@ -115,7 +130,13 @@ internal fun TrackContent(trackInfo: TrackInfo, features: List<RailFeature>, poi
 
         if (pois.isNotEmpty()) {
             item {
-                TrackSectionHeader(icon = Icons.Default.Place, title = stringResource(R.string.pois_title_plain))
+                TrackSectionHeader(
+                    icon = Icons.Default.Place,
+                    title = stringResource(R.string.pois_title_plain),
+                    polygon = MaterialShapes.Cookie12Sided,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                )
                 Spacer(Modifier.height(8.dp))
                 AppCard(modifier = Modifier.fillMaxWidth()) {
                     pois.forEachIndexed { index, poi ->
@@ -185,32 +206,41 @@ internal fun FeatureRow(
 @Composable
 internal fun TrackPropertiesCard(trackInfo: TrackInfo) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            TrackPropertyRow(
-                icon = Icons.Default.Speed,
-                label = stringResource(R.string.track_property_max_speed),
-                value = trackInfo.maxSpeed?.let { "$it km/h" } ?: "–"
-            )
+        TrackPropertiesContent(trackInfo, Modifier.padding(16.dp))
+    }
+}
+
+/** Streckeneigenschaften ohne Karte — für die SectionCard im Journey-Tab. */
+@Composable
+internal fun TrackPropertiesContent(
+    trackInfo: TrackInfo,
+    modifier: Modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        TrackPropertyRow(
+            icon = Icons.Default.Speed,
+            label = stringResource(R.string.track_property_max_speed),
+            value = trackInfo.maxSpeed?.let { "$it km/h" } ?: "–"
+        )
+        HorizontalDivider()
+        TrackPropertyRow(
+            icon = Icons.Default.Bolt,
+            label = stringResource(R.string.track_property_electrified),
+            value = electrifiedLabel(trackInfo.electrified, trackInfo.voltage)
+        )
+        HorizontalDivider()
+        TrackPropertyRow(
+            icon = Icons.Default.GridView,
+            label = stringResource(R.string.track_property_tracks),
+            value = trackInfo.tracks?.toString() ?: "–"
+        )
+        if (trackInfo.usage != null) {
             HorizontalDivider()
             TrackPropertyRow(
-                icon = Icons.Default.Bolt,
-                label = stringResource(R.string.track_property_electrified),
-                value = electrifiedLabel(trackInfo.electrified, trackInfo.voltage)
+                icon = Icons.Default.Route,
+                label = stringResource(R.string.track_property_usage),
+                value = usageLabel(trackInfo.usage)
             )
-            HorizontalDivider()
-            TrackPropertyRow(
-                icon = Icons.Default.GridView,
-                label = stringResource(R.string.track_property_tracks),
-                value = trackInfo.tracks?.toString() ?: "–"
-            )
-            if (trackInfo.usage != null) {
-                HorizontalDivider()
-                TrackPropertyRow(
-                    icon = Icons.Default.Route,
-                    label = stringResource(R.string.track_property_usage),
-                    value = usageLabel(trackInfo.usage)
-                )
-            }
         }
     }
 }
@@ -242,23 +272,35 @@ internal fun TrackPropertyRow(icon: ImageVector, label: String, value: String) {
     }
 }
 
+/**
+ * Sektionsüberschrift im Material-3-Expressive-Stil — wie die Kartenköpfe im Bahnhof-Tab
+ * (Aufzüge/Ausstattung): Icon in einer Expressive-Form + Titel.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun TrackSectionHeader(icon: ImageVector, title: String) {
+internal fun TrackSectionHeader(
+    icon: ImageVector,
+    title: String,
+    polygon: RoundedPolygon = MaterialShapes.Cookie6Sided,
+    containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+    contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-            tint = MaterialTheme.colorScheme.primary
+        ShapeIcon(
+            icon = icon,
+            polygon = polygon,
+            containerColor = containerColor,
+            contentColor = contentColor,
+            size = 44.dp,
+            iconSize = 22.dp
         )
         Text(
             text = title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Bold
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }

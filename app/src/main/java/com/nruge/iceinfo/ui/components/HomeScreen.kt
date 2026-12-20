@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import com.nruge.iceinfo.ui.theme.ICEInfoTheme
 import com.nruge.iceinfo.model.Coach
 import com.nruge.iceinfo.model.MenuCategory
+import com.nruge.iceinfo.model.Podcast
+import com.nruge.iceinfo.model.PodcastEpisode
 import com.nruge.iceinfo.model.TrainStatus
 import com.nruge.iceinfo.model.WeatherInfo
 import com.nruge.iceinfo.sampleTrainStatus
@@ -43,12 +45,24 @@ fun HomeScreen(
     showTrainAnimation: Boolean = false,
     coaches: List<Coach> = emptyList(),
     coachStopName: String = "",
+    wagenreihungTzns: List<String> = emptyList(),
+    coachSequenceDiffers: Boolean = false,
+    plannedCoachSequence: com.nruge.iceinfo.PlannedCoachSequence = com.nruge.iceinfo.PlannedCoachSequence.Idle,
+    onLoadPlannedCoachSequence: () -> Unit = {},
+    coachSequenceUnavailable: Boolean = false,
+    coachCatalog: List<Coach> = emptyList(),
     selectedCoach: Int? = null,
     seatNumber: String = "",
     menuCategories: List<MenuCategory> = emptyList(),
     isMenuLoading: Boolean = false,
     onLoadMenu: () -> Unit = {},
     menuFabClicks: Int = 0,
+    podcasts: List<Podcast> = emptyList(),
+    isPodcastsLoading: Boolean = false,
+    onLoadPodcasts: () -> Unit = {},
+    podcastEpisodes: Map<String, List<PodcastEpisode>> = emptyMap(),
+    episodesLoadingFor: String? = null,
+    onLoadEpisodes: (Podcast) -> Unit = {},
     onDemoSpeedChange: (Int) -> Unit = {},
     onTargetStopChange: (String?) -> Unit = {},
     onCoachChange: (Int?) -> Unit = {},
@@ -69,13 +83,20 @@ fun HomeScreen(
         if (menuExpanded && (status.isConnected || isMockMode)) onLoadMenu()
     }
 
+    // Podcasts: wie die Speisekarte eingeklappt beim Start, lädt erst beim Aufklappen
+    var podcastsExpanded by rememberSaveable { mutableStateOf(false) }
+    var expandedPodcastHref by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(podcastsExpanded, status.isConnected) {
+        if (podcastsExpanded && (status.isConnected || isMockMode)) onLoadPodcasts()
+    }
+
     val listState = rememberLazyListState()
 
     // Listenindex des Chip-Items in der Menü-Sektion: Anzahl aller davor
     // registrierten Items (inkl. Toggle-Karte). Beim Hinzufügen/Entfernen
     // von Home-Karten mitpflegen!
     val menuChipsIndex = 6 +
-        (if (coaches.isNotEmpty()) 1 else 0) +
+        (if (coaches.isNotEmpty() || coachSequenceUnavailable) 1 else 0) +
         (if (status.delayReason.isNotEmpty()) 1 else 0) +
         (if (isMockMode && showDemoSpeed) 1 else 0)
     val menuToggleIndex = menuChipsIndex - 1
@@ -113,6 +134,7 @@ fun HomeScreen(
             item(key = "train_header") {
                 TrainHeader(
                     status = status,
+                    fallbackTzn = wagenreihungTzns.firstOrNull().orEmpty(),
                     reducedMotion = reducedMotion,
                     showTrainAnimation = showTrainAnimation
                 )
@@ -135,7 +157,8 @@ fun HomeScreen(
             }
             item(key = "seat_row") {
                 SeatRow(
-                    coaches = coaches,
+                    // Ohne Wagenreihung: Katalog nur als Auswahlliste für die Wagennummer
+                    coaches = coaches.ifEmpty { coachCatalog },
                     selectedCoach = selectedCoach,
                     seatNumber = seatNumber,
                     onCoachChange = onCoachChange,
@@ -144,11 +167,35 @@ fun HomeScreen(
             }
             if (coaches.isNotEmpty()) {
                 item(key = "wagenreihung") {
-                    WagenreihungCard(coaches = coaches, stopName = coachStopName, selectedCoach = selectedCoach)
+                    WagenreihungCard(
+                        coaches = coaches,
+                        stopName = coachStopName,
+                        selectedCoach = selectedCoach,
+                        differsFromSchedule = coachSequenceDiffers,
+                        plannedSequence = plannedCoachSequence,
+                        onLoadPlannedSequence = onLoadPlannedCoachSequence
+                    )
+                }
+            } else if (coachSequenceUnavailable) {
+                item(key = "wagenreihung") {
+                    WagenreihungUnavailableCard()
                 }
             }
             item(key = "connectivity") {
-                ConnectivityRow(status = status)
+                // Gewählter Wagen hat Vorrang vor der Klasse aus dem Bordportal. Nur echte
+                // bahn.de-Reihung verwenden (der /bap-Katalog hat unzuverlässige Klassen) und nur
+                // eindeutige Wagen — gemischte Wagen, Speisewagen, Triebköpfe → Portalwert.
+                val seatClass = remember(coaches, selectedCoach) {
+                    coaches.firstOrNull { it.coachNumber == selectedCoach && selectedCoach != null }
+                        ?.let { c ->
+                            when {
+                                c.hasFirstClass && !c.hasSecondClass -> "FIRST"
+                                c.hasSecondClass && !c.hasFirstClass -> "SECOND"
+                                else -> null
+                            }
+                        }
+                }
+                ConnectivityRow(status = status, seatClassOverride = seatClass)
             }
             if (status.delayReason.isNotEmpty()) {
                 item(key = "delay_reason") {
@@ -168,6 +215,18 @@ fun HomeScreen(
                 onToggleExpanded = { menuExpanded = !menuExpanded },
                 listState = listState,
                 chipsItemIndex = menuChipsIndex
+            )
+
+            podcastSection(
+                podcasts = podcasts,
+                isLoading = isPodcastsLoading,
+                expanded = podcastsExpanded,
+                onToggleExpanded = { podcastsExpanded = !podcastsExpanded },
+                episodesByHref = podcastEpisodes,
+                episodesLoadingFor = episodesLoadingFor,
+                expandedHref = expandedPodcastHref,
+                onExpandedHrefChange = { expandedPodcastHref = it },
+                onLoadEpisodes = onLoadEpisodes
             )
         }
     }
