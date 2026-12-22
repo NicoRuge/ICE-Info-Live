@@ -5,6 +5,7 @@ services:
     restart: unless-stopped
     environment:
       - API_TOKEN=${API_TOKEN}
+      - API_TOKEN_PREVIOUS=${API_TOKEN_PREVIOUS:-}
       - DB_PATH=/data/journeys.db
     volumes:
       - ./data:/data

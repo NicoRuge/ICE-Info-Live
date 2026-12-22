@@ -24,6 +24,16 @@ docker compose up -d --build
 curl http://127.0.0.1:8091/v1/health
 ```
 
+## Token wechseln
+
+Das Token steckt in jeder ausgelieferten App und lässt sich dort auslesen. Es hält nur beiläufigen
+Missbrauch ab. Beim Wechsel müssen installierte App-Versionen weiter funktionieren:
+
+1. In `.env` das alte Token als `API_TOKEN_PREVIOUS` eintragen, bei `API_TOKEN` ein neues.
+2. `docker compose up -d --build`. Ab jetzt gelten beide.
+3. App-Update mit dem neuen `STATS_API_TOKEN` veröffentlichen.
+4. Sobald kaum noch alte Versionen im Umlauf sind, `API_TOKEN_PREVIOUS` entfernen und neu starten.
+
 ## Cloudflare Tunnel: api.iceinfo.de anlegen
 
 Cloudflare Dashboard → Zero Trust → Networks → Tunnels → euren Tunnel →
