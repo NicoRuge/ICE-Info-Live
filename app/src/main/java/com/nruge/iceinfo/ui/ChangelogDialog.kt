@@ -61,6 +61,19 @@ internal data class ChangelogEntry(
 
 internal val changelog = listOf(
     ChangelogEntry(
+        version = "7.1.1",
+        newFeatures = listOf(
+            "Genauere Streckeninfos: Die App erkennt jetzt das befahrene Gleis und zeigt Streckenname, Tunnel, " +
+                "Brücken und was auf der Strecke als Nächstes kommt",
+            "Datenquellen und Lizenzen im Info-Dialog, Quellenangabe auf den Fahrtenkarten"
+        ),
+        fixes = listOf(
+            "Wagen aus dem Demo-Modus bleiben nach dessen Ende nicht mehr stehen",
+            "Ein abgewählter Ausstieg wird jetzt auch in der Benachrichtigung übernommen",
+            "Gespeicherte Fahrten sind besser vor Datenverlust geschützt"
+        )
+    ),
+    ChangelogEntry(
         version = "7.1",
         newFeatures = listOf(
             "Triebzugnummer und Taufname des Zuges über dem Tacho – auch ohne Zug-WLAN aus der Wagenreihung",
@@ -135,27 +148,6 @@ internal val changelog = listOf(
             "[Issue #22] 'Aufzeichnung läuft'-Banner nun im Header, neben dem Live-Indikator'",
             "[Issue #21] Fahrtaufzeichnungen werden jetzt zwischengespeichert und automatisch gespeichert, wenn die Reise abgeschlossen ist",
             "[Issue #17] Die Live-Notification beendet nun bei Verlust des Zug WLANs, statt in den Demo-Modus zu springen"
-        )
-    ),
-    ChangelogEntry(
-        version = "6.0.1",
-        fixes = listOf(
-            "SSL-Verbindungsfehler zum ICE Portal behoben – die App verbindet sich jetzt auch bei ungültiger Zertifikatskette zuverlässig",
-            "Die Wagenreihung bei Doppeltraktion zeigt jetzt in der mitte nicht mehr zwei Triebköpfe nach links",
-            "Debug Dialog ist nun hilfreicher und die Textdatei zum Teilen beinhaltet mehr Daten"
-        )
-    ),
-    ChangelogEntry(
-        version = "6",
-        newFeatures = listOf(
-            "SPEISEKARTE - Jetzt die Live-Speisekarte des Bordrestaurants direkt in der App ansehen",
-            "FAHRTEN AUFZEICHNEN - Jetzt kannst du deine Fahrten aufzeichnen und in der App speichen, mit Daten wie Durchschnittsgeschwindigkeit, Verspätung, oder Karte mit dem Fahrtverlauf (Als .GPX exportierbar)",
-            "Streckenkarte ersetzt durch einen Daten-Tab mit Streckeninfos zu Höchstgeschwindigkeit, Elektrifizierung, Gleisanzahl, Streckentyp, POIs",
-            "Halte und Anschlüsse: Zeiten wechseln alle 5 Sekunden zwischen Uhrzeit HH:MM und Restzeit ('in X min') - kein rechnen mehr ;)",
-            "Swipen um Seiten zu wechseln"
-        ),
-        fixes = listOf(
-            "API Abfragen wurden reduziert"
         )
     ),
     ChangelogEntry(

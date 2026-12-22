@@ -7,7 +7,7 @@ im Menü unter „Änderungsprotokoll“.
 
 | Version | Datum | Wichtigste Änderung |
 |---|---|---|
-| [Unveröffentlicht](#unveröffentlicht) | | Genauere Streckenerkennung, Quellenangaben |
+| [7.1.1](#version-711) | 22.12.2026 | Genauere Streckenerkennung, Quellenangaben |
 | [7.1](#version-71) | 20.12.2026 | Taufnamen, Podcast-Karte, Status-Chips |
 | [7.0](#version-70) |  | Neues Design mit Tacho, neues ICE Portal |
 | [6.4](#version-64) | 12.09.2026 | Aufgeräumte Fahrtenliste, Ausstieg für Aufzeichnung nötig |
@@ -31,7 +31,7 @@ im Menü unter „Änderungsprotokoll“.
 <sub>Das Datum ist der Tag, an dem die Versionsnummer im Repository gesetzt wurde; im Play Store kann es
 abweichen. Ohne Datum: Zwischenstand ohne eigenen Versions-Commit.</sub>
 
-## Unveröffentlicht
+## Version 7.1.1
 
 ### Neu
 
@@ -43,7 +43,8 @@ abweichen. Ohne Datum: Zwischenstand ohne eigenen Versions-Commit.</sub>
 
 - Wagen aus dem Demo-Modus bleiben nach dessen Ende nicht mehr stehen
 - Ein abgewählter Ausstieg wird auch in der Benachrichtigung übernommen
-- Eine nicht lesbare Fahrtenliste wird gesichert, bevor sie überschrieben wird
+- Gespeicherte Fahrten sind besser vor Datenverlust geschützt: Eine nicht lesbare Liste wird gesichert,
+  bevor sie überschrieben wird
 
 [↑ Inhalt](#inhalt)
 
