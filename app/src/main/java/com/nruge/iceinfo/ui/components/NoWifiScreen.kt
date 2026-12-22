@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import android.content.Intent
@@ -88,8 +91,11 @@ fun NoWifiScreen(
 
             Text(
                 text = stringResource(
-                    if (apiUnreachable) R.string.no_wifi_api_subtitle
-                    else R.string.welcome_subtitle
+                    if (apiUnreachable) {
+                        R.string.no_wifi_api_subtitle
+                    } else {
+                        R.string.welcome_subtitle
+                    }
                 ),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -157,12 +163,21 @@ fun NoWifiScreen(
 /** Große, langsam rotierende Expressive-Form mit Zug-Symbol. */
 @Composable
 private fun WelcomeHero(apiUnreachable: Boolean, reducedMotion: Boolean) {
-    val container = if (apiUnreachable) MaterialTheme.colorScheme.errorContainer
-        else MaterialTheme.colorScheme.primaryContainer
-    val content = if (apiUnreachable) MaterialTheme.colorScheme.onErrorContainer
-        else MaterialTheme.colorScheme.onPrimaryContainer
-    val haloColor = if (apiUnreachable) MaterialTheme.colorScheme.error
-        else MaterialTheme.colorScheme.primary
+    val container = if (apiUnreachable) {
+        MaterialTheme.colorScheme.errorContainer
+    } else {
+        MaterialTheme.colorScheme.primaryContainer
+    }
+    val content = if (apiUnreachable) {
+        MaterialTheme.colorScheme.onErrorContainer
+    } else {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    }
+    val haloColor = if (apiUnreachable) {
+        MaterialTheme.colorScheme.error
+    } else {
+        MaterialTheme.colorScheme.primary
+    }
     val shape = (if (apiUnreachable) MaterialShapes.SoftBurst else MaterialShapes.Cookie12Sided).toShape()
     val haloShape = MaterialShapes.Cookie9Sided.toShape()
 

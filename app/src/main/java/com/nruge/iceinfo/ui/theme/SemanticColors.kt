@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.theme
 
 import androidx.compose.animation.core.LinearEasing
@@ -9,17 +12,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 
-@Composable fun successContainer(): Color =
-    if (LocalDarkTheme.current) SuccessContainerDark else SuccessContainerLight
+@Composable fun successContainer(): Color = if (LocalDarkTheme.current) SuccessContainerDark else SuccessContainerLight
 
-@Composable fun onSuccessContainer(): Color =
-    if (LocalDarkTheme.current) OnSuccessContainerDark else OnSuccessContainerLight
+@Composable fun onSuccessContainer(): Color = if (LocalDarkTheme.current) OnSuccessContainerDark else OnSuccessContainerLight
 
-@Composable fun warningContainer(): Color =
-    if (LocalDarkTheme.current) WarningContainerDark else WarningContainerLight
+@Composable fun warningContainer(): Color = if (LocalDarkTheme.current) WarningContainerDark else WarningContainerLight
 
-@Composable fun onWarningContainer(): Color =
-    if (LocalDarkTheme.current) OnWarningContainerDark else OnWarningContainerLight
+@Composable fun onWarningContainer(): Color = if (LocalDarkTheme.current) OnWarningContainerDark else OnWarningContainerLight
 
 @Composable
 fun rainbowColor(): Color {

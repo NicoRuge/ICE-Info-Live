@@ -1,24 +1,27 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo
 
 import android.util.Log
 import com.nruge.iceinfo.model.ApiProduct
 import com.nruge.iceinfo.model.AvailabilityItem
+import com.nruge.iceinfo.model.MENU_CATEGORY_ORDER
 import com.nruge.iceinfo.model.MenuCategory
 import com.nruge.iceinfo.model.MenuItem
 import com.nruge.iceinfo.model.MenuItemOption
-import com.nruge.iceinfo.model.MENU_CATEGORY_ORDER
 import com.nruge.iceinfo.util.ICE_HOSTS
 import com.nruge.iceinfo.util.buildIceHttpClient
 import io.ktor.client.call.*
-import io.ktor.client.statement.*
 import io.ktor.client.request.*
+import io.ktor.client.statement.*
 import io.ktor.http.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 
 data class MenuResult(
-    val categories: List<MenuCategory>,
+    val categories: List<MenuCategory>
 )
 
 object MenuRepository {
@@ -91,15 +94,19 @@ object MenuRepository {
         emptyMap()
     }
 
-    data class RawDebug(val productsRaw: String?, val productsError: String?,
-                        val availabilitiesRaw: String?, val availabilitiesError: String?)
+    data class RawDebug(
+        val productsRaw: String?,
+        val productsError: String?,
+        val availabilitiesRaw: String?,
+        val availabilitiesError: String?
+    )
 
     fun endpointLabels(): List<String> = listOf("API::Menu", "API::Availabilities")
 
     suspend fun checkEndpoints(): List<TrainRepository.EndpointStatus> = withContext(Dispatchers.IO) {
         listOf(
-            "API::Menu"          to API_PATH,
-            "API::Availabilities" to AVAILABILITY_PATH,
+            "API::Menu" to API_PATH,
+            "API::Availabilities" to AVAILABILITY_PATH
         ).map { (label, path) ->
             var ok = false
             var detail = "Fehler"

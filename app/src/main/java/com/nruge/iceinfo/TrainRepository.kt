@@ -1,5 +1,9 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo
 
+import android.util.Log
 import com.nruge.iceinfo.model.*
 import com.nruge.iceinfo.util.ICE_HOSTS
 import com.nruge.iceinfo.util.buildIceHttpClient
@@ -7,10 +11,13 @@ import com.nruge.iceinfo.util.calculateDelayMinutes
 import com.nruge.iceinfo.util.detectDirectionChanges
 import com.nruge.iceinfo.util.mapPortalTrip
 import io.ktor.client.call.*
+import io.ktor.client.plugins.logging.*
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
-import io.ktor.client.plugins.logging.*
 import io.ktor.http.*
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -18,18 +25,14 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
-import android.util.Log
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 object TrainRepository {
 
     private const val API_PATH_STATUS = "/api1/rs/status"
-    private const val API_PATH_TRIP   = "/api1/rs/trip"            // seit Dez 2026
+    private const val API_PATH_TRIP = "/api1/rs/trip" // seit Dez 2026
     private const val API_PATH_TRIP_LEGACY = "/api1/rs/tripInfo/trip" // ältere Firmware
-    private const val API_PATH_POIS   = "/api1/rs/pois/map"
-    private const val API_PATH_CONN   = "/api1/rs/tripInfo/connection"
+    private const val API_PATH_POIS = "/api1/rs/pois/map"
+    private const val API_PATH_CONN = "/api1/rs/tripInfo/connection"
     private const val API_PATH_CONFIG = "/bap/api/config"
 
     private val hosts = ICE_HOSTS
@@ -80,11 +83,13 @@ object TrainRepository {
             val raw = getRawWithFallback(path)
             val element = json.parseToJsonElement(raw)
             when (element) {
-                is JsonArray  -> json.decodeFromJsonElement<List<PoiItem>>(element)
+                is JsonArray -> json.decodeFromJsonElement<List<PoiItem>>(element)
+
                 is JsonObject -> {
                     val inner = element["pois"] ?: return@withContext emptyList()
                     json.decodeFromJsonElement<List<PoiItem>>(inner)
                 }
+
                 else -> emptyList()
             }.sortedBy { it.distance }
         } catch (e: Exception) {
@@ -107,12 +112,15 @@ object TrainRepository {
                 null
             }
             if (trip == null || trip.stops.isEmpty()) {
-                mapToTrainStatus(status, TripInfo(
-                    trainType = trip?.trainType?.takeIf { it.isNotBlank() }
-                        ?: status.trainType.ifBlank { "ICE" },
-                    vzn = trip?.vzn?.takeIf { it.isNotBlank() }
-                        ?: status.vzn?.contentOrNull.orEmpty()
-                ))
+                mapToTrainStatus(
+                    status,
+                    TripInfo(
+                        trainType = trip?.trainType?.takeIf { it.isNotBlank() }
+                            ?: status.trainType.ifBlank { "ICE" },
+                        vzn = trip?.vzn?.takeIf { it.isNotBlank() }
+                            ?: status.vzn?.contentOrNull.orEmpty()
+                    )
+                )
             } else {
                 mapToTrainStatus(status, trip)
             }
@@ -200,34 +208,40 @@ object TrainRepository {
                 distanceToNext = info.distance
 
                 val distanceFromStart = info.distanceFromStart
-                distanceLastToNext = distanceFromStart - (if (i > 0) {
-                    stops[i - 1].info?.distanceFromStart ?: 0
-                } else 0)
+                distanceLastToNext = distanceFromStart - (
+                    if (i > 0) {
+                        stops[i - 1].info?.distanceFromStart ?: 0
+                    } else {
+                        0
+                    }
+                    )
 
                 delayReason = stop.delayReasons?.firstOrNull()?.text ?: ""
             }
 
-            stopList.add(TrainStop(
-                name = stopName,
-                evaNr = stop.station?.evaNr ?: "",
-                scheduledArrival = formatTime(scheduledMs),
-                actualArrival = formatTime(actualMs),
-                delayMinutes = stopDelay,
-                track = stopTrack,
-                trackChanged = stopTrackChanged,
-                passed = passed,
-                isNext = isNext,
-                distanceFromStart = info.distanceFromStart,
-                scheduledArrivalMs = scheduledMs,
-                scheduledDepartureMs = depScheduledMs,
-                isAdditional = info.status == 2,
-                scheduledDeparture = formatTime(depScheduledMs),
-                actualDeparture = formatTime(depActualMs),
-                departureDelayMinutes = depDelay,
-                isCancelled = isCancelled,
-                latitude = stop.station?.geocoordinates?.latitude ?: 0.0,
-                longitude = stop.station?.geocoordinates?.longitude ?: 0.0
-            ))
+            stopList.add(
+                TrainStop(
+                    name = stopName,
+                    evaNr = stop.station?.evaNr ?: "",
+                    scheduledArrival = formatTime(scheduledMs),
+                    actualArrival = formatTime(actualMs),
+                    delayMinutes = stopDelay,
+                    track = stopTrack,
+                    trackChanged = stopTrackChanged,
+                    passed = passed,
+                    isNext = isNext,
+                    distanceFromStart = info.distanceFromStart,
+                    scheduledArrivalMs = scheduledMs,
+                    scheduledDepartureMs = depScheduledMs,
+                    isAdditional = info.status == 2,
+                    scheduledDeparture = formatTime(depScheduledMs),
+                    actualDeparture = formatTime(depActualMs),
+                    departureDelayMinutes = depDelay,
+                    isCancelled = isCancelled,
+                    latitude = stop.station?.geocoordinates?.latitude ?: 0.0,
+                    longitude = stop.station?.geocoordinates?.longitude ?: 0.0
+                )
+            )
         }
 
         return TrainStatus(
@@ -279,7 +293,9 @@ object TrainRepository {
                 }
                 val transferMinutes = if (ourArrivalMs > 0L && effectiveDepartureMs > ourArrivalMs) {
                     ((effectiveDepartureMs - ourArrivalMs) / 60_000L).toInt()
-                } else null
+                } else {
+                    null
+                }
                 ConnectingTrain(
                     trainType = c.trainType,
                     trainNumber = c.vzn,
@@ -311,16 +327,20 @@ object TrainRepository {
     data class EndpointStatus(val label: String, val ok: Boolean, val detail: String, val body: String? = null)
 
     fun endpointLabels(): List<String> = listOf(
-        "API::Status", "API::Trip", "API::Connections", "API::POIs", "API::Coaches"
+        "API::Status",
+        "API::Trip",
+        "API::Connections",
+        "API::POIs",
+        "API::Coaches"
     )
 
     suspend fun checkEndpoints(): List<EndpointStatus> = withContext(Dispatchers.IO) {
         listOf(
-            "API::Status"      to API_PATH_STATUS,
-            "API::Trip"        to API_PATH_TRIP,
+            "API::Status" to API_PATH_STATUS,
+            "API::Trip" to API_PATH_TRIP,
             "API::Connections" to "$API_PATH_CONN/",
-            "API::POIs"        to "$API_PATH_POIS/0/0/0/0",
-            "API::Coaches"     to API_PATH_CONFIG,
+            "API::POIs" to "$API_PATH_POIS/0/0/0/0",
+            "API::Coaches" to API_PATH_CONFIG
         ).map { (label, path) ->
             var ok = false
             var detail = "Fehler"

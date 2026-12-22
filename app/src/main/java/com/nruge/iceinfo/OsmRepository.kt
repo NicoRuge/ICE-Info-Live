@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo
 
 import android.util.Log
@@ -14,19 +17,22 @@ import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
+import kotlin.math.cos
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlin.math.cos
 
 object OsmRepository {
 
     private const val OVERPASS_URL = "https://overpass-api.de/api/interpreter"
     private const val HALF_BOX_KM = 14.0
 
-    private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+    }
 
     private val client = HttpClient(OkHttp) {
         install(ContentNegotiation) { json(json, contentType = ContentType.Any) }
@@ -88,12 +94,15 @@ object OsmRepository {
             when {
                 element.type == "way" && tags["railway"] == "rail" ->
                     ways += RailWay(element.id, element.nodes, points, tags)
+
                 element.type == "way" -> bridgeAreas += BridgeArea(name, points)
+
                 element.type == "relation" -> {
                     // route=tracks beschreibt die Infrastruktur und hat Vorrang vor route=railway
                     val ref = tags["ref"].orEmpty()
                     if (tags["route"] == "tracks") routeNames[ref] = name else routeNames.getOrPut(ref) { name }
                 }
+
                 element.lat != null && element.lon != null ->
                     stations += RailStation(name, RailPoint(element.lat, element.lon), tags["railway"] == "halt")
             }

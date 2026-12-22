@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -73,7 +76,9 @@ fun LazyListScope.podcastSection(
 
     when {
         podcasts.isEmpty() && isLoading -> item(key = "podcast_loading") { PodcastsLoadingBox() }
+
         podcasts.isEmpty() -> item(key = "podcast_empty") { PodcastsEmptyBox() }
+
         else -> podcasts.forEach { podcast ->
             val rowExpanded = expandedHref == podcast.href
 
@@ -123,6 +128,7 @@ private fun PodcastEpisodes(
     Column(modifier = Modifier.fillMaxWidth()) {
         when {
             isLoading && episodes == null -> PodcastsLoadingBox()
+
             episodes != null && episodes.isNotEmpty() -> {
                 Text(
                     text = stringResource(R.string.podcast_episodes_title),
@@ -135,6 +141,7 @@ private fun PodcastEpisodes(
                     PodcastEpisodeRow(episode)
                 }
             }
+
             else -> Text(
                 text = stringResource(R.string.podcast_episodes_empty),
                 style = MaterialTheme.typography.bodyMedium,
@@ -161,8 +168,7 @@ private fun PodcastEpisodes(
 const val PODCAST_BASE_URL = "https://iceportal.de/"
 
 /** Vollständiger Deeplink auf die Podcast-Seite im Bordportal. */
-fun podcastPortalUrl(podcast: Podcast): String =
-    PODCAST_BASE_URL + podcast.href.trimStart('/')
+fun podcastPortalUrl(podcast: Podcast): String = PODCAST_BASE_URL + podcast.href.trimStart('/')
 
 /** Laufzeit in Sekunden als lesbaren String (z.B. "14 Min" oder "1 Std 2 Min"). */
 @Composable
@@ -170,8 +176,11 @@ fun formatPodcastDuration(seconds: Int): String {
     if (seconds <= 0) return ""
     val h = seconds / 3600
     val m = (seconds % 3600) / 60
-    return if (h > 0) stringResource(R.string.podcast_duration_hour_min, h, m)
-    else stringResource(R.string.podcast_duration_min, m.coerceAtLeast(1))
+    return if (h > 0) {
+        stringResource(R.string.podcast_duration_hour_min, h, m)
+    } else {
+        stringResource(R.string.podcast_duration_min, m.coerceAtLeast(1))
+    }
 }
 
 /**

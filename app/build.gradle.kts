@@ -36,9 +36,9 @@ android {
             val f = rootProject.file("local.properties")
             if (f.exists()) f.inputStream().use { load(it) }
         }
-        buildConfigField("String", "DB_CLIENT_ID",     "\"${localProps.getProperty("DB_CLIENT_ID", "")}\"")
+        buildConfigField("String", "DB_CLIENT_ID", "\"${localProps.getProperty("DB_CLIENT_ID", "")}\"")
         buildConfigField("String", "DB_CLIENT_SECRET", "\"${localProps.getProperty("DB_CLIENT_SECRET", "")}\"")
-        buildConfigField("String", "STATS_API_TOKEN",  "\"${localProps.getProperty("STATS_API_TOKEN", "")}\"")
+        buildConfigField("String", "STATS_API_TOKEN", "\"${localProps.getProperty("STATS_API_TOKEN", "")}\"")
     }
 
     signingConfigs {

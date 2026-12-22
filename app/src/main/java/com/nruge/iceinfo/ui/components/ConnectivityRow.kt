@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import androidx.compose.foundation.layout.*
@@ -10,12 +13,12 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
 import com.nruge.iceinfo.R
-import com.nruge.iceinfo.sampleTrainStatus
 import com.nruge.iceinfo.model.TrainStatus
+import com.nruge.iceinfo.sampleTrainStatus
 import com.nruge.iceinfo.ui.theme.ICEInfoTheme
 import com.nruge.iceinfo.ui.theme.onSuccessContainer
 import com.nruge.iceinfo.ui.theme.onWarningContainer
@@ -25,25 +28,26 @@ import com.nruge.iceinfo.ui.theme.warningContainer
 private data class ConnectivityColors(val container: Color, val content: Color)
 
 @Composable
-private fun connectivityColors(connectivity: String): ConnectivityColors {
-    return when (connectivity) {
-        "STRONG", "HIGH" -> ConnectivityColors(
-            container = successContainer(),
-            content = onSuccessContainer()
-        )
-        "WEAK", "MIDDLE" -> ConnectivityColors(
-            container = warningContainer(),
-            content = onWarningContainer()
-        )
-        "NO_CONNECTION", "LOW" -> ConnectivityColors(
-            container = MaterialTheme.colorScheme.errorContainer,
-            content = MaterialTheme.colorScheme.onErrorContainer
-        )
-        else -> ConnectivityColors(
-            container = MaterialTheme.colorScheme.surfaceContainerHigh,
-            content = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
+private fun connectivityColors(connectivity: String): ConnectivityColors = when (connectivity) {
+    "STRONG", "HIGH" -> ConnectivityColors(
+        container = successContainer(),
+        content = onSuccessContainer()
+    )
+
+    "WEAK", "MIDDLE" -> ConnectivityColors(
+        container = warningContainer(),
+        content = onWarningContainer()
+    )
+
+    "NO_CONNECTION", "LOW" -> ConnectivityColors(
+        container = MaterialTheme.colorScheme.errorContainer,
+        content = MaterialTheme.colorScheme.onErrorContainer
+    )
+
+    else -> ConnectivityColors(
+        container = MaterialTheme.colorScheme.surfaceContainerHigh,
+        content = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 @Composable
@@ -58,7 +62,7 @@ private fun connectivityLabel(connectivity: String): String = when (connectivity
 private fun formatRemainingSeconds(seconds: Int?): String {
     if (seconds == null || seconds <= 0) return ""
     val minutes = seconds / 60
-    return if (minutes > 0) "~${minutes} min" else "<1 min"
+    return if (minutes > 0) "~$minutes min" else "<1 min"
 }
 
 @Composable
@@ -77,7 +81,9 @@ fun ConnectivityRow(status: TrainStatus, seatClassOverride: String? = null) {
     val colors = connectivityColors(status.connectivity)
     val nextColors = if (status.nextConnectivity != null) {
         connectivityColors(status.nextConnectivity)
-    } else null
+    } else {
+        null
+    }
 
     AppCard(
         modifier = Modifier
@@ -89,41 +95,41 @@ fun ConnectivityRow(status: TrainStatus, seatClassOverride: String? = null) {
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
         ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.wagon_class_label),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = wagonClassLabel(seatClassOverride ?: status.wagonClass),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .drawBehind {
-                            drawRect(color = colors.container)
-                            if (nextColors != null) {
-                                val path = Path().apply {
-                                    moveTo(size.width * 0.70f, 0f)
-                                    lineTo(size.width, 0f)
-                                    lineTo(size.width, size.height)
-                                    lineTo(size.width * 0.80f, size.height)
-                                    close()
-                                }
-                                drawPath(path, color = nextColors.container)
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.wagon_class_label),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = wagonClassLabel(seatClassOverride ?: status.wagonClass),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .drawBehind {
+                        drawRect(color = colors.container)
+                        if (nextColors != null) {
+                            val path = Path().apply {
+                                moveTo(size.width * 0.70f, 0f)
+                                lineTo(size.width, 0f)
+                                lineTo(size.width, size.height)
+                                lineTo(size.width * 0.80f, size.height)
+                                close()
                             }
+                            drawPath(path, color = nextColors.container)
                         }
-                        .padding(16.dp)
-                ) {
+                    }
+                    .padding(16.dp)
+            ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(4.dp)

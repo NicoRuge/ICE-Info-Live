@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.util
 
 import com.nruge.iceinfo.model.ApiStop
@@ -49,12 +52,17 @@ fun mapPortalTrip(
 
     val actualPosition = when {
         !allCoords || nextIdx == 0 -> 0
+
         nextIdx >= stops.size -> dfs.last()
+
         else -> {
             val prev = nextIdx - 1
             val (pLat, pLon) = coords.getValue(stops[prev].stationEvaNumber)
-            val sinceLast = if (trainLat != 0.0 || trainLon != 0.0)
-                haversineMeters(pLat, pLon, trainLat, trainLon) else 0
+            val sinceLast = if (trainLat != 0.0 || trainLon != 0.0) {
+                haversineMeters(pLat, pLon, trainLat, trainLon)
+            } else {
+                0
+            }
             (dfs[prev] + sinceLast).coerceIn(dfs[prev], dfs[nextIdx])
         }
     }
@@ -80,10 +88,11 @@ fun mapPortalTrip(
                     else -> 0
                 }
             ),
-            timetable = if (isDeparture)
+            timetable = if (isDeparture) {
                 Timetable(scheduledDepartureTime = scheduled, actualDepartureTime = actual)
-            else
-                Timetable(scheduledArrivalTime = scheduled, actualArrivalTime = actual),
+            } else {
+                Timetable(scheduledArrivalTime = scheduled, actualArrivalTime = actual)
+            },
             track = Track(
                 actual = s.actualPlatform.orEmpty(),
                 scheduled = s.scheduledPlatform.orEmpty()
@@ -103,14 +112,13 @@ fun mapPortalTrip(
     )
 }
 
-private fun parseIsoMs(value: String?): Long =
-    value?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() } ?: 0L
+private fun parseIsoMs(value: String?): Long = value?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() } ?: 0L
 
 internal fun haversineMeters(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Int {
     val r = 6_371_000.0
     val dLat = Math.toRadians(lat2 - lat1)
     val dLon = Math.toRadians(lon2 - lon1)
     val a = sin(dLat / 2).pow(2) +
-            cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * sin(dLon / 2).pow(2)
+        cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * sin(dLon / 2).pow(2)
     return (r * 2 * atan2(sqrt(a), sqrt(1 - a))).roundToInt()
 }

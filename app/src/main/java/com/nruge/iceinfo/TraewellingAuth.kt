@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo
 
 import android.content.Context
@@ -15,6 +18,8 @@ import io.ktor.client.request.*
 import io.ktor.client.request.forms.*
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
+import java.security.MessageDigest
+import java.security.SecureRandom
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,8 +28,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import java.security.MessageDigest
-import java.security.SecureRandom
 
 /**
  * OAuth2-Anbindung an Träwelling (Laravel Passport) per Authorization-Code-Flow
@@ -72,15 +75,16 @@ object TraewellingAuth {
     private val _account = MutableStateFlow<TraewellingAccount?>(null)
     val account: StateFlow<TraewellingAccount?> = _account.asStateFlow()
 
-    private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /** Beim App-Start aufrufen: lädt den gespeicherten Verbindungszustand. */
     fun init(context: Context) {
         val p = prefs(context)
         _account.value = if (p.getString(KEY_ACCESS, null) != null) {
             TraewellingAccount(p.getString(KEY_USERNAME, null))
-        } else null
+        } else {
+            null
+        }
     }
 
     /** Baut den Browser-Intent zum Authorize-Endpoint (erzeugt PKCE-Verifier + State). */
@@ -104,40 +108,39 @@ object TraewellingAuth {
     }
 
     /** Verarbeitet den Redirect: prüft State, tauscht Code gegen Token. true = verbunden. */
-    suspend fun handleRedirect(context: Context, code: String, state: String?): Boolean =
-        withContext(Dispatchers.IO) {
-            val p = prefs(context)
-            val savedState = p.getString(KEY_STATE, null)
-            val verifier = p.getString(KEY_VERIFIER, null)
-            if (verifier == null || savedState == null || state != savedState) {
-                Log.w("TraewellingAuth", "State/Verifier stimmen nicht überein")
-                return@withContext false
-            }
-            try {
-                val token: TokenResponse = client.submitForm(
-                    url = TOKEN_URL,
-                    formParameters = Parameters.build {
-                        append("grant_type", "authorization_code")
-                        append("client_id", CLIENT_ID)
-                        append("redirect_uri", REDIRECT_URI)
-                        append("code_verifier", verifier)
-                        append("code", code)
-                    }
-                ).body()
-                storeToken(context, token)
-                val username = fetchUsername(token.accessToken)
-                p.edit()
-                    .putString(KEY_USERNAME, username)
-                    .remove(KEY_VERIFIER)
-                    .remove(KEY_STATE)
-                    .apply()
-                _account.value = TraewellingAccount(username)
-                true
-            } catch (e: Exception) {
-                Log.w("TraewellingAuth", "Token-Tausch fehlgeschlagen: ${e.message}")
-                false
-            }
+    suspend fun handleRedirect(context: Context, code: String, state: String?): Boolean = withContext(Dispatchers.IO) {
+        val p = prefs(context)
+        val savedState = p.getString(KEY_STATE, null)
+        val verifier = p.getString(KEY_VERIFIER, null)
+        if (verifier == null || savedState == null || state != savedState) {
+            Log.w("TraewellingAuth", "State/Verifier stimmen nicht überein")
+            return@withContext false
         }
+        try {
+            val token: TokenResponse = client.submitForm(
+                url = TOKEN_URL,
+                formParameters = Parameters.build {
+                    append("grant_type", "authorization_code")
+                    append("client_id", CLIENT_ID)
+                    append("redirect_uri", REDIRECT_URI)
+                    append("code_verifier", verifier)
+                    append("code", code)
+                }
+            ).body()
+            storeToken(context, token)
+            val username = fetchUsername(token.accessToken)
+            p.edit()
+                .putString(KEY_USERNAME, username)
+                .remove(KEY_VERIFIER)
+                .remove(KEY_STATE)
+                .apply()
+            _account.value = TraewellingAccount(username)
+            true
+        } catch (e: Exception) {
+            Log.w("TraewellingAuth", "Token-Tausch fehlgeschlagen: ${e.message}")
+            false
+        }
+    }
 
     /** Verbindung trennen: lokale Token verwerfen. */
     fun disconnect(context: Context) {

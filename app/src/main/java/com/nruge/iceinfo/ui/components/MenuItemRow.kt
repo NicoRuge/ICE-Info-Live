@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import androidx.compose.foundation.background
@@ -93,11 +96,13 @@ private fun PriceOrSoldOut(item: MenuItem, available: Boolean) {
             MaterialTheme.colorScheme.errorContainer,
             MaterialTheme.colorScheme.onErrorContainer
         )
+
         item.eurPrice != null -> Triple(
             "%.2f €".format(item.eurPrice).replace('.', ','),
             MaterialTheme.colorScheme.tertiaryContainer,
             MaterialTheme.colorScheme.onTertiaryContainer
         )
+
         else -> return
     }
     Text(

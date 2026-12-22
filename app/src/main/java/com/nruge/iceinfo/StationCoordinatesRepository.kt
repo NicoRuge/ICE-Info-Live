@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo
 
 import android.util.Log
@@ -48,6 +51,7 @@ object StationCoordinatesRepository {
 
     private val cache = mutableMapOf<String, Pair<Double, Double>>()
     private val notFound = mutableSetOf<String>()
+
     /** Nach Netzwerkfehlern (z.B. Zug-Internet OFFLINE) nicht bei jedem 5-s-Poll neu versuchen. */
     private val retryAfterMs = mutableMapOf<String, Long>()
     private const val RETRY_BACKOFF_MS = 60_000L
@@ -63,30 +67,29 @@ object StationCoordinatesRepository {
     )
 
     /** Liefert die bekannten Koordinaten für die übergebenen Halte (EVA → Name). */
-    suspend fun coordinatesFor(stations: Map<String, String>): Map<String, Pair<Double, Double>> =
-        withContext(Dispatchers.IO) {
-            val now = System.currentTimeMillis()
-            val missing = mutex.withLock {
-                stations.filterKeys {
-                    it.isNotBlank() && it !in cache && it !in notFound &&
-                        (retryAfterMs[it] ?: 0L) <= now
-                }
+    suspend fun coordinatesFor(stations: Map<String, String>): Map<String, Pair<Double, Double>> = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        val missing = mutex.withLock {
+            stations.filterKeys {
+                it.isNotBlank() && it !in cache && it !in notFound &&
+                    (retryAfterMs[it] ?: 0L) <= now
             }
-            if (missing.isNotEmpty()) {
-                coroutineScope {
-                    missing.map { (eva, name) -> async { eva to lookup(eva, name) } }.awaitAll()
-                }.forEach { (eva, result) ->
-                    mutex.withLock {
-                        when (result) {
-                            is Lookup.Found -> cache[eva] = result.coords
-                            Lookup.NotFound -> notFound += eva
-                            Lookup.Failed -> retryAfterMs[eva] = now + RETRY_BACKOFF_MS
-                        }
+        }
+        if (missing.isNotEmpty()) {
+            coroutineScope {
+                missing.map { (eva, name) -> async { eva to lookup(eva, name) } }.awaitAll()
+            }.forEach { (eva, result) ->
+                mutex.withLock {
+                    when (result) {
+                        is Lookup.Found -> cache[eva] = result.coords
+                        Lookup.NotFound -> notFound += eva
+                        Lookup.Failed -> retryAfterMs[eva] = now + RETRY_BACKOFF_MS
                     }
                 }
             }
-            mutex.withLock { stations.keys.mapNotNull { eva -> cache[eva]?.let { eva to it } }.toMap() }
         }
+        mutex.withLock { stations.keys.mapNotNull { eva -> cache[eva]?.let { eva to it } }.toMap() }
+    }
 
     private sealed interface Lookup {
         data class Found(val coords: Pair<Double, Double>) : Lookup
@@ -101,9 +104,11 @@ object StationCoordinatesRepository {
             parameter("limit", 10)
         }.body()
         val match = results.firstOrNull { it.extId == eva }
-        if (match != null && (match.lat != 0.0 || match.lon != 0.0))
+        if (match != null && (match.lat != 0.0 || match.lon != 0.0)) {
             Lookup.Found(match.lat to match.lon)
-        else Lookup.NotFound
+        } else {
+            Lookup.NotFound
+        }
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
     } catch (e: Exception) {

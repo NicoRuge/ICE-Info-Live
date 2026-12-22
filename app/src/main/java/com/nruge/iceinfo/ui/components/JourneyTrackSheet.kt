@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import androidx.compose.foundation.background
@@ -8,22 +11,22 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -36,9 +39,9 @@ import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
 
-private val TrackColorSlow   = Color(0xFFAAAAAA) // grau  < 150 km/h
+private val TrackColorSlow = Color(0xFFAAAAAA) // grau  < 150 km/h
 private val TrackColorMedium = Color(0xFF1E88E5) // blau  150–250 km/h
-private val TrackColorFast   = Color(0xFFE53935) // rot   > 250 km/h
+private val TrackColorFast = Color(0xFFE53935) // rot   > 250 km/h
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,9 +51,9 @@ fun JourneyTrackSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    val colorSlow   = TrackColorSlow.toArgb()
+    val colorSlow = TrackColorSlow.toArgb()
     val colorMedium = TrackColorMedium.toArgb()
-    val colorFast   = TrackColorFast.toArgb()
+    val colorFast = TrackColorFast.toArgb()
 
     // Explizite Map-Höhe: Bildschirmhöhe minus Sheet-Overhead (Header + Legende + NavBar + DragHandle)
     val mapHeight = (LocalConfiguration.current.screenHeightDp * 0.68f).dp
@@ -61,7 +64,7 @@ fun JourneyTrackSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
+        sheetState = sheetState
     ) {
         // ── Header ────────────────────────────────────────────────────────
         Row(
@@ -110,9 +113,9 @@ fun JourneyTrackSheet(
                 .padding(bottom = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            SpeedLegendChip(color = TrackColorSlow,   label = "< 150 km/h")
+            SpeedLegendChip(color = TrackColorSlow, label = "< 150 km/h")
             SpeedLegendChip(color = TrackColorMedium, label = "150–250 km/h")
-            SpeedLegendChip(color = TrackColorFast,   label = "> 250 km/h")
+            SpeedLegendChip(color = TrackColorFast, label = "> 250 km/h")
         }
 
         // ── Karte ─────────────────────────────────────────────────────────
@@ -181,7 +184,7 @@ private fun addSpeedPolylines(
     fun speedColor(kmh: Int) = when {
         kmh < 150 -> colorSlow
         kmh < 250 -> colorMedium
-        else      -> colorFast
+        else -> colorFast
     }
 
     var segment = mutableListOf(GeoPoint(points[0].lat, points[0].lon))

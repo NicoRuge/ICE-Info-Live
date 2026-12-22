@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -21,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.nruge.iceinfo.ui.theme.ICEInfoTheme
 import com.nruge.iceinfo.model.Coach
 import com.nruge.iceinfo.model.MenuCategory
 import com.nruge.iceinfo.model.Podcast
@@ -30,8 +32,9 @@ import com.nruge.iceinfo.model.TrainStatus
 import com.nruge.iceinfo.model.WeatherInfo
 import com.nruge.iceinfo.sampleTrainStatus
 import com.nruge.iceinfo.sampleWeather
-import kotlinx.coroutines.delay
+import com.nruge.iceinfo.ui.theme.ICEInfoTheme
 import java.time.LocalTime
+import kotlinx.coroutines.delay
 
 @Composable
 fun HomeScreen(
@@ -109,8 +112,11 @@ fun HomeScreen(
         if (menuFabClicks > handledFabClicks) {
             handledFabClicks = menuFabClicks
             menuExpanded = true
-            if (reducedMotion) listState.scrollToItem(menuToggleIndex)
-            else listState.animateScrollToItemSlowly(menuToggleIndex)
+            if (reducedMotion) {
+                listState.scrollToItem(menuToggleIndex)
+            } else {
+                listState.animateScrollToItemSlowly(menuToggleIndex)
+            }
         }
     }
 
@@ -207,7 +213,7 @@ fun HomeScreen(
                     DemoSpeedCard(demoSpeed = demoSpeed, onDemoSpeedChange = onDemoSpeedChange)
                 }
             }
-    
+
             menuSection(
                 categories = menuCategories,
                 isLoading = isMenuLoading,

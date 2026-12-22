@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.widget
 
 import android.content.Context
@@ -10,6 +13,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
+import androidx.glance.LocalContext
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
@@ -32,7 +36,6 @@ import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.glance.LocalContext
 import com.nruge.iceinfo.MainActivity
 import com.nruge.iceinfo.R
 
@@ -41,16 +44,16 @@ class TrainWidget : GlanceAppWidget() {
     override val stateDefinition: GlanceStateDefinition<*> = PreferencesGlanceStateDefinition
 
     companion object {
-        val KEY_CONNECTED       = booleanPreferencesKey("isConnected")
-        val KEY_TRAIN_NAME      = stringPreferencesKey("trainName")
-        val KEY_SPEED           = intPreferencesKey("speed")
-        val KEY_NEXT_STOP       = stringPreferencesKey("nextStop")
-        val KEY_NEXT_STOP_EVA   = stringPreferencesKey("nextStopEva")
-        val KEY_NEXT_STOP_ETA   = stringPreferencesKey("nextStopEta")
-        val KEY_TARGET_STOP     = stringPreferencesKey("targetStop")
+        val KEY_CONNECTED = booleanPreferencesKey("isConnected")
+        val KEY_TRAIN_NAME = stringPreferencesKey("trainName")
+        val KEY_SPEED = intPreferencesKey("speed")
+        val KEY_NEXT_STOP = stringPreferencesKey("nextStop")
+        val KEY_NEXT_STOP_EVA = stringPreferencesKey("nextStopEva")
+        val KEY_NEXT_STOP_ETA = stringPreferencesKey("nextStopEta")
+        val KEY_TARGET_STOP = stringPreferencesKey("targetStop")
         val KEY_TARGET_STOP_EVA = stringPreferencesKey("targetStopEva")
-        val KEY_DELAY           = intPreferencesKey("delay")
-        val KEY_MOCK_MODE       = booleanPreferencesKey("isMockMode")
+        val KEY_DELAY = intPreferencesKey("delay")
+        val KEY_MOCK_MODE = booleanPreferencesKey("isMockMode")
     }
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -64,16 +67,16 @@ class TrainWidget : GlanceAppWidget() {
 
     @Composable
     private fun TrainWidgetContent(prefs: androidx.datastore.preferences.core.Preferences) {
-        val isConnected   = prefs[KEY_CONNECTED] ?: false
-        val trainName     = prefs[KEY_TRAIN_NAME] ?: ""
-        val speed         = prefs[KEY_SPEED] ?: 0
-        val nextStop      = prefs[KEY_NEXT_STOP] ?: ""
-        val nextStopEva   = prefs[KEY_NEXT_STOP_EVA] ?: ""
-        val nextStopEta   = prefs[KEY_NEXT_STOP_ETA] ?: ""
-        val targetStop    = prefs[KEY_TARGET_STOP] ?: ""
+        val isConnected = prefs[KEY_CONNECTED] ?: false
+        val trainName = prefs[KEY_TRAIN_NAME] ?: ""
+        val speed = prefs[KEY_SPEED] ?: 0
+        val nextStop = prefs[KEY_NEXT_STOP] ?: ""
+        val nextStopEva = prefs[KEY_NEXT_STOP_EVA] ?: ""
+        val nextStopEta = prefs[KEY_NEXT_STOP_ETA] ?: ""
+        val targetStop = prefs[KEY_TARGET_STOP] ?: ""
         val targetStopEva = prefs[KEY_TARGET_STOP_EVA] ?: ""
-        val delay         = prefs[KEY_DELAY] ?: 0
-        val isMockMode    = prefs[KEY_MOCK_MODE] ?: false
+        val delay = prefs[KEY_DELAY] ?: 0
+        val isMockMode = prefs[KEY_MOCK_MODE] ?: false
 
         val isAtTarget = targetStopEva.isNotEmpty() && nextStopEva == targetStopEva
 
@@ -149,8 +152,11 @@ class TrainWidget : GlanceAppWidget() {
 
                         InfoSection(
                             label = context.getString(R.string.home_target_title),
-                            value = if (targetStop.isNotEmpty()) targetStop
-                                    else context.getString(R.string.widget_target_not_chosen),
+                            value = if (targetStop.isNotEmpty()) {
+                                targetStop
+                            } else {
+                                context.getString(R.string.widget_target_not_chosen)
+                            },
                             valueMuted = targetStop.isEmpty()
                         )
                     }
@@ -258,8 +264,11 @@ class TrainWidget : GlanceAppWidget() {
                         style = TextStyle(
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (valueMuted) GlanceTheme.colors.onSurfaceVariant
-                                    else GlanceTheme.colors.onSurface
+                            color = if (valueMuted) {
+                                GlanceTheme.colors.onSurfaceVariant
+                            } else {
+                                GlanceTheme.colors.onSurface
+                            }
                         ),
                         maxLines = 1
                     )
@@ -276,8 +285,8 @@ class TrainWidget : GlanceAppWidget() {
     private fun EtaPill(eta: String, delayMinutes: Int) {
         val (containerColor, textColor) = when {
             delayMinutes >= 5 -> GlanceTheme.colors.errorContainer to GlanceTheme.colors.onErrorContainer
-            delayMinutes > 0  -> GlanceTheme.colors.secondaryContainer to GlanceTheme.colors.onSecondaryContainer
-            else              -> GlanceTheme.colors.primaryContainer to GlanceTheme.colors.onPrimaryContainer
+            delayMinutes > 0 -> GlanceTheme.colors.secondaryContainer to GlanceTheme.colors.onSecondaryContainer
+            else -> GlanceTheme.colors.primaryContainer to GlanceTheme.colors.onPrimaryContainer
         }
         Box(
             modifier = GlanceModifier
@@ -305,11 +314,13 @@ class TrainWidget : GlanceAppWidget() {
                 GlanceTheme.colors.onErrorContainer,
                 context.getString(R.string.widget_delay_format, delayMinutes)
             )
+
             delayMinutes > 0 -> Triple(
                 GlanceTheme.colors.secondaryContainer,
                 GlanceTheme.colors.onSecondaryContainer,
                 context.getString(R.string.widget_delay_format, delayMinutes)
             )
+
             else -> Triple(
                 GlanceTheme.colors.primaryContainer,
                 GlanceTheme.colors.onPrimaryContainer,

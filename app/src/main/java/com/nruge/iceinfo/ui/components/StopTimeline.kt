@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import androidx.compose.animation.core.LinearEasing
@@ -20,6 +23,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -28,15 +32,14 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.nruge.iceinfo.R
 import com.nruge.iceinfo.model.TrainStatus
@@ -55,8 +58,8 @@ import kotlin.math.roundToInt
 // sie auch dann, wenn unter dem Namen noch Gleis/Hinweise stehen.
 private val DelayGap = 4.dp
 private val LineColWidth = 32.dp
-private val RowOuterPad = 4.dp      // Abstand Zeile ↔ Highlight-Container
-private val RowTopPad = 10.dp       // Oberkante Zeile → Namenszeile
+private val RowOuterPad = 4.dp // Abstand Zeile ↔ Highlight-Container
+private val RowTopPad = 10.dp // Oberkante Zeile → Namenszeile
 private val NameLineHeight = 28.dp
 private val AnchorOffset = RowTopPad + NameLineHeight / 2
 private val LineWidth = 6.dp
@@ -193,7 +196,7 @@ private fun anchorAt(anchors: List<Float>, position: Float): Float {
 private fun trainSegment(status: TrainStatus): Triple<Int, Int, Float> {
     val stops = status.stops
     val lastPassed = stops.indexOfLast { it.passed }
-    if (lastPassed < 0) return Triple(0, 0, 0f)                  // noch nicht abgefahren
+    if (lastPassed < 0) return Triple(0, 0, 0f) // noch nicht abgefahren
     if (lastPassed >= stops.lastIndex) return Triple(stops.lastIndex, stops.lastIndex, 0f)
 
     val from = stops[lastPassed]
@@ -202,8 +205,10 @@ private fun trainSegment(status: TrainStatus): Triple<Int, Int, Float> {
     val fraction = when {
         span > 0 && status.actualPosition > 0 ->
             (status.actualPosition - from.distanceFromStart).toFloat() / span
+
         status.distanceLastToNext > 0 ->
             1f - status.distanceToNext.toFloat() / status.distanceLastToNext
+
         else -> 0.5f
     }.coerceIn(0f, 1f)
     return Triple(lastPassed, lastPassed + 1, fraction)
@@ -228,6 +233,7 @@ private fun DrawScope.drawStopMarker(
             drawLine(cancelledColor, center + Offset(-d, -d), center + Offset(d, d), s.width, StrokeCap.Round)
             drawLine(cancelledColor, center + Offset(-d, d), center + Offset(d, -d), s.width, StrokeCap.Round)
         }
+
         stop.isNext -> {
             // Zielscheibe: hebt den nächsten Halt hervor
             val r = 10.dp.toPx()
@@ -235,12 +241,14 @@ private fun DrawScope.drawStopMarker(
             drawCircle(lineColor, r, center, style = Stroke(4.dp.toPx()))
             drawCircle(lineColor, 3.5.dp.toPx(), center)
         }
+
         passed -> {
             // Klassischer "weißer Punkt in der Linie"
             val r = if (isTerminal) 5.dp.toPx() else 3.dp.toPx()
             if (isTerminal) drawCircle(lineColor, 9.dp.toPx(), center)
             drawCircle(fill, r, center)
         }
+
         else -> {
             val r = if (isTerminal) 9.dp.toPx() else 7.dp.toPx()
             val stroke = if (isTerminal) 4.dp.toPx() else 3.dp.toPx()
@@ -277,7 +285,8 @@ private fun TrainMarker(reducedMotion: Boolean, modifier: Modifier = Modifier) {
                     .matchParentSize()
                     .graphicsLayer {
                         val s = 1f + pulse * 0.7f
-                        scaleX = s; scaleY = s
+                        scaleX = s
+                        scaleY = s
                         alpha = (1f - pulse) * 0.35f
                     }
                     .clip(shape)
@@ -303,10 +312,12 @@ private fun TrainMarker(reducedMotion: Boolean, modifier: Modifier = Modifier) {
 @Composable
 private fun StopTimesCell(stop: TrainStop, showRelative: Boolean, referenceTime: LocalTime) {
     val times = buildList {
-        if (stop.scheduledArrival.isNotEmpty())
+        if (stop.scheduledArrival.isNotEmpty()) {
             add(Triple(stop.scheduledArrival, stop.actualArrival, stop.delayMinutes))
-        if (stop.scheduledDeparture.isNotEmpty())
+        }
+        if (stop.scheduledDeparture.isNotEmpty()) {
             add(Triple(stop.scheduledDeparture, stop.actualDeparture, stop.departureDelayMinutes))
+        }
     }
     // Ankunft auf dem Anker, Abfahrt darunter
     Column(
@@ -328,7 +339,9 @@ private fun StopTimesCell(stop: TrainStop, showRelative: Boolean, referenceTime:
             }
             if (i == 0) {
                 Box(Modifier.height(NameLineHeight), contentAlignment = Alignment.CenterEnd) { content() }
-            } else content()
+            } else {
+                content()
+            }
         }
     }
 }

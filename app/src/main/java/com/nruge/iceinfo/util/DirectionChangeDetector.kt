@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.util
 
 import com.nruge.iceinfo.model.TrainStop
@@ -18,7 +21,7 @@ private val KOPFBAHNHOEFE = setOf(
     "8002553", // Hamburg-Altona
     "8000250", // Wiesbaden Hbf
     "8003200", // Kassel Hbf
-    "8000237"  // Lübeck Hbf
+    "8000237" // Lübeck Hbf
 )
 
 /**

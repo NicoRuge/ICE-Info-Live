@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo
 
 import android.content.Context
@@ -35,8 +38,7 @@ object StatsRepository {
     fun journeyUrl(hash: String): String = JOURNEY_LINK_BASE + hash
 
     /** Optisch gekürzter Hash für die Anzeige (voller Hash bleibt im Link). */
-    fun shortHash(hash: String): String =
-        if (hash.length <= 16) hash else "${hash.take(6)}…${hash.takeLast(6)}"
+    fun shortHash(hash: String): String = if (hash.length <= 16) hash else "${hash.take(6)}…${hash.takeLast(6)}"
 
     @Serializable
     private data class ShareResponse(val hash: String)
@@ -86,52 +88,51 @@ object StatsRepository {
     }
 
     /** Liefert bei Erfolg den Server-Hash der Fahrt (auch bei erneutem Teilen), sonst null. */
-    suspend fun shareJourney(context: Context, journey: SavedJourney): String? =
-        withContext(Dispatchers.IO) {
-            // Beispielfahrten würden die öffentliche Statistik verfälschen
-            if (journey.isDemo) {
-                Log.w("StatsRepository", "shareJourney: Demo-Fahrt ${journey.id} wird nicht geteilt")
-                return@withContext null
-            }
-            try {
-                val response = client.post(JOURNEYS_URL) {
-                    header(HttpHeaders.Authorization, "Bearer ${BuildConfig.STATS_API_TOKEN}")
-                    contentType(ContentType.Application.Json)
-                    setBody(
-                        SharedJourneyDto(
-                            trainType = journey.trainType,
-                            trainNumber = journey.trainNumber,
-                            origin = journey.originStation,
-                            destination = journey.destinationStation,
-                            date = journey.date,
-                            delayMinutes = journey.delayMinutes,
-                            series = journey.series,
-                            installId = SettingsManager.getInstallId(context),
-                            appVersion = BuildConfig.VERSION_NAME,
-                            departureTime = journey.departureTime,
-                            arrivalTime = journey.arrivalTime,
-                            durationMinutes = journey.durationMinutes,
-                            distanceKm = journey.distanceKm,
-                            stopsCount = journey.stopsCount,
-                            tzn = journey.tzn,
-                            finalStation = journey.finalStation,
-                            finalDelayMinutes = journey.finalDelayMinutes,
-                            finalDelayIsPrognosis = journey.finalDelayIsPrognosis,
-                            stops = journey.stops.map {
-                                SharedStopDto(it.name, it.time, it.delayMinutes, it.cancelled, it.additional, it.prognosis)
-                            }
-                        )
+    suspend fun shareJourney(context: Context, journey: SavedJourney): String? = withContext(Dispatchers.IO) {
+        // Beispielfahrten würden die öffentliche Statistik verfälschen
+        if (journey.isDemo) {
+            Log.w("StatsRepository", "shareJourney: Demo-Fahrt ${journey.id} wird nicht geteilt")
+            return@withContext null
+        }
+        try {
+            val response = client.post(JOURNEYS_URL) {
+                header(HttpHeaders.Authorization, "Bearer ${BuildConfig.STATS_API_TOKEN}")
+                contentType(ContentType.Application.Json)
+                setBody(
+                    SharedJourneyDto(
+                        trainType = journey.trainType,
+                        trainNumber = journey.trainNumber,
+                        origin = journey.originStation,
+                        destination = journey.destinationStation,
+                        date = journey.date,
+                        delayMinutes = journey.delayMinutes,
+                        series = journey.series,
+                        installId = SettingsManager.getInstallId(context),
+                        appVersion = BuildConfig.VERSION_NAME,
+                        departureTime = journey.departureTime,
+                        arrivalTime = journey.arrivalTime,
+                        durationMinutes = journey.durationMinutes,
+                        distanceKm = journey.distanceKm,
+                        stopsCount = journey.stopsCount,
+                        tzn = journey.tzn,
+                        finalStation = journey.finalStation,
+                        finalDelayMinutes = journey.finalDelayMinutes,
+                        finalDelayIsPrognosis = journey.finalDelayIsPrognosis,
+                        stops = journey.stops.map {
+                            SharedStopDto(it.name, it.time, it.delayMinutes, it.cancelled, it.additional, it.prognosis)
+                        }
                     )
-                }
-                if (response.status.isSuccess()) {
-                    response.body<ShareResponse>().hash
-                } else {
-                    Log.w("StatsRepository", "shareJourney: HTTP ${response.status.value} ${response.bodyAsText().take(200)}")
-                    null
-                }
-            } catch (e: Exception) {
-                Log.w("StatsRepository", "shareJourney failed: ${e.message}")
+                )
+            }
+            if (response.status.isSuccess()) {
+                response.body<ShareResponse>().hash
+            } else {
+                Log.w("StatsRepository", "shareJourney: HTTP ${response.status.value} ${response.bodyAsText().take(200)}")
                 null
             }
+        } catch (e: Exception) {
+            Log.w("StatsRepository", "shareJourney failed: ${e.message}")
+            null
         }
+    }
 }

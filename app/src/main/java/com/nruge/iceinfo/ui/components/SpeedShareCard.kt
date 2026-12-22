@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import android.content.ClipData
@@ -13,6 +16,7 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -25,9 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.foundation.Image
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -41,9 +44,9 @@ import com.nruge.iceinfo.ui.theme.ICEInfoTheme
 import com.nruge.iceinfo.ui.theme.LocalDarkTheme
 import java.io.File
 
-private val IceRed            = Color(0xFFCC0000)
-private val IceRedLight       = Color(0xFFFF5252)
-private val LiveGreen         = Color(0xFF2ECC71)
+private val IceRed = Color(0xFFCC0000)
+private val IceRedLight = Color(0xFFFF5252)
+private val LiveGreen = Color(0xFF2ECC71)
 
 // ── Compose preview composable ────────────────────────────────────────────────
 
@@ -189,9 +192,13 @@ fun generateSpeedShareBitmap(context: Context, status: TrainStatus, isDark: Bool
     // Background gradient
     val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     bgPaint.shader = LinearGradient(
-        0f, 0f, W.toFloat(), H.toFloat(),
+        0f,
+        0f,
+        W.toFloat(),
+        H.toFloat(),
         intArrayOf(bgStart, bgEnd),
-        null, Shader.TileMode.CLAMP
+        null,
+        Shader.TileMode.CLAMP
     )
     canvas.drawRect(0f, 0f, W.toFloat(), H.toFloat(), bgPaint)
 
@@ -300,11 +307,11 @@ private fun drawTracksOnCanvas(canvas: Canvas, W: Int, H: Int, railColor: Int, t
 
 fun copySpeedCardToClipboard(context: Context, status: TrainStatus, isDark: Boolean) {
     val bitmap = generateSpeedShareBitmap(context, status, isDark)
-    val dir  = File(context.cacheDir, "share").also { it.mkdirs() }
+    val dir = File(context.cacheDir, "share").also { it.mkdirs() }
     val file = File(dir, "speed_card.png")
     file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     bitmap.recycle()
-    val uri  = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
     val clip = ClipData.newUri(context.contentResolver, "Speed Card", uri)
     (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(clip)
 }

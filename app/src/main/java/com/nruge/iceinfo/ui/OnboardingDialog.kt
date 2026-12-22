@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui
 
 import androidx.compose.foundation.layout.*
@@ -33,7 +36,7 @@ fun OnboardingDialog(onDismiss: () -> Unit) {
                     text = stringResource(R.string.onboarding_welcome),
                     style = MaterialTheme.typography.bodyMedium
                 )
-                
+
                 OnboardingFeatureItem(
                     icon = Icons.Default.Speed,
                     text = stringResource(R.string.onboarding_feature_live)

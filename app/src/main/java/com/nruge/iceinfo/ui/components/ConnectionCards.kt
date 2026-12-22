@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -187,8 +190,11 @@ fun DepartureCardContent(
                         text = parts[1],
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
-                        color = if (isCancelled) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
-                        else MaterialTheme.colorScheme.onSurface
+                        color = if (isCancelled) {
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        }
                     )
                 } else {
                     Text(
@@ -280,7 +286,9 @@ private fun DepartureTimePair(
     val isEarly = delayMinutes < 0 && !cancelled
     val relativeText = if (showRelative) {
         formatRemainingTimeUntil(scheduled, delayMinutes, referenceTime).takeIf { it != "--" }?.let { "in $it" }
-    } else null
+    } else {
+        null
+    }
 
     val depRelAlpha by animateFloatAsState(
         targetValue = if (relativeText != null) 1f else 0f,
@@ -302,7 +310,7 @@ private fun DepartureTimePair(
                 color = when {
                     cancelled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
                     isDelayed -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                    else      -> MaterialTheme.colorScheme.onSurface
+                    else -> MaterialTheme.colorScheme.onSurface
                 },
                 textDecoration = if ((isDelayed || cancelled) && scheduled.isNotEmpty()) TextDecoration.LineThrough else TextDecoration.None
             )
@@ -321,9 +329,9 @@ private fun DepartureTimePair(
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
                     color = when {
-                        cancelled                      -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
+                        cancelled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
                         isDelayed && delayMinutes >= 5 -> MaterialTheme.colorScheme.error
-                        else                           -> onSuccessContainer()
+                        else -> onSuccessContainer()
                     },
                     textDecoration = if (cancelled) TextDecoration.LineThrough else TextDecoration.None
                 )
@@ -336,10 +344,10 @@ private fun DepartureTimePair(
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
             color = when {
-                cancelled                      -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
+                cancelled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
                 isDelayed && delayMinutes >= 5 -> MaterialTheme.colorScheme.error
-                isEarly                        -> rainbowColor()
-                else                           -> onSuccessContainer()
+                isEarly -> rainbowColor()
+                else -> onSuccessContainer()
             }
         )
     }
@@ -348,8 +356,11 @@ private fun DepartureTimePair(
 @Composable
 private fun TrainTypeBadge(type: String, muted: Boolean = false) {
     Surface(
-        color = if (muted) MaterialTheme.colorScheme.surfaceContainerHigh
-        else MaterialTheme.colorScheme.secondaryContainer,
+        color = if (muted) {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        } else {
+            MaterialTheme.colorScheme.secondaryContainer
+        },
         shape = RoundedCornerShape(4.dp)
     ) {
         Text(
@@ -357,8 +368,11 @@ private fun TrainTypeBadge(type: String, muted: Boolean = false) {
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
-            color = if (muted) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
-            else MaterialTheme.colorScheme.onSecondaryContainer
+            color = if (muted) {
+                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+            } else {
+                MaterialTheme.colorScheme.onSecondaryContainer
+            }
         )
     }
 }

@@ -1,12 +1,16 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.util
 
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 
-fun calculateDelayMinutes(actualMs: Long, scheduledMs: Long): Int =
-    if (actualMs > 0 && scheduledMs > 0)
-        ((actualMs - scheduledMs) / 60000L).toInt()
-    else 0
+fun calculateDelayMinutes(actualMs: Long, scheduledMs: Long): Int = if (actualMs > 0 && scheduledMs > 0) {
+    ((actualMs - scheduledMs) / 60000L).toInt()
+} else {
+    0
+}
 
 fun formatRemainingTimeUntil(
     scheduledArrival: String,
@@ -21,6 +25,9 @@ fun formatRemainingTimeUntil(
     if (diff < 0) return "00min"
     val hours = diff / 60
     val minutes = diff % 60
-    return if (hours > 0) "${hours}h ${minutes.toString().padStart(2, '0')}min"
-    else "${minutes.toString().padStart(2, '0')}min"
+    return if (hours > 0) {
+        "${hours}h ${minutes.toString().padStart(2, '0')}min"
+    } else {
+        "${minutes.toString().padStart(2, '0')}min"
+    }
 }

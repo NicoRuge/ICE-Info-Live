@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import androidx.compose.animation.animateColorAsState
@@ -22,13 +25,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
 import com.nruge.iceinfo.R
@@ -81,9 +84,11 @@ fun LazyListScope.menuSection(
         isLoading && categories.isEmpty() -> item(key = "menu_loading") {
             MenuLoading()
         }
+
         categories.isEmpty() -> item(key = "menu_empty") {
             MenuEmptyState()
         }
+
         else -> {
             // Die Chip-Leiste klebt oben, solange die Speisekarte sichtbar ist; sie zeigt
             // zugleich die aktive Kategorie, daher sind die Überschriften normale Items.
@@ -149,19 +154,27 @@ internal fun SectionToggleCard(
         label = "menuToggleRadius"
     )
     val containerColor by animateColorAsState(
-        targetValue = if (expanded) MaterialTheme.colorScheme.primaryContainer
-        else MaterialTheme.colorScheme.surface,
+        targetValue = if (expanded) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surface
+        },
         animationSpec = motion.defaultEffectsSpec(),
         label = "menuToggleColor"
     )
-    val contentColor = if (expanded) MaterialTheme.colorScheme.onPrimaryContainer
-    else MaterialTheme.colorScheme.onSurface
+    val contentColor = if (expanded) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
 
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(
-            topStart = SegmentOuterRadius, topEnd = SegmentOuterRadius,
-            bottomStart = bottomRadius, bottomEnd = bottomRadius
+            topStart = SegmentOuterRadius,
+            topEnd = SegmentOuterRadius,
+            bottomStart = bottomRadius,
+            bottomEnd = bottomRadius
         ),
         colors = CardDefaults.cardColors(containerColor = containerColor, contentColor = contentColor),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -175,10 +188,16 @@ internal fun SectionToggleCard(
             ShapeIcon(
                 icon = icon,
                 polygon = polygon,
-                containerColor = if (expanded) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.primaryContainer,
-                contentColor = if (expanded) MaterialTheme.colorScheme.onPrimary
-                else MaterialTheme.colorScheme.onPrimaryContainer
+                containerColor = if (expanded) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.primaryContainer
+                },
+                contentColor = if (expanded) {
+                    MaterialTheme.colorScheme.onPrimary
+                } else {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                }
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -201,8 +220,11 @@ internal fun SectionToggleCard(
                     .size(40.dp)
                     .clip(CircleShape)
                     .background(
-                        if (expanded) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                        else MaterialTheme.colorScheme.surfaceContainerHigh
+                        if (expanded) {
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerHigh
+                        }
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -269,6 +291,7 @@ private fun MenuCategoryChips(
 ) {
     val chipRowState = rememberLazyListState()
     val scope = rememberCoroutineScope()
+
     // Listenindex der Überschrift von Kategorie i (Chips + je Kategorie Header/Karte)
     fun headerIndex(i: Int) = chipsItemIndex + 1 + 2 * i
 
@@ -281,8 +304,11 @@ private fun MenuCategoryChips(
             val firstVisible = listState.firstVisibleItemIndex
             categories.indices.lastOrNull { i ->
                 val header = visible.firstOrNull { it.index == headerIndex(i) }
-                if (header != null) header.offset <= barHeightPx + 1
-                else headerIndex(i) < firstVisible
+                if (header != null) {
+                    header.offset <= barHeightPx + 1
+                } else {
+                    headerIndex(i) < firstVisible
+                }
             } ?: 0
         }
     }

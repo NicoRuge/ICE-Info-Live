@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
@@ -13,9 +16,9 @@ import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -32,7 +35,6 @@ import com.nruge.iceinfo.R
 import com.nruge.iceinfo.model.RailFeature
 import com.nruge.iceinfo.model.RailFeatureType
 import com.nruge.iceinfo.model.TrackInfo
-
 
 @Composable
 internal fun RailFeatureRow(feature: RailFeature) {
@@ -60,8 +62,11 @@ private fun CurrentStructureBanner(structure: RailFeature) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Text(
                 text = stringResource(
-                    if (structure.type == RailFeatureType.TUNNEL) R.string.track_current_tunnel
-                    else R.string.track_current_bridge
+                    if (structure.type == RailFeatureType.TUNNEL) {
+                        R.string.track_current_tunnel
+                    } else {
+                        R.string.track_current_bridge
+                    }
                 ),
                 style = MaterialTheme.typography.labelMedium
             )
@@ -77,8 +82,7 @@ private fun CurrentStructureBanner(structure: RailFeature) {
     }
 }
 
-private fun lengthLabel(meters: Int): String =
-    if (meters >= 1000) "%.1f km".format(meters / 1000.0) else "$meters m"
+private fun lengthLabel(meters: Int): String = if (meters >= 1000) "%.1f km".format(meters / 1000.0) else "$meters m"
 
 @Composable
 internal fun FeatureRow(

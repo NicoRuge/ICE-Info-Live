@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.util
 
 import android.content.Context
@@ -50,9 +53,9 @@ object GpxExporter {
         sb.appendLine("""<?xml version="1.0" encoding="UTF-8"?>""")
         sb.appendLine(
             """<gpx version="1.1" creator="ICE Info" """ +
-            """xmlns="http://www.topografix.com/GPX/1/1" """ +
-            """xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" """ +
-            """xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">"""
+                """xmlns="http://www.topografix.com/GPX/1/1" """ +
+                """xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" """ +
+                """xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">"""
         )
         sb.appendLine("  <metadata>")
         sb.appendLine("    <name>${journey.trainType} ${journey.trainNumber} · ${journey.originStation} → ${journey.destinationStation}</name>")

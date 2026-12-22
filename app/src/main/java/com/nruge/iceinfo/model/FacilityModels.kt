@@ -1,8 +1,19 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.model
 
 enum class FacilityType {
-    ELEVATOR, ESCALATOR, TOILET, WIFI, INFO_DESK, DEPARTURE_MONITOR,
-    RAMP, PARKING, BIKE_PARKING, WAITING_ROOM
+    ELEVATOR,
+    ESCALATOR,
+    TOILET,
+    WIFI,
+    INFO_DESK,
+    DEPARTURE_MONITOR,
+    RAMP,
+    PARKING,
+    BIKE_PARKING,
+    WAITING_ROOM
 }
 
 enum class FacilityStatus { ACTIVE, INACTIVE, UNKNOWN }

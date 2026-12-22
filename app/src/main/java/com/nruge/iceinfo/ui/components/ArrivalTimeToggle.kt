@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -51,7 +54,9 @@ fun ArrivalTimeToggle(
     val relativeText = if (showRelative) {
         val remaining = formatRemainingTimeUntil(scheduled, delay, referenceTime)
         if (remaining != "--") "in $remaining" else null
-    } else null
+    } else {
+        null
+    }
 
     val relAlpha by animateFloatAsState(
         targetValue = if (relativeText != null) 1f else 0f,

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.model
 
 import kotlinx.serialization.Serializable
@@ -276,7 +279,6 @@ data class PodcastImage(val src: String = "")
 
 @Serializable
 data class PodcastMarker(val text: String = "")
-
 
 // ─── Podcast-Folgen (Detailseite /api1/rs/page/podcasts/{slug}) ───────────────
 

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo
 
 import android.content.Context
@@ -13,14 +16,14 @@ import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 /**
  * Träwelling-Check-in für die aktuelle Fahrt. Nutzt den OAuth-Token aus
@@ -41,7 +44,10 @@ object TraewellingRepository {
         data class Failure(val message: String?) : CheckInResult
     }
 
-    private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+    }
 
     private val client = HttpClient(OkHttp) {
         install(ContentNegotiation) { json(json) }
@@ -65,7 +71,7 @@ object TraewellingRepository {
 
         // Einstiegsbahnhof = Ursprung wie bei der Aufzeichnung (letzter passierter Halt)
         val boarding = status.stops.lastOrNull { it.passed } ?: status.stops.firstOrNull()
-        ?: return@withContext CheckInResult.Failure("Kein Einstiegsbahnhof bekannt")
+            ?: return@withContext CheckInResult.Failure("Kein Einstiegsbahnhof bekannt")
 
         try {
             // 1. Träwelling-Station-ID des Einstiegsbahnhofs
@@ -112,7 +118,9 @@ object TraewellingRepository {
             }
             when {
                 response.status.isSuccess() -> CheckInResult.Success
+
                 response.status.value == 409 -> CheckInResult.Failure("Überschneidung mit einem bestehenden Check-in")
+
                 else -> {
                     val body = response.bodyAsText().take(200)
                     Log.w("TraewellingRepo", "checkin HTTP ${response.status.value}: $body")

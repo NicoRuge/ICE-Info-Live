@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo
 
 import android.app.Notification
@@ -10,12 +13,12 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.Icon
-import androidx.core.content.ContextCompat
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.nruge.iceinfo.model.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +26,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 class IceNotificationService : Service() {
-
 
     companion object {
         const val CHANNEL_ID = "ice_tracker_channel_v3"
@@ -36,6 +38,7 @@ class IceNotificationService : Service() {
         private const val POLL_INTERVAL_MS = 5_000L
         private const val MAX_BACKOFF_MS = 60_000L
         private const val MAX_BACKOFF_STEPS = 4
+
         // Nach so vielen aufeinanderfolgenden Fehlversuchen (~70 s Backoff) gilt das
         // Zug-WLAN als verlassen und der Service beendet sich samt Notification.
         private const val STOP_AFTER_FAILURES = 4
@@ -55,8 +58,12 @@ class IceNotificationService : Service() {
 
     private val connectingStatus: TrainStatus by lazy {
         TrainStatus(
-            trainType = "—", trainNumber = "—", speed = 0,
-            nextStop = getString(R.string.notif_connecting), destination = "", eta = "",
+            trainType = "—",
+            trainNumber = "—",
+            speed = 0,
+            nextStop = getString(R.string.notif_connecting),
+            destination = "",
+            eta = "",
             isConnected = false
         )
     }
@@ -206,7 +213,6 @@ class IceNotificationService : Service() {
         notificationManager.createNotificationChannel(channel)
     }
 
-
     private fun buildNotification(status: TrainStatus): Notification {
         // Die Live-Update-APIs (ProgressStyle, setRequestPromotedOngoing, setShortCriticalText)
         // sind in Android 16 hinter dem AConfig-Flag "api_rich_ongoing" versteckt. Auf Builds
@@ -224,12 +230,14 @@ class IceNotificationService : Service() {
 
     private fun buildLegacyNotification(status: TrainStatus): Notification {
         val openIntent = PendingIntent.getActivity(
-            this, 0,
+            this,
+            0,
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE
         )
         val stopIntent = PendingIntent.getService(
-            this, 0,
+            this,
+            0,
             Intent(this, IceNotificationService::class.java).apply { action = ACTION_STOP },
             PendingIntent.FLAG_IMMUTABLE
         )
@@ -250,42 +258,50 @@ class IceNotificationService : Service() {
         // Distance + ETA in minutes from current speed
         val remainingMeters = ((target?.distanceFromStart ?: 0) - status.actualPosition).coerceAtLeast(0)
         val remainingKm = remainingMeters / 1000
-        val remainingMin = if (status.speed > 0)
+        val remainingMin = if (status.speed > 0) {
             ((remainingMeters / 1000.0) / status.speed * 60.0).toInt()
-        else 0
+        } else {
+            0
+        }
 
         val distanceLine = buildString {
             if (remainingKm > 0) append("$remainingKm km")
             if (remainingKm > 0 && remainingMin > 0) append(" · ")
-            if (remainingMin > 0) append("${remainingMin} min")
+            if (remainingMin > 0) append("$remainingMin min")
             if (remainingKm == 0 && remainingMin == 0) append(getString(R.string.notif_arriving))
         }
 
         // Progress: travelled fraction of total route to target (start-of-route → target)
         val targetPos = target?.distanceFromStart ?: 0
-        val progressPercent = if (targetPos > 0)
+        val progressPercent = if (targetPos > 0) {
             ((status.actualPosition.toFloat() / targetPos) * 100f).toInt().coerceIn(0, 100)
-        else 0
+        } else {
+            0
+        }
 
         val footerParts = buildList {
             if (displayTrack.isNotEmpty()) add(getString(R.string.track_full, displayTrack))
             if (finalDestination != null && finalDestination.evaNr != target?.evaNr) {
-                add(getString(
-                    R.string.notif_destination_format,
-                    finalDestination.name,
-                    finalDestination.scheduledArrival
-                ))
+                add(
+                    getString(
+                        R.string.notif_destination_format,
+                        finalDestination.name,
+                        finalDestination.scheduledArrival
+                    )
+                )
             }
         }
 
         val remoteViews = RemoteViews(packageName, R.layout.notification_custom).apply {
             setTextViewText(R.id.tv_train_info, "${status.trainType} ${status.trainNumber}")
             setTextViewText(R.id.tv_speed, "${status.speed} km/h")
-            setTextViewText(R.id.tv_label,
-                if (target?.evaNr == targetStopEva && targetStopEva != null)
+            setTextViewText(
+                R.id.tv_label,
+                if (target?.evaNr == targetStopEva && targetStopEva != null) {
                     getString(R.string.notif_label_target_stop)
-                else
+                } else {
                     getString(R.string.notif_label_next_stop)
+                }
             )
             setTextViewText(R.id.tv_destination, displayStopName)
             setTextViewText(R.id.tv_distance, distanceLine.ifEmpty { getString(R.string.notif_no_eta) })
@@ -346,12 +362,14 @@ class IceNotificationService : Service() {
     @androidx.annotation.RequiresApi(36)
     private fun buildLiveUpdateNotification(status: TrainStatus): Notification {
         val openIntent = PendingIntent.getActivity(
-            this, 0,
+            this,
+            0,
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE
         )
         val stopIntent = PendingIntent.getService(
-            this, 0,
+            this,
+            0,
             Intent(this, IceNotificationService::class.java).apply { action = ACTION_STOP },
             PendingIntent.FLAG_IMMUTABLE
         )

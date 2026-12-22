@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.util
 
 import android.content.Context
@@ -12,16 +15,16 @@ object IceUtils {
     private data class SeriesInfo(val bezeichnung: String, val vmaxKmh: Int)
 
     private val SERIES_MAP = mapOf(
-        "401" to SeriesInfo("ICE 1",            280),
-        "402" to SeriesInfo("ICE 2",            280),
-        "403" to SeriesInfo("ICE 3",            300),
-        "406" to SeriesInfo("ICE 3M",           300),
-        "407" to SeriesInfo("ICE 3 Velaro D",   320),
-        "408" to SeriesInfo("ICE 3neo",         320),
-        "411" to SeriesInfo("ICE T",            230),
-        "412" to SeriesInfo("ICE 4",            265),
+        "401" to SeriesInfo("ICE 1", 280),
+        "402" to SeriesInfo("ICE 2", 280),
+        "403" to SeriesInfo("ICE 3", 300),
+        "406" to SeriesInfo("ICE 3M", 300),
+        "407" to SeriesInfo("ICE 3 Velaro D", 320),
+        "408" to SeriesInfo("ICE 3neo", 320),
+        "411" to SeriesInfo("ICE T", 230),
+        "412" to SeriesInfo("ICE 4", 265),
         "415" to SeriesInfo("ICE T (5-teilig)", 230),
-        "605" to SeriesInfo("ICE TD",           200)
+        "605" to SeriesInfo("ICE TD", 200)
     )
 
     // ── Tz-Namen (ice_names_2026.json + ice_special_names.json) ───────────────────
@@ -68,18 +71,38 @@ object IceUtils {
     fun inferSeriesFromTzn(tzn: String): String {
         val tz = parseTzNumber(tzn).toIntOrNull() ?: return ""
         return when (tz) {
-            in 51..190    -> "401"   // ICE 1
-            in 201..260   -> "402"   // ICE 2
-            in 300..368   -> "403"   // ICE 3
-            in 4600..4699 -> "406"   // ICE 3M (PBKA)
-            in 4701..4717 -> "407"   // ICE 3 Velaro D
+            in 51..190 -> "401"
+
+            // ICE 1
+            in 201..260 -> "402"
+
+            // ICE 2
+            in 300..368 -> "403"
+
+            // ICE 3
+            in 4600..4699 -> "406"
+
+            // ICE 3M (PBKA)
+            in 4701..4717 -> "407"
+
+            // ICE 3 Velaro D
             in 1101..1132,
-            in 1151..1178 -> "411"   // ICE T (7-teilig)
-            in 1501..1524 -> "415"   // ICE T (5-teilig)
-            in 8001..8099 -> "408"   // ICE 3neo
-            in 9001..9499 -> "412"   // ICE 4
-            in 601..624   -> "605"   // ICE TD
-            else          -> ""
+            in 1151..1178 -> "411"
+
+            // ICE T (7-teilig)
+            in 1501..1524 -> "415"
+
+            // ICE T (5-teilig)
+            in 8001..8099 -> "408"
+
+            // ICE 3neo
+            in 9001..9499 -> "412"
+
+            // ICE 4
+            in 601..624 -> "605"
+
+            // ICE TD
+            else -> ""
         }
     }
 
@@ -91,15 +114,14 @@ object IceUtils {
                 in 9001..9137 -> "ICE 4 (12-teilig)"
                 in 9201..9250 -> "ICE 4 (7-teilig)"
                 in 9451..9499 -> "ICE 4 (13-teilig)"
-                else          -> "ICE 4"
+                else -> "ICE 4"
             }
         }
         return SERIES_MAP[effectiveSeries]?.bezeichnung ?: ""
     }
 
     /** Alle bekannten Baureihen als (Code, Bezeichnung), z. B. ("412", "ICE 4") — für Auswahl-UIs. */
-    fun allSeries(): List<Pair<String, String>> =
-        SERIES_MAP.map { it.key to it.value.bezeichnung }
+    fun allSeries(): List<Pair<String, String>> = SERIES_MAP.map { it.key to it.value.bezeichnung }
 
     fun getIceVmax(series: String, tzn: String? = null): Int? {
         val effectiveSeries = series.ifEmpty { tzn?.let { inferSeriesFromTzn(it) } ?: "" }
