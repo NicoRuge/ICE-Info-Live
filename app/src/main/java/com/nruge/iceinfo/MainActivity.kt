@@ -321,13 +321,17 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
-                val lastSeenVersion = com.nruge.iceinfo.util.SettingsManager.getLastSeenVersion(context)
+                val lastSeenVersion = remember {
+                    com.nruge.iceinfo.util.SettingsManager.getLastSeenVersion(context)
+                }
                 val currentVersion = com.nruge.iceinfo.BuildConfig.VERSION_CODE
                 var showWhatsNew by remember {
                     mutableStateOf(lastSeenVersion > 0 && lastSeenVersion < currentVersion)
                 }
-                if (lastSeenVersion != currentVersion) {
-                    com.nruge.iceinfo.util.SettingsManager.setLastSeenVersion(context, currentVersion)
+                LaunchedEffect(Unit) {
+                    if (lastSeenVersion != currentVersion) {
+                        com.nruge.iceinfo.util.SettingsManager.setLastSeenVersion(context, currentVersion)
+                    }
                 }
 
                 LaunchedEffect(intent) {

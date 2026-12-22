@@ -1,6 +1,7 @@
 package com.nruge.iceinfo
 
 import android.content.Context
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -18,7 +19,19 @@ object JourneyRepository {
 
     private val JOURNEYS_KEY = stringPreferencesKey("saved_journeys")
     private val PENDING_RECORDING_KEY = stringPreferencesKey("pending_recording")
+    private val UNREADABLE_BACKUP_KEY = stringPreferencesKey("saved_journeys_unreadable")
     private val json = Json { ignoreUnknownKeys = true }
+
+    /**
+     * Gespeicherte Fahrten als Grundlage für eine Änderung. Ist der Bestand nicht lesbar, wird er
+     * zuerst gesichert — die Änderung würde ihn sonst unwiederbringlich überschreiben.
+     */
+    internal fun readJourneysForEdit(prefs: MutablePreferences): List<SavedJourney> {
+        val raw = prefs[JOURNEYS_KEY] ?: return emptyList()
+        decodeJourneys(raw)?.let { return it }
+        if (prefs[UNREADABLE_BACKUP_KEY] == null) prefs[UNREADABLE_BACKUP_KEY] = raw
+        return emptyList()
+    }
 
     suspend fun loadJourneys(context: Context): List<SavedJourney> {
         val prefs = context.journeyDataStore.data.first()
@@ -39,9 +52,7 @@ object JourneyRepository {
 
     suspend fun saveJourney(context: Context, journey: SavedJourney) {
         context.journeyDataStore.edit { prefs ->
-            val current = runCatching {
-                json.decodeFromString<List<SavedJourney>>(prefs[JOURNEYS_KEY] ?: "[]")
-            }.getOrDefault(emptyList())
+            val current = readJourneysForEdit(prefs)
             prefs[JOURNEYS_KEY] = json.encodeToString(listOf(journey) + current)
         }
     }
@@ -49,9 +60,7 @@ object JourneyRepository {
     /** Ersetzt die Fahrt mit gleicher id durch die übergebene Version (z. B. nach Bearbeiten). */
     suspend fun updateJourney(context: Context, journey: SavedJourney) {
         context.journeyDataStore.edit { prefs ->
-            val current = runCatching {
-                json.decodeFromString<List<SavedJourney>>(prefs[JOURNEYS_KEY] ?: "[]")
-            }.getOrDefault(emptyList())
+            val current = readJourneysForEdit(prefs)
             prefs[JOURNEYS_KEY] = json.encodeToString(
                 current.map { if (it.id == journey.id) journey else it }
             )
@@ -60,9 +69,7 @@ object JourneyRepository {
 
     suspend fun deleteJourney(context: Context, id: String) {
         context.journeyDataStore.edit { prefs ->
-            val current = runCatching {
-                json.decodeFromString<List<SavedJourney>>(prefs[JOURNEYS_KEY] ?: "[]")
-            }.getOrDefault(emptyList())
+            val current = readJourneysForEdit(prefs)
             prefs[JOURNEYS_KEY] = json.encodeToString(current.filter { it.id != id })
         }
     }
@@ -87,9 +94,7 @@ object JourneyRepository {
         var added = 0
         var merged: List<SavedJourney> = emptyList()
         context.journeyDataStore.edit { prefs ->
-            val current = runCatching {
-                json.decodeFromString<List<SavedJourney>>(prefs[JOURNEYS_KEY] ?: "[]")
-            }.getOrDefault(emptyList())
+            val current = readJourneysForEdit(prefs)
             val existingIds = current.mapTo(mutableSetOf()) { it.id }
             val new = imported.filter { it.id.isNotBlank() && it.id !in existingIds }
                 .map { j -> j.copy(trackPoints = j.trackPoints.map { it.rounded() }) }
