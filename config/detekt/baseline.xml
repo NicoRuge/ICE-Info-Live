@@ -1,0 +1,451 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:MainActivity.kt$MainActivity$connectionState != ConnectionState.NO_TRAIN_WIFI &amp;&amp; !demoBackInProgress &amp;&amp; !noWifiOverlayVisible &amp;&amp; !showJourneys &amp;&amp; !showConnections &amp;&amp; !showSettings</ID>
+    <ID>ComplexCondition:MainViewModel.kt$MainViewModel$rec.recordGps &amp;&amp; status.latitude != 0.0 &amp;&amp; status.longitude != 0.0 &amp;&amp; !standingStill</ID>
+    <ID>ComplexCondition:StopsScreen.kt$(isDelayed || isEarly || isCancelled) &amp;&amp; scheduled.isNotEmpty()</ID>
+    <ID>ComplexCondition:StopsScreen.kt$isNext &amp;&amp; !isDelayed &amp;&amp; !isEarly &amp;&amp; !isCancelled</ID>
+    <ID>ComplexCondition:TrackLocator.kt$TrackLocator$previous != null &amp;&amp; previous.endM == run.startM &amp;&amp; previous.type == type &amp;&amp; (previous.name == name || previous.name == null || name == null)</ID>
+    <ID>CyclomaticComplexMethod:AppNavigation.kt$@Composable fun AppNavigation( innerPadding: PaddingValues, pagerState: PagerState, isJourneysVisible: Boolean, isConnectionsVisible: Boolean = false, trainStatus: TrainStatus, pois: List&lt;PoiItem&gt;, connections: List&lt;ConnectingTrain&gt;, departures: List&lt;Departure&gt;, weather: WeatherInfo?, osmData: OsmTrackData, isMockMode: Boolean, demoSpeed: Int, showDemoSpeed: Boolean, reducedMotion: Boolean, showTrainAnimation: Boolean = false, onDemoSpeedChange: (Int) -&gt; Unit, onTargetStopChange: (String?) -&gt; Unit, coaches: List&lt;com.nruge.iceinfo.model.Coach&gt;, coachStopName: String, wagenreihungTzns: List&lt;String&gt; = emptyList(), coachSequenceDiffers: Boolean = false, plannedCoachSequence: com.nruge.iceinfo.PlannedCoachSequence = com.nruge.iceinfo.PlannedCoachSequence.Idle, onLoadPlannedCoachSequence: () -&gt; Unit = {}, coachSequenceUnavailable: Boolean = false, coachCatalog: List&lt;com.nruge.iceinfo.model.Coach&gt; = emptyList(), selectedCoach: Int?, seatNumber: String, onCoachChange: (Int?) -&gt; Unit, onSeatChange: (String) -&gt; Unit, serviceStation: StationInfo?, stationSearchResults: List&lt;StationSearchResult&gt;, onStationSearchQueryChange: (String) -&gt; Unit, onStationSelect: (StationSearchResult) -&gt; Unit, onLoadTrainStation: (evaNr: String, name: String) -&gt; Unit, savedJourneys: List&lt;SavedJourney&gt;, onDeleteJourney: (String) -&gt; Unit, onUpdateJourney: (SavedJourney) -&gt; Unit = {}, isRecording: Boolean, liveRecording: LiveRecordingState?, onStartRecording: () -&gt; Unit, onExportJourneys: (android.net.Uri, (Boolean) -&gt; Unit) -&gt; Unit = { _, _ -&gt; }, onImportJourneys: (android.net.Uri, (Int) -&gt; Unit) -&gt; Unit = { _, _ -&gt; }, menuItems: List&lt;MenuCategory&gt;, isMenuLoading: Boolean, onLoadMenu: () -&gt; Unit, podcasts: List&lt;com.nruge.iceinfo.model.Podcast&gt;, isPodcastsLoading: Boolean, onLoadPodcasts: () -&gt; Unit, podcastEpisodes: Map&lt;String, List&lt;com.nruge.iceinfo.model.PodcastEpisode&gt;&gt;, episodesLoadingFor: String?, onLoadEpisodes: (com.nruge.iceinfo.model.Podcast) -&gt; Unit )</ID>
+    <ID>CyclomaticComplexMethod:AppTopBar.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun AppTopBar( connectionState: ConnectionState, serviceRunning: Boolean, isRecording: Boolean = false, onSaveRecording: () -&gt; Unit = {}, onCancelRecording: () -&gt; Unit = {}, onToggleService: () -&gt; Unit, onShareTrip: (() -&gt; Unit)? = null, onExitDemo: () -&gt; Unit, onStartDemo: () -&gt; Unit, onShowSettings: () -&gt; Unit, onShowInfo: () -&gt; Unit, onShowChangelog: () -&gt; Unit, onShowJourneys: () -&gt; Unit, onShowConnections: () -&gt; Unit = {}, onNavigateBack: (() -&gt; Unit)? = null, showScrollDivider: Boolean = true, scrollBehavior: TopAppBarScrollBehavior? = null )</ID>
+    <ID>CyclomaticComplexMethod:ArrivalTimeToggle.kt$@Composable fun ArrivalTimeToggle( scheduled: String, actual: String, delay: Int, showRelative: Boolean = false, referenceTime: LocalTime = LocalTime.now(), style: TextStyle = MaterialTheme.typography.titleLarge, scheduledStyle: TextStyle = MaterialTheme.typography.bodyMedium, fontWeight: FontWeight = FontWeight.Black )</ID>
+    <ID>CyclomaticComplexMethod:ConnectionCards.kt$@Composable fun DepartureCardContent( dep: Departure, showRelative: Boolean = false, referenceTime: LocalTime = LocalTime.now(), transferMinutes: Int? = null )</ID>
+    <ID>CyclomaticComplexMethod:ConnectionCards.kt$@Composable private fun DepartureTimePair( scheduled: String, delayMinutes: Int, cancelled: Boolean = false, showRelative: Boolean = false, referenceTime: LocalTime = LocalTime.now() )</ID>
+    <ID>CyclomaticComplexMethod:ConnectionsScreen.kt$@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun ConnectionsScreen( status: TrainStatus, connections: List&lt;ConnectingTrain&gt;, departures: List&lt;Departure&gt; = emptyList(), isMockMode: Boolean = false, modifier: Modifier = Modifier )</ID>
+    <ID>CyclomaticComplexMethod:DebugDialog.kt$@Composable fun DebugDialog( trainConnected: Boolean, simulateTrainWifi: Boolean = false, onToggleSimulateTrainWifi: ((Boolean) -&gt; Unit)? = null, onDismiss: () -&gt; Unit )</ID>
+    <ID>CyclomaticComplexMethod:HomeScreen.kt$@Composable fun HomeScreen( modifier: Modifier = Modifier, status: TrainStatus = sampleTrainStatus, weather: WeatherInfo? = sampleWeather, isMockMode: Boolean = false, demoSpeed: Int = 114, showDemoSpeed: Boolean = true, reducedMotion: Boolean = false, showTrainAnimation: Boolean = false, coaches: List&lt;Coach&gt; = emptyList(), coachStopName: String = "", wagenreihungTzns: List&lt;String&gt; = emptyList(), coachSequenceDiffers: Boolean = false, plannedCoachSequence: com.nruge.iceinfo.PlannedCoachSequence = com.nruge.iceinfo.PlannedCoachSequence.Idle, onLoadPlannedCoachSequence: () -&gt; Unit = {}, coachSequenceUnavailable: Boolean = false, coachCatalog: List&lt;Coach&gt; = emptyList(), selectedCoach: Int? = null, seatNumber: String = "", menuCategories: List&lt;MenuCategory&gt; = emptyList(), isMenuLoading: Boolean = false, onLoadMenu: () -&gt; Unit = {}, menuFabClicks: Int = 0, podcasts: List&lt;Podcast&gt; = emptyList(), isPodcastsLoading: Boolean = false, onLoadPodcasts: () -&gt; Unit = {}, podcastEpisodes: Map&lt;String, List&lt;PodcastEpisode&gt;&gt; = emptyMap(), episodesLoadingFor: String? = null, onLoadEpisodes: (Podcast) -&gt; Unit = {}, onDemoSpeedChange: (Int) -&gt; Unit = {}, onTargetStopChange: (String?) -&gt; Unit = {}, onCoachChange: (Int?) -&gt; Unit = {}, onSeatChange: (String) -&gt; Unit = {} )</ID>
+    <ID>CyclomaticComplexMethod:IceNotificationService.kt$IceNotificationService$@androidx.annotation.RequiresApi(36) private fun buildLiveUpdateNotification(status: TrainStatus): Notification</ID>
+    <ID>CyclomaticComplexMethod:IceNotificationService.kt$IceNotificationService$private fun buildLegacyNotification(status: TrainStatus): Notification</ID>
+    <ID>CyclomaticComplexMethod:JourneysScreen.kt$@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable private fun JourneyDetailSheet( journey: SavedJourney, onDismiss: () -&gt; Unit, onEdit: () -&gt; Unit, onDelete: () -&gt; Unit, onShowTrack: () -&gt; Unit, onShareGpx: () -&gt; Unit, onShareStats: () -&gt; Unit, onOpenLink: () -&gt; Unit, onShareLink: () -&gt; Unit )</ID>
+    <ID>CyclomaticComplexMethod:JourneysScreen.kt$@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun JourneysScreen( journeys: List&lt;SavedJourney&gt;, onDeleteJourney: (String) -&gt; Unit, onUpdateJourney: (SavedJourney) -&gt; Unit = {}, isConnected: Boolean = false, isRecording: Boolean = false, liveRecording: LiveRecordingState? = null, onStartRecording: () -&gt; Unit = {}, onExportJourneys: (Uri, (Boolean) -&gt; Unit) -&gt; Unit = { _, _ -&gt; }, onImportJourneys: (Uri, (Int) -&gt; Unit) -&gt; Unit = { _, _ -&gt; }, // false im Pager-Tab: dort liegt der FAB fix über dem Pager (AppNavigation); // true im "Meine Fahrten"-Overlay, das nicht mitwischt showRecordFab: Boolean = true, modifier: Modifier = Modifier )</ID>
+    <ID>CyclomaticComplexMethod:JourneysScreen.kt$@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun JourneyCard( journey: SavedJourney, onDelete: () -&gt; Unit, onUpdate: (SavedJourney) -&gt; Unit = {}, modifier: Modifier = Modifier )</ID>
+    <ID>CyclomaticComplexMethod:MainActivity.kt$MainActivity$@OptIn(ExperimentalMaterial3Api::class) override fun onCreate(savedInstanceState: Bundle?)</ID>
+    <ID>CyclomaticComplexMethod:MainViewModel.kt$MainViewModel$fun saveRecordingNow()</ID>
+    <ID>CyclomaticComplexMethod:MainViewModel.kt$MainViewModel$fun startRecording(recordGps: Boolean = false)</ID>
+    <ID>CyclomaticComplexMethod:MainViewModel.kt$MainViewModel$private fun startPolling()</ID>
+    <ID>CyclomaticComplexMethod:PortalTripMapper.kt$fun mapPortalTrip( trip: PortalTrip, coords: Map&lt;String, Pair&lt;Double, Double&gt;&gt;, trainLat: Double, trainLon: Double, fallbackTrainType: String = "ICE" ): TripInfo</ID>
+    <ID>CyclomaticComplexMethod:SpeedShareCard.kt$fun generateSpeedShareBitmap(context: Context, status: TrainStatus, isDark: Boolean): Bitmap</ID>
+    <ID>CyclomaticComplexMethod:StopTimeline.kt$@Composable private fun StopInfoCell(stop: TrainStop)</ID>
+    <ID>CyclomaticComplexMethod:StopsScreen.kt$@Composable fun JourneyScreen( status: TrainStatus, osmData: OsmTrackData, pois: List&lt;PoiItem&gt;, isMockMode: Boolean = false, reducedMotion: Boolean = false, modifier: Modifier = Modifier )</ID>
+    <ID>CyclomaticComplexMethod:StopsScreen.kt$@Composable internal fun StopTimePair( scheduled: String, actual: String, delay: Int, isPassed: Boolean, isNext: Boolean, isCancelled: Boolean = false, showRelative: Boolean = false, referenceTime: LocalTime = LocalTime.now() )</ID>
+    <ID>CyclomaticComplexMethod:TrackLocator.kt$TrackLocator$private fun walk(network: RailNetwork, start: Match, startDirection: Int): Walk</ID>
+    <ID>CyclomaticComplexMethod:TraewellingRepository.kt$TraewellingRepository$suspend fun checkIn( context: Context, status: TrainStatus, exitStop: TrainStop ): CheckInResult</ID>
+    <ID>CyclomaticComplexMethod:TrainRepository.kt$TrainRepository$private fun mapToTrainStatus(status: StatusResponse, trip: TripInfo): TrainStatus</ID>
+    <ID>CyclomaticComplexMethod:TrainWidget.kt$TrainWidget$@Composable private fun TrainWidgetContent(prefs: androidx.datastore.preferences.core.Preferences)</ID>
+    <ID>CyclomaticComplexMethod:TravelSummaryCard.kt$@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun TravelSummaryCard(status: TrainStatus)</ID>
+    <ID>CyclomaticComplexMethod:WagenreihungCard.kt$@Composable private fun WagonItem( coach: Coach, isSelected: Boolean, isFirstInTrain: Boolean, isLastInTrain: Boolean, forceNoseRight: Boolean = false, firstClassBg: Color, secondClassBg: Color, diningBg: Color, locoBg: Color, selectedColor: Color, outlineColor: Color, onSurface: Color, onSurfaceVar: Color )</ID>
+    <ID>EmptyFunctionBlock:IcePortalClient.kt$&lt;no name provided&gt;${}</ID>
+    <ID>FunctionParameterNaming:SpeedShareCard.kt$H: Int</ID>
+    <ID>FunctionParameterNaming:SpeedShareCard.kt$W: Int</ID>
+    <ID>LargeClass:MainActivity.kt$MainActivity : ComponentActivity</ID>
+    <ID>LargeClass:MainViewModel.kt$MainViewModel : AndroidViewModel</ID>
+    <ID>LongMethod:IceNotificationService.kt$IceNotificationService$@androidx.annotation.RequiresApi(36) private fun buildLiveUpdateNotification(status: TrainStatus): Notification</ID>
+    <ID>LongMethod:IceNotificationService.kt$IceNotificationService$private fun buildLegacyNotification(status: TrainStatus): Notification</ID>
+    <ID>LongMethod:MainActivity.kt$MainActivity$@OptIn(ExperimentalMaterial3Api::class) override fun onCreate(savedInstanceState: Bundle?)</ID>
+    <ID>LongMethod:MainViewModel.kt$MainViewModel$fun saveRecordingNow()</ID>
+    <ID>LongMethod:MainViewModel.kt$MainViewModel$private fun startPolling()</ID>
+    <ID>LongMethod:PortalTripMapper.kt$fun mapPortalTrip( trip: PortalTrip, coords: Map&lt;String, Pair&lt;Double, Double&gt;&gt;, trainLat: Double, trainLon: Double, fallbackTrainType: String = "ICE" ): TripInfo</ID>
+    <ID>LongMethod:SpeedShareCard.kt$fun generateSpeedShareBitmap(context: Context, status: TrainStatus, isDark: Boolean): Bitmap</ID>
+    <ID>LongMethod:TrainRepository.kt$TrainRepository$private fun mapToTrainStatus(status: StatusResponse, trip: TripInfo): TrainStatus</ID>
+    <ID>LongParameterList:AppNavigation.kt$( innerPadding: PaddingValues, pagerState: PagerState, isJourneysVisible: Boolean, isConnectionsVisible: Boolean = false, trainStatus: TrainStatus, pois: List&lt;PoiItem&gt;, connections: List&lt;ConnectingTrain&gt;, departures: List&lt;Departure&gt;, weather: WeatherInfo?, osmData: OsmTrackData, isMockMode: Boolean, demoSpeed: Int, showDemoSpeed: Boolean, reducedMotion: Boolean, showTrainAnimation: Boolean = false, onDemoSpeedChange: (Int) -&gt; Unit, onTargetStopChange: (String?) -&gt; Unit, coaches: List&lt;com.nruge.iceinfo.model.Coach&gt;, coachStopName: String, wagenreihungTzns: List&lt;String&gt; = emptyList(), coachSequenceDiffers: Boolean = false, plannedCoachSequence: com.nruge.iceinfo.PlannedCoachSequence = com.nruge.iceinfo.PlannedCoachSequence.Idle, onLoadPlannedCoachSequence: () -&gt; Unit = {}, coachSequenceUnavailable: Boolean = false, coachCatalog: List&lt;com.nruge.iceinfo.model.Coach&gt; = emptyList(), selectedCoach: Int?, seatNumber: String, onCoachChange: (Int?) -&gt; Unit, onSeatChange: (String) -&gt; Unit, serviceStation: StationInfo?, stationSearchResults: List&lt;StationSearchResult&gt;, onStationSearchQueryChange: (String) -&gt; Unit, onStationSelect: (StationSearchResult) -&gt; Unit, onLoadTrainStation: (evaNr: String, name: String) -&gt; Unit, savedJourneys: List&lt;SavedJourney&gt;, onDeleteJourney: (String) -&gt; Unit, onUpdateJourney: (SavedJourney) -&gt; Unit = {}, isRecording: Boolean, liveRecording: LiveRecordingState?, onStartRecording: () -&gt; Unit, onExportJourneys: (android.net.Uri, (Boolean) -&gt; Unit) -&gt; Unit = { _, _ -&gt; }, onImportJourneys: (android.net.Uri, (Int) -&gt; Unit) -&gt; Unit = { _, _ -&gt; }, menuItems: List&lt;MenuCategory&gt;, isMenuLoading: Boolean, onLoadMenu: () -&gt; Unit, podcasts: List&lt;com.nruge.iceinfo.model.Podcast&gt;, isPodcastsLoading: Boolean, onLoadPodcasts: () -&gt; Unit, podcastEpisodes: Map&lt;String, List&lt;com.nruge.iceinfo.model.PodcastEpisode&gt;&gt;, episodesLoadingFor: String?, onLoadEpisodes: (com.nruge.iceinfo.model.Podcast) -&gt; Unit )</ID>
+    <ID>LongParameterList:AppTopBar.kt$( connectionState: ConnectionState, serviceRunning: Boolean, isRecording: Boolean = false, onSaveRecording: () -&gt; Unit = {}, onCancelRecording: () -&gt; Unit = {}, onToggleService: () -&gt; Unit, onShareTrip: (() -&gt; Unit)? = null, onExitDemo: () -&gt; Unit, onStartDemo: () -&gt; Unit, onShowSettings: () -&gt; Unit, onShowInfo: () -&gt; Unit, onShowChangelog: () -&gt; Unit, onShowJourneys: () -&gt; Unit, onShowConnections: () -&gt; Unit = {}, onNavigateBack: (() -&gt; Unit)? = null, showScrollDivider: Boolean = true, scrollBehavior: TopAppBarScrollBehavior? = null )</ID>
+    <ID>LongParameterList:ConnectionsScreen.kt$( items: List&lt;T&gt;, icon: ImageVector, title: String, containerColor: androidx.compose.ui.graphics.Color, contentColor: androidx.compose.ui.graphics.Color, polygon: androidx.graphics.shapes.RoundedPolygon, itemContent: @Composable (T) -&gt; Unit )</ID>
+    <ID>LongParameterList:JourneysScreen.kt$( journey: SavedJourney, onDismiss: () -&gt; Unit, onEdit: () -&gt; Unit, onDelete: () -&gt; Unit, onShowTrack: () -&gt; Unit, onShareGpx: () -&gt; Unit, onShareStats: () -&gt; Unit, onOpenLink: () -&gt; Unit, onShareLink: () -&gt; Unit )</ID>
+    <ID>LongParameterList:JourneysScreen.kt$( journeys: List&lt;SavedJourney&gt;, hasTracks: Boolean, onShowAllTracks: () -&gt; Unit, onShowStats: () -&gt; Unit, onImport: () -&gt; Unit, onExport: () -&gt; Unit )</ID>
+    <ID>LongParameterList:MainViewModel.kt$MainViewModel.ActiveRecording$( val id: String = UUID.randomUUID().toString(), val trainType: String, val trainNumber: String, val originStation: String, // Ziel ist veränderlich: Wählt der Nutzer während der Aufzeichnung einen anderen // Ausstieg, zieht die Aufzeichnung mit (siehe setTargetStop). var destinationEvaNr: String, var destinationStation: String, val date: String, val departureTime: String, val originDistanceFromStart: Int, var destinationDistanceFromStart: Int, val stopsCount: Int, val recordGps: Boolean = false, val startMs: Long = System.currentTimeMillis(), val speedSamples: MutableList&lt;Int&gt; = mutableListOf(), val trackPoints: MutableList&lt;TrackPoint&gt; = mutableListOf(), var topSpeedKmh: Int = 0, // Letzter bekannter Stand für Offline-Abschluss ohne Zug-WLAN var destinationScheduledArrivalMs: Long = 0L, var lastDelayMinutes: Int = 0, var lastPassedCount: Int = 0, var lastDistanceFromStart: Int = 0, // Kompletter Fahrtverlauf, bei jedem Poll aktualisiert (für Offline-Abschluss) var lastStops: List&lt;com.nruge.iceinfo.model.JourneyStop&gt; = emptyList(), // Automatisch bei Aufzeichnungsstart erfasst val tzn: String = "", val series: String = "", val seat: String = "" )</ID>
+    <ID>LongParameterList:MenuScreen.kt$( categories: List&lt;MenuCategory&gt;, isLoading: Boolean, expanded: Boolean, onToggleExpanded: () -&gt; Unit, listState: LazyListState, chipsItemIndex: Int )</ID>
+    <ID>LongParameterList:MenuScreen.kt$( icon: ImageVector, polygon: RoundedPolygon, title: String, subtitle: String, expanded: Boolean, onClick: () -&gt; Unit )</ID>
+    <ID>LongParameterList:NoWifiScreen.kt$( icon: ImageVector, polygon: RoundedPolygon, title: String, description: String, containerColor: Color, contentColor: Color, onClick: (() -&gt; Unit)? )</ID>
+    <ID>LongParameterList:PodcastSection.kt$( podcasts: List&lt;Podcast&gt;, isLoading: Boolean, expanded: Boolean, onToggleExpanded: () -&gt; Unit, episodesByHref: Map&lt;String, List&lt;PodcastEpisode&gt;&gt;, episodesLoadingFor: String?, expandedHref: String?, onExpandedHrefChange: (String?) -&gt; Unit, onLoadEpisodes: (Podcast) -&gt; Unit )</ID>
+    <ID>LongParameterList:RecordJourneyDialog.kt$( status: TrainStatus, isRecording: Boolean, traewellingConnected: Boolean, onTargetStopChange: (String?) -&gt; Unit, onRecord: (recordGps: Boolean) -&gt; Unit, onCheckIn: (exitStop: TrainStop) -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
+    <ID>LongParameterList:ServiceScreen.kt$( status: TrainStatus, serviceStation: StationInfo?, searchResults: List&lt;StationSearchResult&gt;, onSearchQueryChange: (String) -&gt; Unit, onStationSelect: (StationSearchResult) -&gt; Unit, onLoadTrainStation: (evaNr: String, name: String) -&gt; Unit, searchFabClicks: Int = 0 )</ID>
+    <ID>LongParameterList:SettingsScreen.kt$( appTheme: AppTheme, onThemeChange: (AppTheme) -&gt; Unit, monochromeTheme: Boolean, onToggleMonochromeTheme: (Boolean) -&gt; Unit, isMockMode: Boolean, showDemoSpeed: Boolean, onToggleDemoSpeed: (Boolean) -&gt; Unit, reducedMotion: Boolean, onToggleReducedMotion: (Boolean) -&gt; Unit, showTrainAnimation: Boolean, onToggleTrainAnimation: (Boolean) -&gt; Unit, language: String, onLanguageChange: (String) -&gt; Unit, crashReportingEnabled: Boolean, onToggleCrashReporting: (Boolean) -&gt; Unit, onDebug: () -&gt; Unit, traewellingConnected: Boolean, traewellingUsername: String?, onConnectTraewelling: () -&gt; Unit, onDisconnectTraewelling: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:StopTimeline.kt$( center: Offset, stop: TrainStop, isTerminal: Boolean, passed: Boolean, lineColor: Color, fill: Color, cancelledColor: Color )</ID>
+    <ID>LongParameterList:StopsScreen.kt$( icon: ImageVector, title: String, polygon: RoundedPolygon, containerColor: Color, contentColor: Color, shape: Shape = MaterialTheme.shapes.extraLarge, content: @Composable ColumnScope.() -&gt; Unit )</ID>
+    <ID>LongParameterList:WagenreihungCard.kt$( coach: Coach, isSelected: Boolean, isFirstInTrain: Boolean, isLastInTrain: Boolean, forceNoseRight: Boolean = false, firstClassBg: Color, secondClassBg: Color, diningBg: Color, locoBg: Color, selectedColor: Color, outlineColor: Color, onSurface: Color, onSurfaceVar: Color )</ID>
+    <ID>LongParameterList:WhatsNewSplash.kt$( text: String, icon: ImageVector, iconContainer: Color, iconContent: Color, index: Int, count: Int )</ID>
+    <ID>LoopWithTooManyJumpStatements:DirectionChangeDetector.kt$for</ID>
+    <ID>LoopWithTooManyJumpStatements:TrackLocator.kt$TrackLocator$for</ID>
+    <ID>LoopWithTooManyJumpStatements:TrackLocator.kt$TrackLocator$while</ID>
+    <ID>MatchingDeclarationName:ChangelogDialog.kt$ChangelogEntry</ID>
+    <ID>MatchingDeclarationName:DelayBadge.kt$DelayBadgeSize</ID>
+    <ID>MatchingDeclarationName:Navigation.kt$Screen</ID>
+    <ID>MaxLineLength:AppTopBar.kt$color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (showScrollDivider) scrolledFraction else 0f)</ID>
+    <ID>MaxLineLength:AppTopBar.kt$imageVector = if (serviceRunning) Icons.Default.NotificationsActive else Icons.Default.Notifications</ID>
+    <ID>MaxLineLength:AppTopBar.kt$text = "Diese App ist für alle Menschen - unabhängig von Herkunft, Identität oder wen sie lieben. Aber nicht für dich, wenn du damit ein Problem hast. Gute Reise!"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Abfahrtsmonitor 'Weitere Abfahrten' auf der Anschlüsse-Seite: zeigt alle Abfahrten am gewählten Ausstiegsbahnhof (oder nächsten Halt) ab dem Zeitpunkt deiner Ankunft. Datenquelle: v6.db.transport.rest"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Abfahrtstafel lädt wieder (geänderte bahn.de-Schnittstelle); der abgeschaltete Dienst transport.rest wurde entfernt"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Akku- und Datenverbrauch reduziert: Polling-Intervall der Benachrichtigung von 3 auf 5 Sekunden erhöht, mit exponentiellem Backoff (bis 60 s) bei Netzfehlern"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Anschlüsse und Abfahrten zeigen keine Beispieldaten mehr, wenn keine echten Daten verfügbar sind — stattdessen klare Empty States"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Anschlüsse vorrübergehend aus dem unteren Menüband entfernt - der API entpunkt ist momentan nicht verwendbar"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Anschlüsse: Fehlende Ziele werden jetzt aus den Abfahrtsdaten (transport.rest) ergänzt, da die ICE Portal API das Ziel nicht immer liefert"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Anzeige der Geschwindigkeit und des gewählten Ausstieges stabilisiert, Icon in der Android Status leiste hinzugefügt, das die Geschwindigkeit anzeigt"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Benachrichtigung: Text im Dark Mode war schwarz auf dunklem Hintergrund und damit nicht lesbar – Textfarben werden jetzt korrekt je nach System-Theme (Hell/Dunkel) aufgelöst"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Cleartext-Verbindungen sind nur noch für iceportal.de erlaubt, alle übrigen Endpunkte werden HTTPS-erzwungen"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Debug-Dialog in den Einstellungen: zeigt Geräteinformationen, OS-Version, App-Version sowie Auszüge der API-Antworten; mit Kopieren- und Teilen-Funktion"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Einmaliger Opt-in-Dialog beim ersten Start und nach jedem Update fragt aktiv nach Zustimmung zum Crash-Reporting"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"FAHRTEN AUFZEICHNEN - Jetzt kannst du deine Fahrten aufzeichnen und in der App speichen, mit Daten wie Durchschnittsgeschwindigkeit, Verspätung, oder Karte mit dem Fahrtverlauf (Als .GPX exportierbar)"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Halte und Anschlüsse: Zeiten wechseln alle 5 Sekunden zwischen Uhrzeit HH:MM und Restzeit ('in X min') - kein rechnen mehr ;)"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Live Update (Android 16+): Die Reise wird jetzt als interaktive Fortschritts-Notification auf dem Sperrbildschirm und im Always-On-Display angezeigt"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Migration der Netzwerkschicht von manuellen `HttpURLConnection`-Aufrufen zu Ktor mit `kotlinx.serialization`"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Neues Design im Material-3-Expressive-Stil für Zug, Fahrten, Anschlüsse und Startbildschirm – inklusive Tacho für die Geschwindigkeit"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Optionale, anonyme Absturzberichte via Firebase Crashlytics — standardmäßig aus, in den Einstellungen jederzeit umschaltbar"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"SSL-Verbindungsfehler zum ICE Portal behoben – die App verbindet sich jetzt auch bei ungültiger Zertifikatskette zuverlässig"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Sprach-Switch in den Einstellungen: Deutsch/Englisch umschaltbar, initial folgt der Systemsprache. App-Sprache erscheint auch in den Android-Systemeinstellungen unter 'App-Sprachen'"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Status-Chip in der Statusleiste: zeigt die aktuelle Geschwindigkeit; bei Verspätung wechselt es zwischen Speed und Verspätungs-Minuten"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Streckenkarte ersetzt durch einen Daten-Tab mit Streckeninfos zu Höchstgeschwindigkeit, Elektrifizierung, Gleisanzahl, Streckentyp, POIs"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"TravelSummaryCard: Verbleibende Reisezeit wird jetzt aus geplanter Ankunftszeit + Verspätung berechnet, statt aus Distanz/Zuggeschwindigkeit"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Verbindungsstatus vereinheitlicht: Live-Anzeige, Wiederverbinden und Hinweis bei nicht erreichbarem Bordportal sind jetzt konsistent"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"WLAN-Statusabfrage und UI-Datenströme reagieren jetzt auf den App-Lebenszyklus — keine unnötige Aktivität im Hintergrund"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"Widget und Benachrichtigung vollständig lokalisiert (Deutsch / Englisch) — keine fest verdrahteten Texte mehr"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"[Issue #17] Die Live-Notification beendet nun bei Verlust des Zug WLANs, statt in den Demo-Modus zu springen"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"[Issue #18] Fahrt Teilen: Nun kannst du im Dreipunkt-Menü den aktuellen Stand deiner Fahrt teilen, mit Geschwindigkeit, Zugnummer, nächstem Halt und deinem Zielhalt"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"[Issue #21] Fahrtaufzeichnungen werden jetzt zwischengespeichert und automatisch gespeichert, wenn die Reise abgeschlossen ist"</ID>
+    <ID>MaxLineLength:ChangelogDialog.kt$"[Issue #9] Bei Aktiver Wlan-Verbindung fällt die App nicht mehr in den Willkommensbildschirm, sondern zeigt eine 'Keine API Verbingung'-Meldung an."</ID>
+    <ID>MaxLineLength:CoachSequenceDiffTest.kt$CoachSequenceDiffTest$private fun seq(vararg wagons: Pair&lt;Int, String&gt;)</ID>
+    <ID>MaxLineLength:ConnectionCards.kt$textDecoration = if ((isDelayed || cancelled) &amp;&amp; scheduled.isNotEmpty()) TextDecoration.LineThrough else TextDecoration.None</ID>
+    <ID>MaxLineLength:ConnectionsScreen.kt$ConnectionSection</ID>
+    <ID>MaxLineLength:ConnectionsScreen.kt$ConnectionSection(departures, Icons.Default.DirectionsTransit, stringResource(R.string.connections_section_departures), MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer, MaterialShapes.Cookie4Sided) { dep -&gt; DepartureCardContent(dep, showRelative, referenceTime) }</ID>
+    <ID>MaxLineLength:ConnectionsScreen.kt$ConnectionSection(departures, Icons.Default.DirectionsTransit, stringResource(R.string.connections_section_departures_board), MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer, MaterialShapes.Cookie4Sided) { dep -&gt; DepartureCardContent(dep, showRelative, referenceTime) }</ID>
+    <ID>MaxLineLength:ConnectionsScreen.kt$ConnectionSection(missed, Icons.Default.Cancel, stringResource(R.string.connections_section_missed), MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer, MaterialShapes.Burst) { conn -&gt; ConnectionCardContent(conn, showRelative, referenceTime) }</ID>
+    <ID>MaxLineLength:ConnectionsScreen.kt$ConnectionSection(reachable, Icons.Default.CheckCircle, stringResource(R.string.connections_section_reachable), successContainer(), onSuccessContainer(), MaterialShapes.Cookie6Sided) { conn -&gt; ConnectionCardContent(conn, showRelative, referenceTime) }</ID>
+    <ID>MaxLineLength:ConnectionsScreen.kt$ConnectionSection(tight, Icons.Default.Warning, stringResource(R.string.connections_section_tight), warningContainer(), onWarningContainer(), MaterialShapes.SoftBurst) { conn -&gt; ConnectionCardContent(conn, showRelative, referenceTime) }</ID>
+    <ID>MaxLineLength:ConnectionsScreen.kt$text = stringResource(R.string.connections_arrival, stop.scheduledArrival)</ID>
+    <ID>MaxLineLength:ConnectionsScreen.kt$textDecoration = if (isDelayed) TextDecoration.LineThrough else TextDecoration.None</ID>
+    <ID>MaxLineLength:ConnectionsScreen.kt$val</ID>
+    <ID>MaxLineLength:ConnectionsScreen.kt$val isScrolled by remember { derivedStateOf { listState.firstVisibleItemIndex &gt; 0 || listState.firstVisibleItemScrollOffset &gt; 0 } }</ID>
+    <ID>MaxLineLength:DebugDialog.kt$"Open-Meteo" to "https://api.open-meteo.com/v1/forecast?latitude=52&amp;longitude=13&amp;hourly=temperature_2m&amp;forecast_days=1"</ID>
+    <ID>MaxLineLength:DebugDialog.kt$"bahn.de Abfahrten" to "https://www.bahn.de/web/api/reiseloesung/abfahrten?ortExtId=8000105&amp;ortId=A%3D1%40L%3D8000105%40"</ID>
+    <ID>MaxLineLength:DebugDialog.kt$extStatuses.forEach { sb.appendLine("${it.label.padEnd(22)} ${if (it.ok) it.detail else "FEHLER: ${it.detail}"}") }</ID>
+    <ID>MaxLineLength:DebugDialog.kt$iceStatuses.forEach { sb.appendLine("${it.label.padEnd(22)} ${if (it.ok) it.detail else "FEHLER: ${it.detail}"}") }</ID>
+    <ID>MaxLineLength:DemoDaten.kt$Departure(line = "IC 2027", destination = "Köln Hbf", scheduledTime = "11:29", delayMinutes = 0, platform = "7", cancelled = true)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$Departure(line = "ICE 1075", destination = "München Hbf", scheduledTime = "11:23", delayMinutes = 12, platform = "5", platformChanged = true)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$Departure(line = "ICE 884", destination = "Hamburg-Altona", scheduledTime = "11:42", delayMinutes = 5, platform = "8")</ID>
+    <ID>MaxLineLength:DemoDaten.kt$Departure(line = "RE 7", destination = "Kassel-Wilhelmshöhe", scheduledTime = "11:14", delayMinutes = 3, platform = "4")</ID>
+    <ID>MaxLineLength:DemoDaten.kt$Departure(line = "S 1", destination = "Hannover-Bismarckstr.", scheduledTime = "11:17", delayMinutes = 0, platform = "2")</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000000, "Burger mit Beef-Bacon-Zwiebel-Chutney &amp; Pommes", "dazu Ketchup oder Mayo", "$IMG/00_Aktion/2026_02-Februar/Burger__Pommes/Bild_Burger_mit_Beef-Bacon-Zwiebel-Chutney__Pommes.data.jpg", 14.5, 17.4, listOf("1", "2", "5", "9"))</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000001, "Burger", "mit Beef-Bacon-Zwiebel-Chutney", "$IMG/00_Aktion/2026_02-Februar/Burger/Bild_Burger.data.jpg", 10.9, 13.1, listOf("1", "2", "5", "9"))</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000002, "Orangina Original", "Orangenlimonade, 0,25 l Flasche", "$IMG/00_Aktion/2026_02-Februar/Orangina/Bild_Orangina_Original.data.jpg", 4.2, 5.0)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000003, "Peroni Nastro Azzurro", "Lagerbier, 0,33 l Flasche", "$IMG/00_Aktion/2026_02-Februar/Peroni_Nastro_Azzurro/Bild_Peroni_Nastro_Azzurro.data.jpg", 4.2, 5.0)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000004, "Sandwich Chicken Caesar Style", "mit Pulled Chicken, italienischem Hartkäse, Frühlingszwiebeln &amp; Tomaten", "$IMG/03_Snacks/Sandwich_Chicken_Caesar_Style/Bild_Sandwich_Chicken_Caesar_Style.data.jpg", 7.9, 9.5)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000005, "Pizza Mozza-Bella Deluxe", "mit Kirschtomaten &amp; Mozzarella", "$IMG/00_Aktion/2026_02-Februar/Pizza_Mozza-Bella_Deluxe/Bild_Pizza_Mozza-Bella_Deluxe.data.jpg", 6.9, 8.3)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000006, "Pizza O Sala Mio Premium", "mit Salami &amp; Käse", "$IMG/00_Aktion/2026_02-Februar/Pizza_O_Sala_Mio_Premium/Bild_Pizza_O_Sala_Mio_Premium.data.jpg", 6.9, 8.3)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000007, "Vegetarisches Vollkorn-Haferbrot", "belegt mit Bergkäse, Kräuterfrischkäse und eingelegten Zwiebeln", "$IMG/03_Snacks/Vegetarisches_Vollkorn-Haferbrot/Bild_Vegetarisches_Vollkorn-Haferbrot.data.jpg", 6.5, 7.8, listOf("1"))</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000008, "Hähnchen Tikka Masala", "mit Basmatireis", "$IMG/01_Hauptgerichte/Haehnchen_Tikka_Masala/Bild_Haehnchen_Tikka_Masala.data.jpg", 14.9, 17.9)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000009, "Rotes Thai Curry mit Shiitake-Pilzen", "Gemüse &amp; Basmatireis", "$IMG/01_Hauptgerichte/Rotes_Thai_Curry_mit_Shiitake-Pilze/Bild_Rotes_Thai_Curry_mit_Shiitake-Pilze.data.jpg", 13.9, 16.7, listOf("1"))</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000010, "Chili con Carne", "vom Rind, mit Sour Cream &amp; BIO Brötchen", "$IMG/01_Hauptgerichte/Chili_con_Carne/Bild_Chili_con_Carne.data.jpg", 12.5, 15.0, listOf("2"))</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000011, "Veganes Chili sin Carne", "mit BIO Brötchen", "$IMG/01_Hauptgerichte/Veganes_Chili_sin_Carne/Bild_Veganes_Chili_sin_Carne.data.jpg", 12.5, 15.0)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000012, "Egg Drop Sandwich", "mit Putenbacon, Cheddar &amp; Sriracha Sauce", "$IMG/00_Aktion/2025_05_Mai/Egg_Drop_Sandwich/Bild_Egg_Drop_Sandwich.data.jpg", 7.2, 8.6, listOf("1", "5", "9"))</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000013, "Französisch", "Croissant, 2 BIO Brötchen, Butter, Bionella, Honig &amp; Konfitüre", "$IMG/05_Fruehstueck/Franzoesisch/Bild_Franzoesisch.data.jpg", 7.9, 9.5)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000014, "Warmes Croissant Brötchen mit Gouda", "Tomaten, Zwiebeln und Gurkenaufstrich", "$IMG/05_Fruehstueck/Croissant_Broetchen_Kaese/Bild_Croissant_Broetchen_Kaese.data.jpg", 6.9, 8.3, listOf("4"))</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000015, "Zimtschnecke", "90g", "$IMG/06_Suess__Salzig/Zimtschnecke/Bild_Zimtschnecke.data.jpg", 4.2, 5.0, visible = false)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000016, "Apfelkuchen", "mit Butterstreusel", "$IMG/06_Suess__Salzig/Apfelkuchen/Bild_Apfelkuchen.data.jpg", 4.8, 5.8)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000017, "Zimtschnecke", "90g", "$IMG/06_Suess__Salzig/Zimtschnecke/Bild_Zimtschnecke.data.jpg", 4.2, 5.0)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000018, "Tony's Chocolonely Vollmilchschokolade", "mit Karamell &amp; Meersalz, 47g", "$IMG/06_Suess__Salzig/Tonys_Chocolonely_Vollmilchschokolade/Bild_Tonys_Chocolonely_Vollmilchschokolade.data.jpg", 2.9, 3.5)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000019, "Vegane Treets Erdnüsse mit ChoViva", "100 g", "$IMG/06_Suess__Salzig/Vegane_Treets_Erdnuesse_mit_ChoViva/Bild_Vegane_Treets_Erdnuesse_mit_ChoViva.data.jpg", 3.6, 4.3, listOf("1", "8"))</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000020, "Vegane Tomatensuppe", "mit BIO Brötchen", "$IMG/04_Suppen__Salate/Vegane_Tomatensuppe/Bild_Tomatensuppe.data.jpg", 7.9, 9.5)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000021, "Kindermenü: Haferkater Porridge", "Apfel-Zimt, Getränk, Süßigkeit, Smoothie &amp; Spielzeug", "$IMG/02_Kindermenue/Kindermenue_bis_14_J._Porridge_Apfel-Zimt/Bild_NEU_Kindermenue_bis_14_J._Porridge_Apfel-Zimt.data.jpg", 7.9, 9.5)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000022, "Kindermenü: Vegane Gemüsebolognese", "Getränk, Süßigkeit, Smoothie &amp; Spielzeug", "$IMG/02_Kindermenue/Kindermenue_bis_14_J._Vegane_Gemuesebolognese/Bild_Kindermenue_NEU_bis_14_J._Vegane_Gemuesebolognese.data.jpg", 9.9, 11.9)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000023, "Kindermenü: Pommes frites", "Getränk, Süßigkeit, Smoothie &amp; Spielzeug", "$IMG/02_Kindermenue/Kindermenue_bis_14_J._Pommes_frites/NEU_Bild_Kindermenue_Pommes_16-5.data.jpg", 7.9, 9.5)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000024, "BIO MOGLi Quetschie", "Erdbeere mit Apfel &amp; Banane 100g", "$IMG/02_Kindermenue/BIO_MOGLi_Quetschie/Bild_BIO_MOGLi_Quetschie.data.jpg", 3.2, 3.8)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000025, "Vegetarisches Vollkorn-Haferbrot", "belegt mit Bergkäse, Kräuterfrischkäse und eingelegten Zwiebeln", "$IMG/03_Snacks/Vegetarisches_Vollkorn-Haferbrot/Bild_Vegetarisches_Vollkorn-Haferbrot.data.jpg", 6.5, 7.8, listOf("1"))</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000026, "Pizza Mozza-Bella Deluxe", "mit Kirschtomaten &amp; Mozzarella", "$IMG/00_Aktion/2026_02-Februar/Pizza_Mozza-Bella_Deluxe/Bild_Pizza_Mozza-Bella_Deluxe.data.jpg", 6.9, 8.3)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000027, "Warmes Croissant Brötchen mit Gouda", "Tomaten, Zwiebeln und Gurkenaufstrich", "$IMG/05_Fruehstueck/Croissant_Broetchen_Kaese/Bild_Croissant_Broetchen_Kaese.data.jpg", 6.9, 8.3, listOf("4"))</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000028, "Vegane Currywurst mit BIO Brötchen", "&amp; Tortilla-Crunch", "$IMG/03_Snacks/Vegane_Currywurst/Bild_Vegane_Currywurst.data.jpg", 7.9, 9.5, visible = false)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000029, "Vegane Tomatensuppe", "mit BIO Brötchen", "$IMG/04_Suppen__Salate/Vegane_Tomatensuppe/Bild_Tomatensuppe.data.jpg", 7.9, 9.5)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000030, "Vegane Treets Erdnüsse mit ChoViva", "100 g", "$IMG/06_Suess__Salzig/Vegane_Treets_Erdnuesse_mit_ChoViva/Bild_Vegane_Treets_Erdnuesse_mit_ChoViva.data.jpg", 3.6, 4.3, listOf("1", "8"))</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000031, "Vegane Currywurst mit BIO Brötchen", "&amp; Tortilla-Crunch", "$IMG/03_Snacks/Vegane_Currywurst/Bild_Vegane_Currywurst.data.jpg", 7.9, 9.5)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000032, "Vegane Currywurst mit Pommes frites", "", "$IMG/03_Snacks/Vegane_Currywurst_mit_Pommes_frites/Bild_Vegane_Currywurst_mit_Pommes_frites.data.jpg", 10.9, 13.1)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000034, "Filterkaffee mit OATLY", "", "$IMG/07_Heissgetraenke/Filterkaffee_mit_Oatly/Bild_Filterkaffee_Oatly.data.jpg", 3.9, 4.7)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000035, "Kaffee löslich, entkoffeiniert", "", "$IMG/07_Heissgetraenke/Kaffee_loeslich_entkoffeiniert/Bild_Kaffee_loeslich_entkoffeiniert.data.jpg", 3.9, 4.7)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000036, "Kaffee löslich, entkoffeiniert mit OATLY", "", "$IMG/07_Heissgetraenke/Kaffee_loeslich_entkoffeiniert_mit_OATLY_Haferdrink/Bild_Kaffee_loeslich_entkoffeiniert.data.jpg", 3.9, 4.7)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000037, "share Mineralwasser sprudelnd", "0,5 l Flasche", "$IMG/08_Kaltgetraenke/share_Mineralwasser_sprudelnd/Bild_share_Mineralwasser_sprudelnd.data.jpg", 3.8, 4.6)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000038, "share Mineralwasser still", "0,5 l Flasche", "$IMG/08_Kaltgetraenke/share_Mineralwasser_still/Bild_share_Mineralwasser_still.data.jpg", 3.8, 4.6)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000039, "Orangina Original", "Orangenlimonade, 0,25 l Flasche", "$IMG/00_Aktion/2026_02-Februar/Orangina/Bild_Orangina_Original.data.jpg", 4.2, 5.0)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000040, "Krombacher Spezi", "0,33 l Flasche", "$IMG/08_Kaltgetraenke/Krombacher_Spezi/Bild_Krombacher_Spezi.data.jpg", 3.9, 4.7, listOf("1", "12"))</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000041, "Peroni Nastro Azzurro", "Lagerbier, 0,33 l Flasche", "$IMG/00_Aktion/2026_02-Februar/Peroni_Nastro_Azzurro/Bild_Peroni_Nastro_Azzurro.data.jpg", 4.2, 5.0)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000042, "Starnberger Hell", "0,5 l Flasche", "$IMG/11_Alkoholische_Getraenke/Starnberger_Hell/Bild_Starnberger_Hell.data.jpg", 5.2, 6.2)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000043, "König Pilsener", "0,33 l Flasche", "$IMG/11_Alkoholische_Getraenke/Koenig_Pilsener/Bild_Koenig_Pilsener.data.jpg", 4.2, 5.0)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$menuItem(9000044, "Jever Fun Alkoholfrei", "0,33 l Flasche", "$IMG/11_Alkoholische_Getraenke/Jever_Fun_Alkoholfrei/Bild_Jever_Fun_Alkoholfrei.data.jpg", 4.2, 5.0)</ID>
+    <ID>MaxLineLength:DemoDaten.kt$private</ID>
+    <ID>MaxLineLength:DemoDaten.kt$private val IMG = "img/grains/Sites/ICE-Portal/Germany/de/Release_2.0/Startseite_3.0/BaP_-_Bestellen_am_Platz/Speisekarte"</ID>
+    <ID>MaxLineLength:DirectionChangeDetectorTest.kt$DirectionChangeDetectorTest$val stops = listOf(stop("Würzburg", "1"), stop("Aschaffenburg", "2"), stop("Frankfurt", "3"), stop("Flughafen", "4"))</ID>
+    <ID>MaxLineLength:GpxExporter.kt$GpxExporter$sb.appendLine(" &lt;name&gt;${journey.trainType} ${journey.trainNumber} · ${journey.originStation} → ${journey.destinationStation}&lt;/name&gt;")</ID>
+    <ID>MaxLineLength:JourneyRepository.kt$JourneyRepository$fun</ID>
+    <ID>MaxLineLength:JourneysScreen.kt$Text(stringResource(if (isSharingStats) R.string.journeys_share_stats_sending else R.string.journeys_share_stats_confirm))</ID>
+    <ID>MaxLineLength:JourneysScreen.kt$add(stringResource(R.string.journeys_share_stats_final, journey.finalStation, journey.finalDelayMinutes))</ID>
+    <ID>MaxLineLength:JourneysScreen.kt$add(stringResource(R.string.journeys_share_stats_metrics, journey.durationMinutes, journey.distanceKm, journey.stopsCount))</ID>
+    <ID>MaxLineLength:JourneysScreen.kt$if (hash != null) R.string.journeys_share_stats_done else R.string.journeys_share_stats_failed</ID>
+    <ID>MaxLineLength:JourneysScreen.kt$text = { Text("${journey.trainType} ${journey.trainNumber} · ${journey.date}\n${journey.originStation} → ${journey.destinationStation}") }</ID>
+    <ID>MaxLineLength:MainActivity.kt$MainActivity$com.nruge.iceinfo.util.SettingsManager.setCrashReportingEnabled(context, enabled)</ID>
+    <ID>MaxLineLength:MainViewModel.kt$MainViewModel$if</ID>
+    <ID>MaxLineLength:MainViewModel.kt$MainViewModel$private</ID>
+    <ID>MaxLineLength:MainViewModel.kt$MainViewModel$private val _connections: MutableStateFlow&lt;List&lt;ConnectingTrain&gt;&gt; = MutableStateFlow&lt;List&lt;ConnectingTrain&gt;&gt;(emptyList())</ID>
+    <ID>MaxLineLength:MainViewModel.kt$MainViewModel$private val _reducedMotion: MutableStateFlow&lt;Boolean&gt; = MutableStateFlow(SettingsManager.isReducedMotion(application))</ID>
+    <ID>MaxLineLength:MainViewModel.kt$MainViewModel$private val _trainStatus: MutableStateFlow&lt;TrainStatus&gt; = MutableStateFlow(sampleTrainStatus.copy(isConnected = false))</ID>
+    <ID>MaxLineLength:MainViewModel.kt$MainViewModel$val</ID>
+    <ID>MaxLineLength:MainViewModel.kt$MainViewModel$val journeyKey = "${status.trainType}${status.trainNumber}_${status.stops.firstOrNull()?.evaNr.orEmpty()}"</ID>
+    <ID>MaxLineLength:PortalTripMapper.kt$private fun parseIsoMs(value: String?): Long</ID>
+    <ID>MaxLineLength:SeatRow.kt$leadingIcon = { if (selectedCoach == coach.coachNumber) Icon(Icons.Default.Check, null) }</ID>
+    <ID>MaxLineLength:SemanticColors.kt$@Composable fun onSuccessContainer(): Color</ID>
+    <ID>MaxLineLength:SemanticColors.kt$@Composable fun onWarningContainer(): Color</ID>
+    <ID>MaxLineLength:ServiceScreen.kt$private</ID>
+    <ID>MaxLineLength:ServiceScreen.kt$val isScrolled by remember { derivedStateOf { listState.firstVisibleItemIndex &gt; 0 || listState.firstVisibleItemScrollOffset &gt; 0 } }</ID>
+    <ID>MaxLineLength:SettingsManager.kt$SettingsManager$fun</ID>
+    <ID>MaxLineLength:SettingsScreen.kt$traewellingUsername?.let { stringResource(R.string.settings_traewelling_connected_named, it) }</ID>
+    <ID>MaxLineLength:StationCoordinatesRepository.kt$StationCoordinatesRepository$suspend</ID>
+    <ID>MaxLineLength:StationFacilitiesRepository.kt$StationFacilitiesRepository$Log.e("StationFacilities", "FaSta HTTP ${httpResponse.status} for station $stationNumber — ${httpResponse.bodyAsText()}")</ID>
+    <ID>MaxLineLength:StationFacilitiesRepository.kt$StationFacilitiesRepository$Log.e("StationFacilities", "FaSta exception for station $stationNumber: ${e::class.simpleName} — ${e.message}")</ID>
+    <ID>MaxLineLength:StationFacilitiesRepository.kt$StationFacilitiesRepository$Log.e("StationFacilities", "StaDa HTTP ${httpResponse.status} for EVA $evaNr — ${httpResponse.bodyAsText()}")</ID>
+    <ID>MaxLineLength:StatsRepository.kt$StatsRepository$Log.w("StatsRepository", "shareJourney: HTTP ${response.status.value} ${response.bodyAsText().take(200)}")</ID>
+    <ID>MaxLineLength:StopTimeline.kt$StopHint(Icons.Default.AddCircle, stringResource(R.string.stop_additional), onSuccessContainer().copy(alpha = dim))</ID>
+    <ID>MaxLineLength:StopTimeline.kt$StopHint(Icons.Default.UTurnLeft, stringResource(R.string.stop_direction_change), colors.primary.copy(alpha = dim))</ID>
+    <ID>MaxLineLength:StopsScreen.kt$fontWeight = if (isNext &amp;&amp; !isDelayed &amp;&amp; !isEarly &amp;&amp; !isCancelled) FontWeight.SemiBold else FontWeight.Normal</ID>
+    <ID>MaxLineLength:StopsScreen.kt$textDecoration = if ((isDelayed || isEarly || isCancelled) &amp;&amp; scheduled.isNotEmpty()) TextDecoration.LineThrough else TextDecoration.None</ID>
+    <ID>MaxLineLength:StopsScreen.kt$val isScrolled by remember { derivedStateOf { listState.firstVisibleItemIndex &gt; 0 || listState.firstVisibleItemScrollOffset &gt; 0 } }</ID>
+    <ID>MaxLineLength:TrackLocator.kt$RailNetwork$internal</ID>
+    <ID>MaxLineLength:TrackLocator.kt$TrackLocator$.</ID>
+    <ID>MaxLineLength:TrackLocatorTest.kt$TrackLocatorTest$private fun way(id: Long, nodes: List&lt;Long&gt;, points: List&lt;RailPoint&gt;, vararg tags: Pair&lt;String, String&gt;)</ID>
+    <ID>MaxLineLength:TraewellingRepository.kt$TraewellingRepository$departure = match.plannedWhen ?: whenIso ?: return@withContext CheckInResult.Failure("Keine Abfahrtszeit")</ID>
+    <ID>MaxLineLength:TrainRepository.kt$TrainRepository$suspend</ID>
+    <ID>MaxLineLength:WagenreihungCard.kt$WagenreihungCard(coaches = sampleCoaches, stopName = "Erfurt Hbf", selectedCoach = 24, differsFromSchedule = true)</ID>
+    <ID>MaxLineLength:WagenreihungRepository.kt$WagenreihungRepository$.</ID>
+    <ID>MaxLineLength:WagenreihungRepository.kt$WagenreihungRepository$suspend</ID>
+    <ID>MayBeConst:DemoDaten.kt$private val IMG = "img/grains/Sites/ICE-Portal/Germany/de/Release_2.0/Startseite_3.0/BaP_-_Bestellen_am_Platz/Speisekarte"</ID>
+    <ID>NestedBlockDepth:TrackLocator.kt$TrackLocator$private fun match(network: RailNetwork, pos: RailPoint, speedKmh: Int): Match?</ID>
+    <ID>NestedBlockDepth:TrackLocator.kt$TrackLocator$private fun walk(network: RailNetwork, start: Match, startDirection: Int): Walk</ID>
+    <ID>ReturnCount:ConnectionCards.kt$private fun addMinutesToTime(time: String, minutes: Int): String</ID>
+    <ID>ReturnCount:DirectionChangeDetector.kt$fun detectDirectionChanges(stops: List&lt;TrainStop&gt;): List&lt;TrainStop&gt;</ID>
+    <ID>ReturnCount:IceNotificationService.kt$IceNotificationService$override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int</ID>
+    <ID>ReturnCount:IceUtils.kt$IceUtils$fun getIceClassFromSeries(series: String, tzn: String? = null): String</ID>
+    <ID>ReturnCount:JourneyRepository.kt$JourneyRepository$internal fun readJourneysForEdit(prefs: MutablePreferences): List&lt;SavedJourney&gt;</ID>
+    <ID>ReturnCount:JourneyStatsSheet.kt$private fun parseEuro(raw: String): Double?</ID>
+    <ID>ReturnCount:MainViewModel.kt$MainViewModel$fun loadPlannedCoachSequence()</ID>
+    <ID>ReturnCount:MainViewModel.kt$MainViewModel$fun startRecording(recordGps: Boolean = false)</ID>
+    <ID>ReturnCount:MainViewModel.kt$MainViewModel$private fun retargetRecording(eva: String?)</ID>
+    <ID>ReturnCount:MapScreen.kt$internal fun electrifiedLabel(electrified: String?, voltage: Int?): String</ID>
+    <ID>ReturnCount:StopTimeline.kt$private fun trainSegment(status: TrainStatus): Triple&lt;Int, Int, Float&gt;</ID>
+    <ID>ReturnCount:TimeUtils.kt$fun formatRemainingTimeUntil( scheduledArrival: String, delayMinutes: Int, referenceTime: LocalTime = LocalTime.now() ): String</ID>
+    <ID>ReturnCount:TrackLocator.kt$TrackLocator$private fun currentStructure(network: RailNetwork, ahead: Walk, behind: Walk): RailFeature?</ID>
+    <ID>ReturnCount:TrainRepository.kt$TrainRepository$private suspend fun fetchPortalTrip(status: StatusResponse): TripInfo?</ID>
+    <ID>SwallowedException:IceNotificationService.kt$IceNotificationService$e: LinkageError</ID>
+    <ID>SwallowedException:TraewellingAuth.kt$TraewellingAuth$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:DebugDialog.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:DepartureBoardRepository.kt$DepartureBoardRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:IceNotificationService.kt$IceNotificationService$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:MainViewModel.kt$MainViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:MenuRepository.kt$MenuRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:OrderRepository.kt$OrderRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:OsmRepository.kt$OsmRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PodcastRepository.kt$PodcastRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:StationCoordinatesRepository.kt$StationCoordinatesRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:StationFacilitiesRepository.kt$StationFacilitiesRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:StatsRepository.kt$StatsRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:TraewellingAuth.kt$TraewellingAuth$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:TraewellingRepository.kt$TraewellingRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:TrainRepository.kt$TrainRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:WagenreihungRepository.kt$WagenreihungRepository$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:WeatherRepository.kt$WeatherRepository$e: Exception</ID>
+    <ID>TooManyFunctions:IceNotificationService.kt$IceNotificationService : Service</ID>
+    <ID>TooManyFunctions:JourneyRepository.kt$JourneyRepository</ID>
+    <ID>TooManyFunctions:JourneysScreen.kt$com.nruge.iceinfo.ui.components.JourneysScreen.kt</ID>
+    <ID>TooManyFunctions:MainViewModel.kt$MainViewModel : AndroidViewModel</ID>
+    <ID>TooManyFunctions:MapScreen.kt$com.nruge.iceinfo.ui.components.MapScreen.kt</ID>
+    <ID>TooManyFunctions:ServiceScreen.kt$com.nruge.iceinfo.ui.components.ServiceScreen.kt</ID>
+    <ID>TooManyFunctions:SettingsManager.kt$SettingsManager</ID>
+    <ID>TooManyFunctions:StopTimeline.kt$com.nruge.iceinfo.ui.components.StopTimeline.kt</ID>
+    <ID>TooManyFunctions:TrainRepository.kt$TrainRepository</ID>
+    <ID>UnusedParameter:AppTopBar.kt$onShowConnections: () -&gt; Unit = {}</ID>
+    <ID>UnusedPrivateProperty:WagenreihungCard.kt$val noseLeft = isFirstInTrain</ID>
+    <ID>UseCheckOrError:OrderRepository.kt$OrderRepository$throw lastException ?: IllegalStateException("Order failed")</ID>
+    <ID>UseCheckOrError:OrderRepository.kt$OrderRepository$throw lastException ?: IllegalStateException("Status fetch failed")</ID>
+    <ID>UseCheckOrError:TrainRepository.kt$TrainRepository$throw lastException ?: IllegalStateException("No hosts configured for $path")</ID>
+    <ID>VariableNaming:MainViewModel.kt$MainViewModel$private val NETWORK_AHEAD_M = 7_000.0</ID>
+    <ID>VariableNaming:MainViewModel.kt$MainViewModel$private val NETWORK_REFRESH_M = 7_500.0</ID>
+    <ID>VariableNaming:MainViewModel.kt$MainViewModel$private val NETWORK_RETRY_MS = 30_000L</ID>
+    <ID>VariableNaming:MainViewModel.kt$MainViewModel$private val RECONNECTING_WINDOW_MS = 30_000L</ID>
+    <ID>VariableNaming:SpeedShareCard.kt$val H = 630</ID>
+    <ID>VariableNaming:SpeedShareCard.kt$val W = 1200</ID>
+    <ID>WildcardImport:AllTracksSheet.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:AppTopBar.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:AppTopBar.kt$import androidx.compose.material.icons.filled.*</ID>
+    <ID>WildcardImport:AppTopBar.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:AppTopBar.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:ConnectionCards.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:ConnectionCards.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:ConnectionCards.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:ConnectionsScreen.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:ConnectionsScreen.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:ConnectivityRow.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:ConnectivityRow.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:DebugDialog.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:DebugDialog.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:DebugDialog.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:DelayReasonCard.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:DelayReasonCard.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:DemoDaten.kt$import com.nruge.iceinfo.model.*</ID>
+    <ID>WildcardImport:DemoSpeedCard.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:DemoSpeedCard.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:DemoSpeedCard.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:DepartureBoardRepository.kt$import io.ktor.client.*</ID>
+    <ID>WildcardImport:DepartureBoardRepository.kt$import io.ktor.client.call.*</ID>
+    <ID>WildcardImport:DepartureBoardRepository.kt$import io.ktor.client.engine.okhttp.*</ID>
+    <ID>WildcardImport:DepartureBoardRepository.kt$import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:DepartureBoardRepository.kt$import io.ktor.client.plugins.contentnegotiation.*</ID>
+    <ID>WildcardImport:DepartureBoardRepository.kt$import io.ktor.client.request.*</ID>
+    <ID>WildcardImport:DepartureBoardRepository.kt$import io.ktor.serialization.kotlinx.json.*</ID>
+    <ID>WildcardImport:HomeScreen.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:HomeScreen.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:IceNotificationService.kt$import com.nruge.iceinfo.model.*</ID>
+    <ID>WildcardImport:IceNotificationService.kt$import kotlinx.coroutines.*</ID>
+    <ID>WildcardImport:IcePortalClient.kt$import io.ktor.client.*</ID>
+    <ID>WildcardImport:IcePortalClient.kt$import io.ktor.client.engine.okhttp.*</ID>
+    <ID>WildcardImport:IcePortalClient.kt$import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:IcePortalClient.kt$import io.ktor.client.plugins.contentnegotiation.*</ID>
+    <ID>WildcardImport:IcePortalClient.kt$import io.ktor.client.plugins.logging.*</ID>
+    <ID>WildcardImport:IcePortalClient.kt$import io.ktor.client.request.*</ID>
+    <ID>WildcardImport:IcePortalClient.kt$import io.ktor.serialization.kotlinx.json.*</ID>
+    <ID>WildcardImport:JourneyStatsSheet.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:JourneyTrackSheet.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:JourneysScreen.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:JourneysScreen.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:JourneysScreen.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:MainActivity.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:MainActivity.kt$import com.nruge.iceinfo.model.*</ID>
+    <ID>WildcardImport:MainViewModel.kt$import com.nruge.iceinfo.model.*</ID>
+    <ID>WildcardImport:MenuItemRow.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:MenuItemRow.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:MenuRepository.kt$import io.ktor.client.call.*</ID>
+    <ID>WildcardImport:MenuRepository.kt$import io.ktor.client.request.*</ID>
+    <ID>WildcardImport:MenuRepository.kt$import io.ktor.client.statement.*</ID>
+    <ID>WildcardImport:MenuRepository.kt$import io.ktor.http.*</ID>
+    <ID>WildcardImport:MenuScreen.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:MenuScreen.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:MenuScreen.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:NextStopCard.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:NextStopCard.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:NoWifiScreen.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:NoWifiScreen.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:OnboardingDialog.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:OnboardingDialog.kt$import androidx.compose.material.icons.filled.*</ID>
+    <ID>WildcardImport:OnboardingDialog.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:OrderRepository.kt$import com.nruge.iceinfo.model.*</ID>
+    <ID>WildcardImport:OrderRepository.kt$import io.ktor.client.call.*</ID>
+    <ID>WildcardImport:OrderRepository.kt$import io.ktor.client.request.*</ID>
+    <ID>WildcardImport:OrderRepository.kt$import io.ktor.http.*</ID>
+    <ID>WildcardImport:OrderStatusCard.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:OrderStatusCard.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:OsmRepository.kt$import io.ktor.client.*</ID>
+    <ID>WildcardImport:OsmRepository.kt$import io.ktor.client.call.*</ID>
+    <ID>WildcardImport:OsmRepository.kt$import io.ktor.client.engine.okhttp.*</ID>
+    <ID>WildcardImport:OsmRepository.kt$import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:OsmRepository.kt$import io.ktor.client.plugins.contentnegotiation.*</ID>
+    <ID>WildcardImport:OsmRepository.kt$import io.ktor.client.request.*</ID>
+    <ID>WildcardImport:OsmRepository.kt$import io.ktor.http.*</ID>
+    <ID>WildcardImport:OsmRepository.kt$import io.ktor.serialization.kotlinx.json.*</ID>
+    <ID>WildcardImport:PodcastRepository.kt$import io.ktor.client.call.*</ID>
+    <ID>WildcardImport:PodcastRepository.kt$import io.ktor.client.request.*</ID>
+    <ID>WildcardImport:PodcastSection.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:PodcastSection.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:RecordJourneyDialog.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:RecordJourneyDialog.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:RecordJourneyDialog.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:SeatRow.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:SeatRow.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:SeatRow.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:ServiceScreen.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:ServiceScreen.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:SettingsScreen.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:SettingsScreen.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:SpeedShareCard.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:StationCoordinatesRepository.kt$import io.ktor.client.*</ID>
+    <ID>WildcardImport:StationCoordinatesRepository.kt$import io.ktor.client.call.*</ID>
+    <ID>WildcardImport:StationCoordinatesRepository.kt$import io.ktor.client.engine.okhttp.*</ID>
+    <ID>WildcardImport:StationCoordinatesRepository.kt$import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:StationCoordinatesRepository.kt$import io.ktor.client.plugins.contentnegotiation.*</ID>
+    <ID>WildcardImport:StationCoordinatesRepository.kt$import io.ktor.client.request.*</ID>
+    <ID>WildcardImport:StationCoordinatesRepository.kt$import io.ktor.serialization.kotlinx.json.*</ID>
+    <ID>WildcardImport:StationFacilitiesRepository.kt$import com.nruge.iceinfo.model.*</ID>
+    <ID>WildcardImport:StationFacilitiesRepository.kt$import io.ktor.client.*</ID>
+    <ID>WildcardImport:StationFacilitiesRepository.kt$import io.ktor.client.call.*</ID>
+    <ID>WildcardImport:StationFacilitiesRepository.kt$import io.ktor.client.engine.okhttp.*</ID>
+    <ID>WildcardImport:StationFacilitiesRepository.kt$import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:StationFacilitiesRepository.kt$import io.ktor.client.plugins.contentnegotiation.*</ID>
+    <ID>WildcardImport:StationFacilitiesRepository.kt$import io.ktor.client.request.*</ID>
+    <ID>WildcardImport:StationFacilitiesRepository.kt$import io.ktor.client.statement.*</ID>
+    <ID>WildcardImport:StationFacilitiesRepository.kt$import io.ktor.http.*</ID>
+    <ID>WildcardImport:StationFacilitiesRepository.kt$import io.ktor.serialization.kotlinx.json.*</ID>
+    <ID>WildcardImport:StatsRepository.kt$import io.ktor.client.*</ID>
+    <ID>WildcardImport:StatsRepository.kt$import io.ktor.client.call.*</ID>
+    <ID>WildcardImport:StatsRepository.kt$import io.ktor.client.engine.okhttp.*</ID>
+    <ID>WildcardImport:StatsRepository.kt$import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:StatsRepository.kt$import io.ktor.client.plugins.contentnegotiation.*</ID>
+    <ID>WildcardImport:StatsRepository.kt$import io.ktor.client.request.*</ID>
+    <ID>WildcardImport:StatsRepository.kt$import io.ktor.client.statement.*</ID>
+    <ID>WildcardImport:StatsRepository.kt$import io.ktor.http.*</ID>
+    <ID>WildcardImport:StatsRepository.kt$import io.ktor.serialization.kotlinx.json.*</ID>
+    <ID>WildcardImport:StopSelectionCard.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:StopSelectionCard.kt$import androidx.compose.material.icons.filled.*</ID>
+    <ID>WildcardImport:StopSelectionCard.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:StopSelectionCard.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:StopSelectionDialog.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:StopSelectionDialog.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:StopTimeline.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:StopTimeline.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:StopTimeline.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:StopsScreen.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:StopsScreen.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:TraewellingAuth.kt$import io.ktor.client.*</ID>
+    <ID>WildcardImport:TraewellingAuth.kt$import io.ktor.client.call.*</ID>
+    <ID>WildcardImport:TraewellingAuth.kt$import io.ktor.client.engine.okhttp.*</ID>
+    <ID>WildcardImport:TraewellingAuth.kt$import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:TraewellingAuth.kt$import io.ktor.client.plugins.contentnegotiation.*</ID>
+    <ID>WildcardImport:TraewellingAuth.kt$import io.ktor.client.request.*</ID>
+    <ID>WildcardImport:TraewellingAuth.kt$import io.ktor.client.request.forms.*</ID>
+    <ID>WildcardImport:TraewellingAuth.kt$import io.ktor.http.*</ID>
+    <ID>WildcardImport:TraewellingAuth.kt$import io.ktor.serialization.kotlinx.json.*</ID>
+    <ID>WildcardImport:TraewellingRepository.kt$import io.ktor.client.*</ID>
+    <ID>WildcardImport:TraewellingRepository.kt$import io.ktor.client.call.*</ID>
+    <ID>WildcardImport:TraewellingRepository.kt$import io.ktor.client.engine.okhttp.*</ID>
+    <ID>WildcardImport:TraewellingRepository.kt$import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:TraewellingRepository.kt$import io.ktor.client.plugins.contentnegotiation.*</ID>
+    <ID>WildcardImport:TraewellingRepository.kt$import io.ktor.client.request.*</ID>
+    <ID>WildcardImport:TraewellingRepository.kt$import io.ktor.client.statement.*</ID>
+    <ID>WildcardImport:TraewellingRepository.kt$import io.ktor.http.*</ID>
+    <ID>WildcardImport:TraewellingRepository.kt$import io.ktor.serialization.kotlinx.json.*</ID>
+    <ID>WildcardImport:TrainHeader.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:TrainHeader.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:TrainHeader.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:TrainRepository.kt$import com.nruge.iceinfo.model.*</ID>
+    <ID>WildcardImport:TrainRepository.kt$import io.ktor.client.call.*</ID>
+    <ID>WildcardImport:TrainRepository.kt$import io.ktor.client.plugins.logging.*</ID>
+    <ID>WildcardImport:TrainRepository.kt$import io.ktor.client.request.*</ID>
+    <ID>WildcardImport:TrainRepository.kt$import io.ktor.client.statement.*</ID>
+    <ID>WildcardImport:TrainRepository.kt$import io.ktor.http.*</ID>
+    <ID>WildcardImport:TravelSummaryCard.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:TravelSummaryCard.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:TravelSummaryCard.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:WagenreihungCard.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:WagenreihungCard.kt$import androidx.compose.material.icons.filled.*</ID>
+    <ID>WildcardImport:WagenreihungCard.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:WagenreihungCard.kt$import androidx.compose.ui.geometry.*</ID>
+    <ID>WildcardImport:WagenreihungCard.kt$import androidx.compose.ui.graphics.*</ID>
+    <ID>WildcardImport:WagenreihungCompareSheet.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:WagenreihungCompareSheet.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:WagenreihungRepository.kt$import io.ktor.client.*</ID>
+    <ID>WildcardImport:WagenreihungRepository.kt$import io.ktor.client.call.*</ID>
+    <ID>WildcardImport:WagenreihungRepository.kt$import io.ktor.client.engine.okhttp.*</ID>
+    <ID>WildcardImport:WagenreihungRepository.kt$import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:WagenreihungRepository.kt$import io.ktor.client.plugins.contentnegotiation.*</ID>
+    <ID>WildcardImport:WagenreihungRepository.kt$import io.ktor.client.request.*</ID>
+    <ID>WildcardImport:WagenreihungRepository.kt$import io.ktor.serialization.kotlinx.json.*</ID>
+    <ID>WildcardImport:WeatherRepository.kt$import io.ktor.client.*</ID>
+    <ID>WildcardImport:WeatherRepository.kt$import io.ktor.client.call.*</ID>
+    <ID>WildcardImport:WeatherRepository.kt$import io.ktor.client.engine.okhttp.*</ID>
+    <ID>WildcardImport:WeatherRepository.kt$import io.ktor.client.plugins.*</ID>
+    <ID>WildcardImport:WeatherRepository.kt$import io.ktor.client.plugins.contentnegotiation.*</ID>
+    <ID>WildcardImport:WeatherRepository.kt$import io.ktor.client.request.*</ID>
+    <ID>WildcardImport:WeatherRepository.kt$import io.ktor.serialization.kotlinx.json.*</ID>
+  </CurrentIssues>
+</SmellBaseline>

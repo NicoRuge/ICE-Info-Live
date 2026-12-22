@@ -1,0 +1,3 @@
+# Reine Formatierung, von git blame überspringen:
+# git config blame.ignoreRevsFile .git-blame-ignore-revs
+551354b1824c186e83005aa4316e3c00675de030

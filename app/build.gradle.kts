@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
+    alias(libs.plugins.detekt)
 }
 
 // Optionaler Upload-Key (nicht eingecheckt): keystore.properties mit storeFile, storePassword,
@@ -78,6 +79,14 @@ android {
         compose = true
         buildConfig = true
     }
+}
+
+detekt {
+    source.setFrom("src/main/java", "src/test/java")
+    buildUponDefaultConfig = true
+    config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+    // Altbestand; neue Meldungen beheben statt aufnehmen. Neu erzeugen: ./gradlew detektBaseline
+    baseline = rootProject.file("config/detekt/baseline.xml")
 }
 
 dependencies {
