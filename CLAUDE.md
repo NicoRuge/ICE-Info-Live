@@ -207,6 +207,8 @@ aus `keystore.properties` (nicht eingecheckt), sonst wird mit dem Debug-Key sign
 - Karten immer über `OsmMap` (`ui/components/`) einbinden — enthält die OSM-Quellenangabe. Neue
   Inhalte Dritter in `THIRD_PARTY_NOTICES.md` eintragen.
 
+- Neue Version? → Eintrag **sowohl** in `ui/ChangelogDialog.kt` (App) **als auch** in `CHANGELOG.md`
+  (GitHub, inkl. Zeile im Inhaltsverzeichnis); „Unveröffentlicht“ dabei in die Version überführen.
 - Neue Datenquelle? → eigenes `*Repository` (object) + Modelle in `model/` + Verdrahtung im
   `MainViewModel` (neuer `StateFlow`).
 - Neue UI? → Composable in `ui/components/`, Route in `Navigation.kt`/`AppNavigation.kt`,

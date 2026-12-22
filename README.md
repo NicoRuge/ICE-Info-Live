@@ -12,7 +12,7 @@
 
 [<img src="https://play.google.com/intl/en_us/badges/static/images/badges/de_badge_web_generic.png" alt="Jetzt bei Google Play" height="80">](https://play.google.com/store/apps/details?id=com.nruge.iceinfo)
 
-[Website](https://iceinfo.de) · [Verspätungsstatistik](https://stats.iceinfo.de) · [Fehler melden](https://github.com/NicoRuge/ICE-Info-Live/issues/new/choose) · [Mitmachen](CONTRIBUTING.md)
+[Website](https://iceinfo.de) · [Verspätungsstatistik](https://stats.iceinfo.de) · [Änderungsprotokoll](CHANGELOG.md) · [Fehler melden](https://github.com/NicoRuge/ICE-Info-Live/issues/new/choose) · [Mitmachen](CONTRIBUTING.md)
 
 </div>
 
