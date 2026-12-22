@@ -1,15 +1,16 @@
 version: 2
 updates:
+  # Gradle, Android-Plugin, compileSdk und AndroidX hängen voneinander ab und werden von Hand gemeinsam
+  # aktualisiert. Limit 0 schaltet nur die regulären Update-PRs ab, nicht die Sicherheitsupdates.
   - package-ecosystem: gradle
     directory: /
     schedule:
       interval: monthly
-    groups:
-      androidx:
-        patterns: ["androidx.*"]
-      kotlin:
-        patterns: ["org.jetbrains.kotlin*"]
+    open-pull-requests-limit: 0
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
