@@ -13,7 +13,6 @@ import io.ktor.client.plugins.logging.*
 import io.ktor.http.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -311,16 +310,6 @@ object TrainRepository {
 
     data class EndpointStatus(val label: String, val ok: Boolean, val detail: String, val body: String? = null)
 
-    data class DebugData(
-        val statusRaw: String,
-        val statusError: String?,
-        val tripRaw: String,
-        val tripError: String?,
-        val connectionRaw: String,
-        val connectionError: String?,
-        val evaNr: String
-    )
-
     fun endpointLabels(): List<String> = listOf(
         "API::Status", "API::Trip", "API::Connections", "API::POIs", "API::Coaches"
     )
@@ -349,49 +338,6 @@ object TrainRepository {
             }
             EndpointStatus(label, ok, detail, body)
         }
-    }
-
-    suspend fun fetchDebugData(): DebugData = withContext(Dispatchers.IO) {
-        var statusRaw = ""
-        var statusError: String? = null
-        try {
-            statusRaw = getRawWithFallback(API_PATH_STATUS)
-            if (statusRaw.isBlank()) statusError = "Leere Antwort"
-        } catch (e: Exception) {
-            statusError = e.message ?: "Unbekannter Fehler"
-        }
-
-        var tripRaw = ""
-        var tripError: String? = null
-        var evaNr = ""
-        try {
-            tripRaw = getRawWithFallback(API_PATH_TRIP)
-            if (tripRaw.isBlank()) {
-                tripError = "Leere Antwort"
-            } else {
-                try {
-                    val portalTrip = json.decodeFromString<PortalTrip>(tripRaw)
-                    evaNr = portalTrip.stops.getOrNull(portalTrip.actualNextStop)
-                        ?.stationEvaNumber ?: ""
-                } catch (_: Exception) {}
-            }
-        } catch (e: Exception) {
-            tripError = e.message ?: "Unbekannter Fehler"
-        }
-
-        var connectionRaw = ""
-        var connectionError: String? = null
-        if (evaNr.isNotEmpty()) {
-            try {
-                connectionRaw = getRawWithFallback("$API_PATH_CONN/$evaNr")
-            } catch (e: Exception) {
-                connectionError = e.message ?: "Unbekannter Fehler"
-            }
-        } else {
-            connectionError = "EVA-Nummer nicht verfügbar"
-        }
-
-        DebugData(statusRaw, statusError, tripRaw, tripError, connectionRaw, connectionError, evaNr)
     }
 
     private fun formatTime(ms: Long): String {

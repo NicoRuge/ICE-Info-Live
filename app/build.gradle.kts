@@ -8,6 +8,13 @@ plugins {
     alias(libs.plugins.firebase.crashlytics)
 }
 
+// Optionaler Upload-Key (nicht eingecheckt): keystore.properties mit storeFile, storePassword,
+// keyAlias und keyPassword. Fehlt die Datei, wird der Release-Build mit dem Debug-Key signiert.
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 android {
     namespace = "com.nruge.iceinfo"
     compileSdk {
@@ -27,21 +34,30 @@ android {
 
         val localProps = Properties().apply {
             val f = rootProject.file("local.properties")
-            if (f.exists()) load(f.inputStream())
+            if (f.exists()) f.inputStream().use { load(it) }
         }
         buildConfigField("String", "DB_CLIENT_ID",     "\"${localProps.getProperty("DB_CLIENT_ID", "")}\"")
         buildConfigField("String", "DB_CLIENT_SECRET", "\"${localProps.getProperty("DB_CLIENT_SECRET", "")}\"")
         buildConfigField("String", "STATS_API_TOKEN",  "\"${localProps.getProperty("STATS_API_TOKEN", "")}\"")
     }
 
+    signingConfigs {
+        if (!keystoreProps.isEmpty) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            // Sign release builds with the debug key when running locally
-            // so we can install + smoke-test the R8'd APK before uploading.
-            // The Play Console resigns the AAB with the upload key anyway.
-            signingConfig = signingConfigs.getByName("debug")
+            // Ohne Upload-Key mit dem Debug-Key signieren, damit sich der R8-Build lokal testen lässt.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -85,15 +101,14 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.glance.appwidget)
-    implementation(libs.androidx.glance.material3)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.browser)
-    implementation("com.google.android.play:app-update-ktx:2.1.0")
+    implementation(libs.play.app.update.ktx)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
-    implementation("com.google.firebase:firebase-crashlytics-ndk")
+    implementation(libs.firebase.crashlytics.ndk)
     implementation(libs.coil.compose)
-    implementation("androidx.work:work-runtime-ktx:2.10.0")
+    implementation(libs.androidx.work.runtime.ktx)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

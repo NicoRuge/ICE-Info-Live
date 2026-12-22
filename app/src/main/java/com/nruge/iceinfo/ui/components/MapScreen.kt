@@ -1,28 +1,17 @@
 package com.nruge.iceinfo.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Train
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.HorizontalDivider
@@ -37,129 +26,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
 import com.nruge.iceinfo.R
-import com.nruge.iceinfo.model.OsmTrackData
-import com.nruge.iceinfo.model.PoiItem
 import com.nruge.iceinfo.model.RailFeature
 import com.nruge.iceinfo.model.RailFeatureType
 import com.nruge.iceinfo.model.TrackInfo
-import com.nruge.iceinfo.model.TrainStatus
 
-
-@Composable
-fun MapScreen(
-    status: TrainStatus,
-    osmData: OsmTrackData,
-    pois: List<PoiItem>,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-    ) {
-        when {
-            !status.isConnected || (status.latitude == 0.0 && status.longitude == 0.0) ->
-                TrackEmptyState()
-            osmData.isLoading ->
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
-            osmData.error != null ->
-                TrackErrorState(message = osmData.error)
-            else ->
-                TrackContent(osmData = osmData, pois = pois)
-        }
-    }
-}
-
-@Composable
-internal fun TrackContent(osmData: OsmTrackData, pois: List<PoiItem>) {
-    val features = osmData.features
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        item {
-            TrackSectionHeader(
-                icon = Icons.Default.Train,
-                title = stringResource(R.string.track_section_track),
-                polygon = MaterialShapes.Cookie6Sided,
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-            )
-            Spacer(Modifier.height(8.dp))
-            TrackPropertiesCard(osmData.trackInfo, osmData.currentStructure)
-        }
-
-        item {
-            TrackSectionHeader(
-                icon = Icons.Default.Route,
-                title = stringResource(R.string.track_section_features),
-                polygon = MaterialShapes.Cookie4Sided,
-                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-            )
-            Spacer(Modifier.height(8.dp))
-            if (features.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.track_no_features),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                AppCard(modifier = Modifier.fillMaxWidth()) {
-                    features.forEachIndexed { index, feature ->
-                        RailFeatureRow(feature)
-                        if (index < features.lastIndex) {
-                            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        }
-                    }
-                }
-            }
-        }
-
-        if (pois.isNotEmpty()) {
-            item {
-                TrackSectionHeader(
-                    icon = Icons.Default.Place,
-                    title = stringResource(R.string.pois_title_plain),
-                    polygon = MaterialShapes.Cookie12Sided,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-                Spacer(Modifier.height(8.dp))
-                AppCard(modifier = Modifier.fillMaxWidth()) {
-                    pois.forEachIndexed { index, poi ->
-                        FeatureRow(
-                            label = poi.type.poiLabel(),
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                            onContainerColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                            name = poi.name,
-                            distanceKm = poi.distance / 1000.0
-                        )
-                        if (index < pois.lastIndex) {
-                            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        }
-                    }
-                }
-            }
-        }
-
-        item {
-            Text(
-                text = stringResource(R.string.track_source),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp)
-            )
-        }
-    }
-}
 
 @Composable
 internal fun RailFeatureRow(feature: RailFeature) {
@@ -241,13 +114,6 @@ internal fun FeatureRow(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-    }
-}
-
-@Composable
-internal fun TrackPropertiesCard(trackInfo: TrackInfo, currentStructure: RailFeature?) {
-    AppCard(modifier = Modifier.fillMaxWidth()) {
-        TrackPropertiesContent(trackInfo, currentStructure, Modifier.padding(16.dp))
     }
 }
 
@@ -363,53 +229,6 @@ internal fun TrackSectionHeader(
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
-    }
-}
-
-@Composable
-private fun TrackEmptyState() {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(
-            Icons.Default.Train,
-            contentDescription = null,
-            modifier = Modifier.size(52.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(16.dp))
-        Text(
-            stringResource(R.string.track_empty_title),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            stringResource(R.string.track_empty_desc),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
-    }
-}
-
-@Composable
-private fun TrackErrorState(message: String) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp)) {
-            Icon(
-                Icons.Default.Warning,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(40.dp)
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(message, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
-        }
     }
 }
 

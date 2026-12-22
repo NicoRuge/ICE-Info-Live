@@ -18,20 +18,13 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
 import androidx.compose.ui.layout.ContentScale
@@ -173,25 +166,6 @@ fun SpeedShareCard(
                 .align(Alignment.BottomEnd)
                 .padding(end = 12.dp, bottom = 8.dp)
         )
-    }
-}
-
-private fun drawTrackLines(scope: DrawScope) {
-    val railColor = androidx.compose.ui.graphics.Color(0xFF30363D)
-    val tieColor  = androidx.compose.ui.graphics.Color(0xFF21262D)
-    val w = scope.size.width
-    val h = scope.size.height
-
-    // Rail lines
-    scope.drawLine(railColor, Offset(0f, h * 0.25f), Offset(w, h * 0.25f), strokeWidth = 3f)
-    scope.drawLine(railColor, Offset(0f, h * 0.75f), Offset(w, h * 0.75f), strokeWidth = 3f)
-
-    // Ties (sleepers)
-    val tieSpacing = 28f
-    var x = 0f
-    while (x < w) {
-        scope.drawRect(tieColor, topLeft = Offset(x, 0f), size = Size(14f, h))
-        x += tieSpacing
     }
 }
 

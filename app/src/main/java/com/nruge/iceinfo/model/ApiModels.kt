@@ -133,11 +133,6 @@ data class DelayReason(
 )
 
 @Serializable
-data class PoiResponse(
-    val pois: List<PoiItem>? = null
-)
-
-@Serializable
 data class ConnectionResponse(
     val connections: List<ApiConnection>? = null
 )

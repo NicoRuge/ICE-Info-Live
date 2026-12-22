@@ -11,7 +11,7 @@ um öffentliche Bahn- und Geo-Quellen.
 - **Live-Status:** Geschwindigkeit mit Tacho, nächster Halt, Verspätung, Ankunfts- und Abfahrtszeiten
 - **Zug:** Baureihe, Triebzugnummer und Taufname, Wagenreihung mit Sektoren, Sitzplatz- und Wagenwahl
 - **Strecke:** Karte (OpenStreetMap) mit Tunneln, Brücken und Höchstgeschwindigkeit
-- **Bordrestaurant:** Speisekarte inklusive Bestellung am Platz
+- **Bordrestaurant:** Speisekarte aus dem Bordportal
 - **Podcasts** aus dem Bordportal
 - **Anschlüsse:** Anschlusszüge und Abfahrtstafel am Ausstiegs- bzw. nächsten Halt
 - **Bahnhof:** Services und Aufzüge, Wetter am Zielort
