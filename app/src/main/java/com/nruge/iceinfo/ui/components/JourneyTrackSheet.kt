@@ -1,6 +1,5 @@
 package com.nruge.iceinfo.ui.components
 
-import android.view.MotionEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,8 +30,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.nruge.iceinfo.R
 import com.nruge.iceinfo.model.SavedJourney
 import com.nruge.iceinfo.model.TrackPoint
-import org.osmdroid.config.Configuration
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
@@ -119,20 +116,7 @@ fun JourneyTrackSheet(
         }
 
         // ── Karte ─────────────────────────────────────────────────────────
-        AndroidView(
-            factory = { ctx ->
-                Configuration.getInstance().userAgentValue = "com.nruge.iceinfo"
-                MapView(ctx).apply {
-                    setTileSource(TileSourceFactory.MAPNIK)
-                    setMultiTouchControls(true)
-                    isClickable = true
-                    setOnTouchListener { v, event ->
-                        v.parent.requestDisallowInterceptTouchEvent(true)
-                        if (event.action == MotionEvent.ACTION_UP) v.performClick()
-                        false
-                    }
-                }
-            },
+        OsmMap(
             update = { mapView ->
                 mapView.overlays.clear()
                 val pts = journey.trackPoints

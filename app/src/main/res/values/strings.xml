@@ -74,6 +74,7 @@
     <string name="track_property_usage">Nutzung</string>
     <string name="track_no_features">Noch nichts gefunden. Die Vorausschau erscheint, sobald der Zug fährt.</string>
     <string name="track_source">Daten: © OpenStreetMap-Mitwirkende (ODbL)</string>
+    <string name="map_attribution">© OpenStreetMap-Mitwirkende</string>
     <string name="track_route_number">Streckennummer %1$s</string>
     <string name="track_current_tunnel">Gerade im Tunnel</string>
     <string name="track_current_bridge">Gerade auf der Brücke</string>
@@ -101,6 +102,12 @@
     <string name="info_api_db_abfahrten">DB Abfahrtstafel – bahn.de</string>
     <string name="info_built_with_title">Entwickelt mit</string>
     <string name="info_built_with_text">Kotlin · Jetpack Compose · OSMDroid · Material 3</string>
+    <string name="info_sources_title">Datenquellen</string>
+    <string name="info_sources_osm">Karten und Strecken: © OpenStreetMap-Mitwirkende (ODbL)</string>
+    <string name="info_sources_weather">Wetter: Open-Meteo.com (CC BY 4.0)</string>
+    <string name="info_sources_names">Taufnamen der Züge: Wikipedia, aufbereitet (CC BY-SA 4.0)</string>
+    <string name="info_license_title">Lizenz</string>
+    <string name="info_license_text">Freie Software unter der GNU General Public License v3.0, ohne Gewährleistung. Quellcode: github.com/NicoRuge/ICE-Info-Live</string>
     <string name="info_legal_title">Rechtliches</string>
     <string name="info_legal_1">Dies ist eine inoffizielle App. Für die Richtigkeit der angezeigten Daten kann keine Haftung übernommen werden.</string>
     <string name="info_legal_2">Diese App steht in keiner Verbindung mit der DB Fernverkehr AG, DB Systel GmbH oder anderen Tochterunternehmen der Deutsche Bahn AG.</string>
