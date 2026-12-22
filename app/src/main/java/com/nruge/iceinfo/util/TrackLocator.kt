@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.util
 
 import com.nruge.iceinfo.model.OsmTrackData
@@ -72,16 +75,17 @@ class RailNetwork(
                         (way.points[i].lon + way.points[i + 1].lon) / 2
                     )
                     bridgeAreas.firstOrNull { it.contains(mid) }?.name
-                } else null
+                } else {
+                    null
+                }
             if (!name.isNullOrBlank()) put(way.id, name)
         }
     }
 
     internal fun structureName(way: RailWay): String? = structureNames[way.id]
 
-    internal fun routeName(way: RailWay): String? =
-        way.ref?.let { ref -> ref.split(';').firstNotNullOfOrNull { routeNames[it.trim()] } }
-            ?: way.tags["name"]?.takeIf { it.isNotBlank() && !STRUCTURE_NAME.containsMatchIn(it) }
+    internal fun routeName(way: RailWay): String? = way.ref?.let { ref -> ref.split(';').firstNotNullOfOrNull { routeNames[it.trim()] } }
+        ?: way.tags["name"]?.takeIf { it.isNotBlank() && !STRUCTURE_NAME.containsMatchIn(it) }
 
     private fun BridgeArea.contains(p: RailPoint): Boolean {
         var inside = false
@@ -91,7 +95,9 @@ class RailNetwork(
             val b = outline[j]
             if ((a.lat > p.lat) != (b.lat > p.lat) &&
                 p.lon < (b.lon - a.lon) * (p.lat - a.lat) / (b.lat - a.lat) + a.lon
-            ) inside = !inside
+            ) {
+                inside = !inside
+            }
             j = i
         }
         return inside
@@ -253,7 +259,9 @@ class TrackLocator {
 
             val node = way.nodeIds[index - direction]
             // Beginnt der Zug exakt am Abschnittsende, gibt es noch kein durchfahrenes Segment
-            val course = if (before != current) bearing(before, current) else {
+            val course = if (before != current) {
+                bearing(before, current)
+            } else {
                 val inner = way.points[index - 2 * direction]
                 bearing(inner, current)
             }

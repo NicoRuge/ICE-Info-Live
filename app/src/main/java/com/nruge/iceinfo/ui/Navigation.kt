@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui
 
 import androidx.annotation.StringRes

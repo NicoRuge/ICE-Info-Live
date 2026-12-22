@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.util
 
 import com.nruge.iceinfo.model.Coach
@@ -39,7 +42,9 @@ fun diffCoachSequences(planned: List<Coach>, actual: List<Coach>, selectedCoach:
         val actualSector = actual.firstOrNull { it.coachNumber == nr }?.sector.orEmpty()
         if (planSector.isNotBlank() && actualSector.isNotBlank() && planSector != actualSector) {
             planSector to actualSector
-        } else null
+        } else {
+            null
+        }
     }
 
     return CoachSequenceDiff(

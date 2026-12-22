@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import androidx.compose.foundation.layout.*
@@ -84,6 +87,7 @@ fun WagenreihungCompareSheet(
                     }
                     DifferencesList(planned = planned.coaches, actual = actual, selectedCoach = selectedCoach)
                 }
+
                 PlannedCoachSequence.NotFound -> SequenceSection(
                     title = stringResource(R.string.coach_compare_planned)
                 ) {
@@ -93,6 +97,7 @@ fun WagenreihungCompareSheet(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+
                 PlannedCoachSequence.Idle, PlannedCoachSequence.Loading -> SequenceSection(
                     title = stringResource(R.string.coach_compare_planned)
                 ) {

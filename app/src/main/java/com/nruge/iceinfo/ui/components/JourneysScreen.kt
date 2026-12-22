@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import android.net.Uri
@@ -13,13 +16,16 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.Label
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.AirlineSeatReclineNormal
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CloudDone
@@ -32,12 +38,9 @@ import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.GpsFixed
-import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.HistoryToggleOff
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Speed
@@ -52,23 +55,23 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.nruge.iceinfo.BuildConfig
 import com.nruge.iceinfo.R
+import com.nruge.iceinfo.StatsRepository
 import com.nruge.iceinfo.model.LiveRecordingState
 import com.nruge.iceinfo.model.SavedJourney
-import com.nruge.iceinfo.BuildConfig
-import com.nruge.iceinfo.StatsRepository
 import com.nruge.iceinfo.util.GpxExporter
-import com.nruge.iceinfo.util.SettingsManager
 import com.nruge.iceinfo.util.IceUtils
+import com.nruge.iceinfo.util.SettingsManager
 import com.nruge.iceinfo.util.openInAppBrowser
 import com.nruge.iceinfo.util.shareLink
-import androidx.compose.ui.text.font.FontStyle
+import java.time.LocalDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -93,24 +96,28 @@ fun JourneysScreen(
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
-        if (uri != null) onExportJourneys(uri) { ok ->
-            Toast.makeText(
-                context,
-                resources.getString(if (ok) R.string.journeys_export_done else R.string.journeys_export_failed),
-                Toast.LENGTH_SHORT
-            ).show()
+        if (uri != null) {
+            onExportJourneys(uri) { ok ->
+                Toast.makeText(
+                    context,
+                    resources.getString(if (ok) R.string.journeys_export_done else R.string.journeys_export_failed),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
     }
     val importLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
-        if (uri != null) onImportJourneys(uri) { added ->
-            val message = when {
-                added < 0 -> resources.getString(R.string.journeys_import_invalid)
-                added == 0 -> resources.getString(R.string.journeys_import_none)
-                else -> resources.getQuantityString(R.plurals.journeys_imported, added, added)
+        if (uri != null) {
+            onImportJourneys(uri) { added ->
+                val message = when {
+                    added < 0 -> resources.getString(R.string.journeys_import_invalid)
+                    added == 0 -> resources.getString(R.string.journeys_import_none)
+                    else -> resources.getQuantityString(R.plurals.journeys_imported, added, added)
+                }
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
             }
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         }
     }
     // JSON-Dateien werden je nach Quelle als text/* oder octet-stream gemeldet,
@@ -168,79 +175,80 @@ fun JourneysScreen(
         shapes = MaterialTheme.shapes,
         motionScheme = MotionScheme.expressive()
     ) {
-    Box(
-        modifier = modifier.fillMaxSize()
-    ) {
-        AnimatedVisibility(
-            visible = journeys.isEmpty() && liveRecording == null,
-            enter = fadeIn(),
-            exit = fadeOut()
+        Box(
+            modifier = modifier.fillMaxSize()
         ) {
-            JourneysEmptyState(
-                onImport = launchImport,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
-
-        AnimatedVisibility(
-            visible = journeys.isNotEmpty() || liveRecording != null,
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    start = 16.dp, end = 16.dp, top = 8.dp,
-                    bottom = if (isConnected) 88.dp else 12.dp
-                ),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+            AnimatedVisibility(
+                visible = journeys.isEmpty() && liveRecording == null,
+                enter = fadeIn(),
+                exit = fadeOut()
             ) {
-                item(key = "header") {
-                    JourneysHeader(
-                        journeys = journeys,
-                        hasTracks = hasTracks,
-                        onShowAllTracks = { showAllTracks = true },
-                        onShowStats = { showStats = true },
-                        onImport = launchImport,
-                        onExport = launchExport
-                    )
-                }
-                if (liveRecording != null) {
-                    item(key = "live") {
-                        LiveJourneyCard(
-                            live = liveRecording,
+                JourneysEmptyState(
+                    onImport = launchImport,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+
+            AnimatedVisibility(
+                visible = journeys.isNotEmpty() || liveRecording != null,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 8.dp,
+                        bottom = if (isConnected) 88.dp else 12.dp
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    item(key = "header") {
+                        JourneysHeader(
+                            journeys = journeys,
+                            hasTracks = hasTracks,
+                            onShowAllTracks = { showAllTracks = true },
+                            onShowStats = { showStats = true },
+                            onImport = launchImport,
+                            onExport = launchExport
+                        )
+                    }
+                    if (liveRecording != null) {
+                        item(key = "live") {
+                            LiveJourneyCard(
+                                live = liveRecording,
+                                modifier = Modifier.animateItem()
+                            )
+                        }
+                    }
+                    items(journeys, key = { it.id }) { journey ->
+                        JourneyCard(
+                            journey = journey,
+                            onDelete = { onDeleteJourney(journey.id) },
+                            onUpdate = onUpdateJourney,
                             modifier = Modifier.animateItem()
                         )
                     }
                 }
-                items(journeys, key = { it.id }) { journey ->
-                    JourneyCard(
-                        journey = journey,
-                        onDelete = { onDeleteJourney(journey.id) },
-                        onUpdate = onUpdateJourney,
-                        modifier = Modifier.animateItem()
-                    )
-                }
+            }
+
+            // FAB: nur sichtbar wenn verbunden und noch nicht aufzeichnend
+            if (showRecordFab && isConnected && !isRecording) {
+                ExtendedFloatingActionButton(
+                    onClick = onStartRecording,
+                    icon = {
+                        Icon(Icons.Default.FiberManualRecord, contentDescription = null)
+                    },
+                    text = { Text(stringResource(R.string.record_fab)) },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 24.dp),
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
             }
         }
-
-        // FAB: nur sichtbar wenn verbunden und noch nicht aufzeichnend
-        if (showRecordFab && isConnected && !isRecording) {
-            ExtendedFloatingActionButton(
-                onClick = onStartRecording,
-                icon = {
-                    Icon(Icons.Default.FiberManualRecord, contentDescription = null)
-                },
-                text = { Text(stringResource(R.string.record_fab)) },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 24.dp),
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            )
-        }
-
-    }
     } // MaterialExpressiveTheme
 }
 
@@ -430,8 +438,14 @@ private fun JourneyCard(
         JourneyDetailSheet(
             journey = journey,
             onDismiss = { showDetail = false },
-            onEdit = { showDetail = false; showEditDialog = true },
-            onDelete = { showDetail = false; showDeleteDialog = true },
+            onEdit = {
+                showDetail = false
+                showEditDialog = true
+            },
+            onDelete = {
+                showDetail = false
+                showDeleteDialog = true
+            },
             onShowTrack = { showTrackMap = true },
             onShareGpx = { GpxExporter.shareGpx(context, journey) },
             onShareStats = { showShareStatsDialog = true },
@@ -508,7 +522,10 @@ private fun JourneyCard(
     if (showEditDialog) {
         EditJourneyDialog(
             journey = journey,
-            onConfirm = { updated -> showEditDialog = false; onUpdate(updated) },
+            onConfirm = { updated ->
+                showEditDialog = false
+                onUpdate(updated)
+            },
             onDismiss = { showEditDialog = false }
         )
     }
@@ -526,7 +543,10 @@ private fun JourneyCard(
             title = { Text(stringResource(R.string.journeys_delete_title)) },
             text = { Text("${journey.trainType} ${journey.trainNumber} · ${journey.date}\n${journey.originStation} → ${journey.destinationStation}") },
             confirmButton = {
-                TextButton(onClick = { showDeleteDialog = false; onDelete() }) {
+                TextButton(onClick = {
+                    showDeleteDialog = false
+                    onDelete()
+                }) {
                     Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                 }
             },
@@ -983,10 +1003,16 @@ private fun DetailActionRow(
             ShapeIcon(
                 icon = icon,
                 polygon = if (destructive) MaterialShapes.SoftBurst else MaterialShapes.Cookie4Sided,
-                containerColor = if (destructive) MaterialTheme.colorScheme.errorContainer
-                    else MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = if (destructive) MaterialTheme.colorScheme.onErrorContainer
-                    else MaterialTheme.colorScheme.onSecondaryContainer,
+                containerColor = if (destructive) {
+                    MaterialTheme.colorScheme.errorContainer
+                } else {
+                    MaterialTheme.colorScheme.secondaryContainer
+                },
+                contentColor = if (destructive) {
+                    MaterialTheme.colorScheme.onErrorContainer
+                } else {
+                    MaterialTheme.colorScheme.onSecondaryContainer
+                },
                 size = 40.dp,
                 iconSize = 20.dp
             )
@@ -1070,12 +1096,18 @@ private fun EditJourneyDialog(
                     ) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.journeys_series_none)) },
-                            onClick = { series = ""; seriesMenuExpanded = false }
+                            onClick = {
+                                series = ""
+                                seriesMenuExpanded = false
+                            }
                         )
                         IceUtils.allSeries().forEach { (code, label) ->
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.journeys_series_item, label, code)) },
-                                onClick = { series = code; seriesMenuExpanded = false }
+                                onClick = {
+                                    series = code
+                                    seriesMenuExpanded = false
+                                }
                             )
                         }
                     }
@@ -1186,8 +1218,11 @@ private fun formatElapsed(startMs: Long, nowMs: Long): String {
     val h = totalSec / 3600
     val m = (totalSec % 3600) / 60
     val s = totalSec % 60
-    return if (h > 0) "${h}h ${m.toString().padStart(2, '0')}m"
-    else "${m.toString().padStart(2, '0')}m ${s.toString().padStart(2, '0')}s"
+    return if (h > 0) {
+        "${h}h ${m.toString().padStart(2, '0')}m"
+    } else {
+        "${m.toString().padStart(2, '0')}m ${s.toString().padStart(2, '0')}s"
+    }
 }
 
 @Composable

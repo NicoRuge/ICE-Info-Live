@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.util
 
 import android.app.LocaleManager
@@ -39,14 +42,11 @@ object SettingsManager {
     }
 
     /** Liest die Install-ID, ohne bei Fehlen eine neue zu erzeugen (reine Anzeige). */
-    fun peekInstallId(context: Context): String? =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_INSTALL_ID, null)
+    fun peekInstallId(context: Context): String? = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        .getString(KEY_INSTALL_ID, null)
 
-    fun isCrashReportingEnabled(context: Context): Boolean {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_CRASH_REPORTING, false)
-    }
+    fun isCrashReportingEnabled(context: Context): Boolean = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        .getBoolean(KEY_CRASH_REPORTING, false)
 
     fun setCrashReportingEnabled(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -57,10 +57,8 @@ object SettingsManager {
      * versionCode for which the user last answered the crash-reporting consent
      * dialog. -1 means never asked. Used to re-prompt once after each update.
      */
-    fun getCrashConsentVersion(context: Context): Int {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getInt(KEY_CRASH_CONSENT_VERSION, -1)
-    }
+    fun getCrashConsentVersion(context: Context): Int = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        .getInt(KEY_CRASH_CONSENT_VERSION, -1)
 
     fun setCrashConsentVersion(context: Context, versionCode: Int) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -72,15 +70,12 @@ object SettingsManager {
             .edit().putString(KEY_APP_THEME, theme).apply()
     }
 
-    fun getAppTheme(context: Context): String {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_APP_THEME, "SYSTEM") ?: "SYSTEM"
-    }
+    fun getAppTheme(context: Context): String = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        .getString(KEY_APP_THEME, "SYSTEM") ?: "SYSTEM"
 
     /** Einfarbiges (Graustufen-)Farbschema statt Material-3-Systemfarben. Standard: aus. */
-    fun isMonochromeTheme(context: Context): Boolean =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_MONOCHROME_THEME, false)
+    fun isMonochromeTheme(context: Context): Boolean = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        .getBoolean(KEY_MONOCHROME_THEME, false)
 
     fun setMonochromeTheme(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -100,9 +95,8 @@ object SettingsManager {
     }
 
     /** Animierter ICE auf Schienen über der Hero-Karte (Home). Standard: aus. */
-    fun isTrainAnimationEnabled(context: Context): Boolean =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_TRAIN_ANIMATION, false)
+    fun isTrainAnimationEnabled(context: Context): Boolean = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        .getBoolean(KEY_TRAIN_ANIMATION, false)
 
     fun setTrainAnimationEnabled(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -135,30 +129,24 @@ object SettingsManager {
             .edit().putString(KEY_TARGET_STOP_EVA, eva).apply()
     }
 
-    fun getTargetStopEva(context: Context): String? {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_TARGET_STOP_EVA, null)
-    }
+    fun getTargetStopEva(context: Context): String? = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        .getString(KEY_TARGET_STOP_EVA, null)
 
     fun setMockMode(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putBoolean(KEY_IS_MOCK_MODE, enabled).apply()
     }
 
-    fun isMockMode(context: Context): Boolean {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_IS_MOCK_MODE, false)
-    }
+    fun isMockMode(context: Context): Boolean = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        .getBoolean(KEY_IS_MOCK_MODE, false)
 
     fun setDemoSpeed(context: Context, speed: Int) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putInt(KEY_DEMO_SPEED, speed).apply()
     }
 
-    fun getDemoSpeed(context: Context): Int {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getInt(KEY_DEMO_SPEED, 114)
-    }
+    fun getDemoSpeed(context: Context): Int = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        .getInt(KEY_DEMO_SPEED, 114)
 
     fun setOnboardingShown(context: Context) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -166,27 +154,24 @@ object SettingsManager {
     }
 
     /** Einmaliger Hinweis auf das Fahrten-Teilen (Statistik-Upload) in der Fahrtenliste. */
-    fun isStatsHintShown(context: Context): Boolean =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_STATS_HINT_SHOWN, false)
+    fun isStatsHintShown(context: Context): Boolean = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        .getBoolean(KEY_STATS_HINT_SHOWN, false)
 
     fun setStatsHintShown(context: Context) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putBoolean(KEY_STATS_HINT_SHOWN, true).apply()
     }
 
-    fun getLastSeenVersion(context: Context): Int =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getInt(KEY_LAST_SEEN_VERSION, 0)
+    fun getLastSeenVersion(context: Context): Int = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        .getInt(KEY_LAST_SEEN_VERSION, 0)
 
     fun setLastSeenVersion(context: Context, versionCode: Int) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putInt(KEY_LAST_SEEN_VERSION, versionCode).apply()
     }
 
-    fun getLastJourneyKey(context: Context): String =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_LAST_JOURNEY_KEY, "") ?: ""
+    fun getLastJourneyKey(context: Context): String = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        .getString(KEY_LAST_JOURNEY_KEY, "") ?: ""
 
     fun setLastJourneyKey(context: Context, key: String) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -209,14 +194,11 @@ object SettingsManager {
             .edit().putString(KEY_SEAT_NUMBER, seat).apply()
     }
 
-    fun getSeatNumber(context: Context): String {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_SEAT_NUMBER, "") ?: ""
-    }
+    fun getSeatNumber(context: Context): String = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        .getString(KEY_SEAT_NUMBER, "") ?: ""
 
-    fun isPrideFlagHidden(context: Context): Boolean =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_PRIDE_FLAG_HIDDEN, false)
+    fun isPrideFlagHidden(context: Context): Boolean = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        .getBoolean(KEY_PRIDE_FLAG_HIDDEN, false)
 
     fun setPrideFlagHidden(context: Context, hidden: Boolean) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

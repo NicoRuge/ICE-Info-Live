@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import androidx.compose.foundation.Canvas
@@ -48,7 +51,9 @@ fun TravelSummaryCard(status: TrainStatus) {
     val totalDistanceForProgress = targetDistance.toFloat()
     val progressPercent = if (totalDistanceForProgress > 0) {
         (currentPosition.toFloat() / totalDistanceForProgress).coerceIn(0f, 1f)
-    } else 0f
+    } else {
+        0f
+    }
 
     val primaryColor = MaterialTheme.colorScheme.primary
 
@@ -88,10 +93,16 @@ fun TravelSummaryCard(status: TrainStatus) {
                         modifier = Modifier.size(28.dp)
                     ) {
                         Icon(
-                            imageVector = if (showStopLabels) Icons.Default.KeyboardArrowUp
-                                          else Icons.Default.KeyboardArrowDown,
-                            contentDescription = if (showStopLabels) "Halte ausblenden"
-                                                 else "Halte einblenden",
+                            imageVector = if (showStopLabels) {
+                                Icons.Default.KeyboardArrowUp
+                            } else {
+                                Icons.Default.KeyboardArrowDown
+                            },
+                            contentDescription = if (showStopLabels) {
+                                "Halte ausblenden"
+                            } else {
+                                "Halte einblenden"
+                            },
                             tint = primaryColor.copy(alpha = 0.6f),
                             modifier = Modifier.size(18.dp)
                         )
@@ -112,10 +123,11 @@ fun TravelSummaryCard(status: TrainStatus) {
                     color = primaryColor
                 )
                 Text(
-                    text = if (targetStop != null)
+                    text = if (targetStop != null) {
                         stringResource(R.string.travel_remaining_stops, labelStops.size)
-                    else
-                        stringResource(R.string.travel_stops_progress, passedStops, totalStopsInJourney),
+                    } else {
+                        stringResource(R.string.travel_stops_progress, passedStops, totalStopsInJourney)
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = primaryColor.copy(alpha = 0.7f)
                 )
@@ -175,9 +187,12 @@ fun TravelSummaryCard(status: TrainStatus) {
                         val style = if (stop.isNext || isEndpoint) labelStyleBold else labelStyle
                         val measured = textMeasurer.measure(stop.name, style)
 
-                        val dotX = if (isEndpoint) size.width
-                                   else (stop.distanceFromStart.toFloat() / totalDistanceForProgress)
-                                       .coerceIn(0f, 1f) * size.width
+                        val dotX = if (isEndpoint) {
+                            size.width
+                        } else {
+                            (stop.distanceFromStart.toFloat() / totalDistanceForProgress)
+                                .coerceIn(0f, 1f) * size.width
+                        }
 
                         val labelYOffset = -10.dp.toPx()
                         withTransform({

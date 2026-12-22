@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.util
 
 import io.ktor.client.*
@@ -7,15 +10,15 @@ import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.plugins.logging.*
 import io.ktor.client.request.*
 import io.ktor.serialization.kotlinx.json.*
+import java.security.SecureRandom
+import java.security.cert.X509Certificate
+import javax.net.ssl.SSLContext
+import javax.net.ssl.X509TrustManager
 import kotlinx.serialization.json.Json
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
-import java.security.SecureRandom
-import java.security.cert.X509Certificate
-import javax.net.ssl.SSLContext
-import javax.net.ssl.X509TrustManager
 
 // Hosts tried in order; HTTP first since iceportal.de is the train's local portal
 // and HTTPS may fail with chain validation errors depending on ICE firmware version.
@@ -33,8 +36,7 @@ val icePortalCookieJar = object : CookieJar {
         }
     }
 
-    override fun loadForRequest(url: HttpUrl): List<Cookie> =
-        store[url.host]?.toList() ?: emptyList()
+    override fun loadForRequest(url: HttpUrl): List<Cookie> = store[url.host]?.toList() ?: emptyList()
 }
 
 /**
@@ -61,12 +63,11 @@ fun buildIceOkHttpClient(): OkHttpClient {
         .build()
 }
 
-fun buildIceHttpClient(json: Json, logLevel: LogLevel = LogLevel.INFO): HttpClient =
-    HttpClient(OkHttp) {
-        engine { preconfigured = buildIceOkHttpClient() }
-        install(ContentNegotiation) {
-            json(json, contentType = io.ktor.http.ContentType.Any)
-        }
-        install(Logging) { level = logLevel }
-        defaultRequest { header("Accept", "application/json") }
+fun buildIceHttpClient(json: Json, logLevel: LogLevel = LogLevel.INFO): HttpClient = HttpClient(OkHttp) {
+    engine { preconfigured = buildIceOkHttpClient() }
+    install(ContentNegotiation) {
+        json(json, contentType = io.ktor.http.ContentType.Any)
     }
+    install(Logging) { level = logLevel }
+    defaultRequest { header("Accept", "application/json") }
+}

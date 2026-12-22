@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo
 
 import android.content.Context
@@ -7,11 +10,11 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.nruge.iceinfo.model.PendingRecording
 import com.nruge.iceinfo.model.SavedJourney
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 
 private val Context.journeyDataStore by preferencesDataStore(name = "journeys")
 
@@ -41,8 +44,11 @@ object JourneyRepository {
         // Einmalige Migration: Koordinaten alter Aufzeichnungen auf 5 Nachkommastellen
         // kürzen. Bereits gekürzte Punkte bleiben identisch → kein erneutes Schreiben.
         val compacted = loaded.map { journey ->
-            if (journey.trackPoints.isEmpty()) journey
-            else journey.copy(trackPoints = journey.trackPoints.map { it.rounded() })
+            if (journey.trackPoints.isEmpty()) {
+                journey
+            } else {
+                journey.copy(trackPoints = journey.trackPoints.map { it.rounded() })
+            }
         }
         if (compacted != loaded) {
             context.journeyDataStore.edit { it[JOURNEYS_KEY] = json.encodeToString(compacted) }
@@ -82,8 +88,7 @@ object JourneyRepository {
     fun encodeJourneys(journeys: List<SavedJourney>): String = json.encodeToString(journeys)
 
     /** Parst eine Export-Datei; null bei ungültigem Inhalt. */
-    fun decodeJourneys(raw: String): List<SavedJourney>? =
-        runCatching { json.decodeFromString<List<SavedJourney>>(raw) }.getOrNull()
+    fun decodeJourneys(raw: String): List<SavedJourney>? = runCatching { json.decodeFromString<List<SavedJourney>>(raw) }.getOrNull()
 
     /**
      * Führt importierte Fahrten mit den gespeicherten zusammen (Duplikate anhand

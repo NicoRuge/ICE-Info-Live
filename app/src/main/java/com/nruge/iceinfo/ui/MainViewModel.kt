@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui
 
 import android.app.Application
@@ -7,50 +10,50 @@ import androidx.lifecycle.viewModelScope
 import com.nruge.iceinfo.DepartureBoardRepository
 import com.nruge.iceinfo.JourneyRepository
 import com.nruge.iceinfo.MenuRepository
-import com.nruge.iceinfo.PodcastRepository
 import com.nruge.iceinfo.OsmRepository
+import com.nruge.iceinfo.PlannedCoachSequence
+import com.nruge.iceinfo.PodcastRepository
 import com.nruge.iceinfo.StationFacilitiesRepository
 import com.nruge.iceinfo.TrainRepository
+import com.nruge.iceinfo.WagenreihungRepository
 import com.nruge.iceinfo.WeatherRepository
 import com.nruge.iceinfo.model.*
-import com.nruge.iceinfo.sampleConnections
-import com.nruge.iceinfo.sampleDepartures
-import com.nruge.iceinfo.sampleJourneys
-import com.nruge.iceinfo.sampleCoaches
-import com.nruge.iceinfo.samplePlannedCoaches
-import com.nruge.iceinfo.sampleMenuCategories
-import com.nruge.iceinfo.sampleOsmTrackData
-import com.nruge.iceinfo.samplePois
-import com.nruge.iceinfo.samplePodcasts
-import com.nruge.iceinfo.sampleTrainStatus
-import com.nruge.iceinfo.sampleWeather
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import com.nruge.iceinfo.model.ConnectingTrain
 import com.nruge.iceinfo.model.LiveRecordingState
 import com.nruge.iceinfo.model.SavedJourney
 import com.nruge.iceinfo.model.TrackPoint
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.UUID
+import com.nruge.iceinfo.sampleCoaches
+import com.nruge.iceinfo.sampleConnections
+import com.nruge.iceinfo.sampleDepartures
+import com.nruge.iceinfo.sampleJourneys
+import com.nruge.iceinfo.sampleMenuCategories
+import com.nruge.iceinfo.sampleOsmTrackData
+import com.nruge.iceinfo.samplePlannedCoaches
+import com.nruge.iceinfo.samplePodcasts
+import com.nruge.iceinfo.samplePois
+import com.nruge.iceinfo.sampleTrainStatus
+import com.nruge.iceinfo.sampleWeather
 import com.nruge.iceinfo.util.RailNetwork
 import com.nruge.iceinfo.util.RailPoint
 import com.nruge.iceinfo.util.SettingsManager
 import com.nruge.iceinfo.util.TrackLocator
 import com.nruge.iceinfo.widget.WidgetUpdater
-import com.nruge.iceinfo.WagenreihungRepository
-import com.nruge.iceinfo.PlannedCoachSequence
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -127,7 +130,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Einzige Quelle für verbindungsabhängige UI (Overlay, Navigation, Badge, Popup). */
     val connectionState: StateFlow<ConnectionState> = combine(
-        _isMockMode, _trainStatus, _isWIFIonICE, _isReconnecting
+        _isMockMode,
+        _trainStatus,
+        _isWIFIonICE,
+        _isReconnecting
     ) { mock, status, onTrainWifi, reconnecting ->
         when {
             mock -> ConnectionState.DEMO
@@ -278,6 +284,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var activeRecording: ActiveRecording? = null
     private var wasConnected = false
     private var lastCheckpointMs = 0L
+
     // Merkt sich, ob die laufende Aufzeichnung den Foreground-Service selbst gestartet
     // hat. Nur dann wird er beim Beenden wieder gestoppt — eine vom Nutzer manuell
     // aktivierte Live-Notification bleibt unberührt.
@@ -402,7 +409,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         }
-        
+
         if (com.nruge.iceinfo.IceNotificationService.isRunning.value) {
             val intent = android.content.Intent(getApplication(), com.nruge.iceinfo.IceNotificationService::class.java).apply {
                 action = com.nruge.iceinfo.IceNotificationService.ACTION_UPDATE_TARGET
@@ -497,10 +504,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      */
     private fun applyDirectionChanges(status: TrainStatus): TrainStatus {
         if (directionChanges.isEmpty()) return status
-        return status.copy(stops = status.stops.map { stop ->
-            val api = directionChanges[stop.evaNr] ?: return@map stop
-            if (stop.isCancelled) stop else stop.copy(directionChange = api)
-        })
+        return status.copy(
+            stops = status.stops.map { stop ->
+                val api = directionChanges[stop.evaNr] ?: return@map stop
+                if (stop.isCancelled) stop else stop.copy(directionChange = api)
+            }
+        )
     }
 
     private fun updateWidget(status: TrainStatus) {
@@ -818,8 +827,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         exitName: String
     ): List<com.nruge.iceinfo.model.JourneyStop> {
         val idx = stops.indexOfLast { it.name == exitName }
-        return if (idx < 0) stops
-        else stops.mapIndexed { i, s -> if (i > idx) s.copy(prognosis = true) else s }
+        return if (idx < 0) {
+            stops
+        } else {
+            stops.mapIndexed { i, s -> if (i > idx) s.copy(prognosis = true) else s }
+        }
     }
 
     /**
@@ -900,9 +912,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             // vorherige statt des aktuellen Bahnhofs als Ausstieg gewertet wird.
             // Deshalb hier einen frischen Fetch statt des Caches verwenden.
             val fresh = TrainRepository.fetchTrainStatus()
-            val status = if (fresh.isConnected)
+            val status = if (fresh.isConnected) {
                 applyDirectionChanges(fresh.copy(targetStopEva = cachedStatus.targetStopEva))
-            else cachedStatus
+            } else {
+                cachedStatus
+            }
 
             val now = java.time.LocalTime.now()
                 .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
@@ -916,19 +930,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val chosenIdx = status.stops.indexOfFirst { it.evaNr == rec.destinationEvaNr }
             val nextIdx = status.stops.indexOfFirst { it.isNext }
             val chosenReached = chosenIdx >= 0 &&
-                (status.stops[chosenIdx].passed || (nextIdx in 0..chosenIdx && status.stops
-                    .subList(nextIdx, chosenIdx).none { !it.isCancelled }))
+                (
+                    status.stops[chosenIdx].passed || (
+                        nextIdx in 0..chosenIdx && status.stops
+                            .subList(nextIdx, chosenIdx).none { !it.isCancelled }
+                        )
+                    )
             // Beim manuellen Speichern steht der Zug in aller Regel im Ausstiegsbahnhof.
             // Die ICE-API markiert einen Halt aber erst als "passed", wenn der Zug dort
             // wieder abfährt (an Endbahnhöfen nie) — dann liefert lastPassed noch die
             // Station davor. Hat der Zug den nächsten Halt bereits erreicht (Position dort
             // erreicht ODER Zug hält mit gesetzter Ist-Ankunft), gilt DIESER als Ausstieg.
-            val reachedNext = chosenReached || (nextStop != null && (
-                nextStop.distanceFromStart in 1..status.actualPosition ||
-                (status.speed == 0 && nextStop.actualArrival.isNotEmpty())
-            ))
-            val exitStop = if (chosenReached) status.stops[chosenIdx]
-                else if (reachedNext) nextStop else lastPassedStop
+            val reachedNext = chosenReached || (
+                nextStop != null && (
+                    nextStop.distanceFromStart in 1..status.actualPosition ||
+                        (status.speed == 0 && nextStop.actualArrival.isNotEmpty())
+                    )
+                )
+            val exitStop = if (chosenReached) {
+                status.stops[chosenIdx]
+            } else if (reachedNext) {
+                nextStop
+            } else {
+                lastPassedStop
+            }
             val currentDistanceFromStart = exitStop?.distanceFromStart
                 ?: status.stops.firstOrNull()?.distanceFromStart ?: 0
             val distanceKm = (currentDistanceFromStart - rec.originDistanceFromStart) / 1000
@@ -939,9 +964,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 exitStop?.evaNr ?: "",
                 exitStop?.delayMinutes ?: 0
             )
-            val arrivalTime = if (reachedNext && exitStop != null)
+            val arrivalTime = if (reachedNext && exitStop != null) {
                 exitStop.actualArrival.ifEmpty { exitStop.scheduledArrival }.ifEmpty { now }
-            else now
+            } else {
+                now
+            }
             // Erreichter Ausstiegshalt zählt als absolvierter Halt mit.
             val passedCount = status.stops.count { it.passed }
             val journey = SavedJourney(
@@ -1045,8 +1072,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun buildOfflineJourney(p: PendingRecording): SavedJourney {
         val nowMs = System.currentTimeMillis()
-        val plannedArrivalMs = if (p.destinationScheduledArrivalMs > 0L)
-            p.destinationScheduledArrivalMs + p.lastDelayMinutes * 60_000L else 0L
+        val plannedArrivalMs = if (p.destinationScheduledArrivalMs > 0L) {
+            p.destinationScheduledArrivalMs + p.lastDelayMinutes * 60_000L
+        } else {
+            0L
+        }
         // Ziel gilt als erreicht, wenn die effektive Ankunftszeit bereits vorbei ist;
         // sonst ist es eine manuell gespeicherte Teilstrecke.
         val reachedDestination = plannedArrivalMs in 1..nowMs
@@ -1055,10 +1085,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val arrivalTime = java.time.Instant.ofEpochMilli(endMs)
             .atZone(java.time.ZoneId.systemDefault())
             .format(timeFormatter)
-        val distanceMeters = if (reachedDestination)
+        val distanceMeters = if (reachedDestination) {
             p.destinationDistanceFromStart - p.originDistanceFromStart
-        else
+        } else {
             p.lastDistanceFromStart - p.originDistanceFromStart
+        }
         return SavedJourney(
             id = p.id,
             trainType = p.trainType,
@@ -1268,9 +1299,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     ): List<com.nruge.iceinfo.model.MenuCategory> {
         if (availabilities.isEmpty()) return categories
         return categories.map { cat ->
-            cat.copy(items = cat.items.map { item ->
-                availabilities[item.id]?.let { visible -> item.copy(visible = visible) } ?: item
-            })
+            cat.copy(
+                items = cat.items.map { item ->
+                    availabilities[item.id]?.let { visible -> item.copy(visible = visible) } ?: item
+                }
+            )
         }
     }
 
@@ -1324,6 +1357,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     railNetwork = network
                     if (isFirst) _osmData.value = OsmTrackData()
                 }
+
                 railNetwork == null ->
                     _osmData.value = OsmTrackData(error = "Streckendaten konnten nicht geladen werden.")
             }
@@ -1359,8 +1393,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (departures.isEmpty()) return connections
         val destinationByLine = departures.associate { it.line.trim() to it.destination }
         return connections.map { conn ->
-            if (conn.destination.isNotBlank()) conn
-            else conn.copy(destination = destinationByLine["${conn.trainType} ${conn.trainNumber}"].orEmpty())
+            if (conn.destination.isNotBlank()) {
+                conn
+            } else {
+                conn.copy(destination = destinationByLine["${conn.trainType} ${conn.trainNumber}"].orEmpty())
+            }
         }
     }
 
@@ -1389,9 +1426,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         option: com.nruge.iceinfo.model.MenuItemOption? = null
     ) {
         val app = getApplication<Application>()
-        val seat   = SettingsManager.getSeatNumber(app).toIntOrNull()
-        val coach  = SettingsManager.getCoachNumber(app)
-        val exit   = _trainStatus.value.destination
+        val seat = SettingsManager.getSeatNumber(app).toIntOrNull()
+        val coach = SettingsManager.getCoachNumber(app)
+        val exit = _trainStatus.value.destination
 
         if (seat == null || coach == null || exit.isBlank()) {
             _orderError.value = "Bitte zuerst Wagen und Platz in den Einstellungen eintragen."

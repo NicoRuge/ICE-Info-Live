@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -73,7 +76,7 @@ fun JourneyStatsSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
+        sheetState = sheetState
     ) {
         // Sheet im Material-3-Expressive-Stil (App-Farben/Typo bleiben)
         MaterialExpressiveTheme(
@@ -82,155 +85,155 @@ fun JourneyStatsSheet(
             shapes = MaterialTheme.shapes,
             motionScheme = MotionScheme.expressive()
         ) {
-        Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 8.dp)
-        ) {
-            // ── Header ────────────────────────────────────────────────────
-            Row(
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 20.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 8.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.journeys_stats),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f)
-                )
-                FilledTonalIconButton(onClick = onDismiss, shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
-                }
-            }
-
-            // ── Jahresfilter (Expressive-Toggle-Buttons) ──────────────────
-            if (years.size > 1) {
-                LazyRow(
+                // ── Header ────────────────────────────────────────────────────
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 12.dp),
-                    contentPadding = PaddingValues(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        .padding(start = 20.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    item {
-                        ToggleButton(
-                            checked = selectedYear == null,
-                            onCheckedChange = { selectedYear = null },
-                            shapes = ToggleButtonDefaults.shapes()
-                        ) { Text(stringResource(R.string.journeys_filter_all)) }
-                    }
-                    items(years) { year ->
-                        ToggleButton(
-                            checked = selectedYear == year,
-                            onCheckedChange = {
-                                selectedYear = if (selectedYear == year) null else year
-                            },
-                            shapes = ToggleButtonDefaults.shapes()
-                        ) { Text(year) }
+                    Text(
+                        text = stringResource(R.string.journeys_stats),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    FilledTonalIconButton(onClick = onDismiss, shapes = IconButtonDefaults.shapes()) {
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
                     }
                 }
+
+                // ── Jahresfilter (Expressive-Toggle-Buttons) ──────────────────
+                if (years.size > 1) {
+                    LazyRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 12.dp),
+                        contentPadding = PaddingValues(horizontal = 20.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        item {
+                            ToggleButton(
+                                checked = selectedYear == null,
+                                onCheckedChange = { selectedYear = null },
+                                shapes = ToggleButtonDefaults.shapes()
+                            ) { Text(stringResource(R.string.journeys_filter_all)) }
+                        }
+                        items(years) { year ->
+                            ToggleButton(
+                                checked = selectedYear == year,
+                                onCheckedChange = {
+                                    selectedYear = if (selectedYear == year) null else year
+                                },
+                                shapes = ToggleButtonDefaults.shapes()
+                            ) { Text(year) }
+                        }
+                    }
+                }
+
+                Column(
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    // ── Hero: Fahrten + Kilometer ─────────────────────────────
+                    StatsHeroCard(count = stats.count, totalKm = stats.totalKm)
+
+                    // ── Highlights ────────────────────────────────────────────
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        HighlightCard(
+                            icon = Icons.Default.Schedule,
+                            polygon = MaterialShapes.Cookie6Sided,
+                            label = stringResource(R.string.stats_time_on_train),
+                            value = formatMinutes(stats.totalMinutes),
+                            modifier = Modifier.weight(1f)
+                        )
+                        HighlightCard(
+                            icon = Icons.Default.HourglassBottom,
+                            polygon = MaterialShapes.SoftBurst,
+                            label = stringResource(R.string.stats_total_delay),
+                            value = formatMinutes(stats.totalDelayMinutes),
+                            emphasize = stats.totalDelayMinutes > 0,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        HighlightCard(
+                            icon = Icons.Default.CheckCircle,
+                            polygon = MaterialShapes.Cookie4Sided,
+                            label = stringResource(R.string.stats_punctuality),
+                            value = stats.punctualityPercent?.let { "$it %" } ?: "–",
+                            modifier = Modifier.weight(1f)
+                        )
+                        HighlightCard(
+                            icon = Icons.Default.Eco,
+                            polygon = MaterialShapes.Clover4Leaf,
+                            label = stringResource(R.string.stats_co2_saved),
+                            value = formatCo2(stats.co2SavedKg),
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    stats.totalSpentEuro?.let { spent ->
+                        HighlightCard(
+                            icon = Icons.Default.Euro,
+                            polygon = MaterialShapes.Cookie9Sided,
+                            label = stringResource(R.string.stats_spent),
+                            value = "%.2f €".format(spent).replace('.', ','),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    // ── Rekorde ───────────────────────────────────────────────
+                    stats.topSpeedJourney?.let { j ->
+                        RecordCard(
+                            icon = Icons.Default.Speed,
+                            polygon = MaterialShapes.Burst,
+                            label = stringResource(R.string.stats_top_speed),
+                            value = "${j.topSpeedKmh} km/h",
+                            detail = "${j.trainType} ${j.trainNumber} · ${j.date}"
+                        )
+                    }
+                    stats.longestJourney?.let { j ->
+                        RecordCard(
+                            icon = Icons.Default.Route,
+                            polygon = MaterialShapes.Cookie9Sided,
+                            label = stringResource(R.string.stats_longest_journey),
+                            value = "${j.distanceKm} km",
+                            detail = "${j.originStation} → ${j.destinationStation} · ${j.date}"
+                        )
+                    }
+
+                    // ── Kilometer je Baureihe ─────────────────────────────────
+                    KmBarSection(
+                        title = stringResource(R.string.stats_km_by_series),
+                        entries = stats.kmBySeries
+                    )
+
+                    // ── Kilometer je Zugtyp ───────────────────────────────────
+                    KmBarSection(
+                        title = stringResource(R.string.stats_km_by_type),
+                        entries = stats.kmByType
+                    )
+
+                    // ── Meistgefahrene Strecke ────────────────────────────────
+                    stats.topRoute?.let { (origin, destination, count) ->
+                        RecordCard(
+                            icon = Icons.Default.Star,
+                            polygon = MaterialShapes.Sunny,
+                            label = stringResource(R.string.stats_top_route),
+                            value = "$origin → $destination",
+                            detail = "$count×",
+                            valueStyle = MaterialTheme.typography.titleSmall
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.navigationBarsPadding().height(16.dp))
             }
-
-            Column(
-                modifier = Modifier.padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                // ── Hero: Fahrten + Kilometer ─────────────────────────────
-                StatsHeroCard(count = stats.count, totalKm = stats.totalKm)
-
-                // ── Highlights ────────────────────────────────────────────
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    HighlightCard(
-                        icon = Icons.Default.Schedule,
-                        polygon = MaterialShapes.Cookie6Sided,
-                        label = stringResource(R.string.stats_time_on_train),
-                        value = formatMinutes(stats.totalMinutes),
-                        modifier = Modifier.weight(1f)
-                    )
-                    HighlightCard(
-                        icon = Icons.Default.HourglassBottom,
-                        polygon = MaterialShapes.SoftBurst,
-                        label = stringResource(R.string.stats_total_delay),
-                        value = formatMinutes(stats.totalDelayMinutes),
-                        emphasize = stats.totalDelayMinutes > 0,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    HighlightCard(
-                        icon = Icons.Default.CheckCircle,
-                        polygon = MaterialShapes.Cookie4Sided,
-                        label = stringResource(R.string.stats_punctuality),
-                        value = stats.punctualityPercent?.let { "$it %" } ?: "–",
-                        modifier = Modifier.weight(1f)
-                    )
-                    HighlightCard(
-                        icon = Icons.Default.Eco,
-                        polygon = MaterialShapes.Clover4Leaf,
-                        label = stringResource(R.string.stats_co2_saved),
-                        value = formatCo2(stats.co2SavedKg),
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                stats.totalSpentEuro?.let { spent ->
-                    HighlightCard(
-                        icon = Icons.Default.Euro,
-                        polygon = MaterialShapes.Cookie9Sided,
-                        label = stringResource(R.string.stats_spent),
-                        value = "%.2f €".format(spent).replace('.', ','),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
-                // ── Rekorde ───────────────────────────────────────────────
-                stats.topSpeedJourney?.let { j ->
-                    RecordCard(
-                        icon = Icons.Default.Speed,
-                        polygon = MaterialShapes.Burst,
-                        label = stringResource(R.string.stats_top_speed),
-                        value = "${j.topSpeedKmh} km/h",
-                        detail = "${j.trainType} ${j.trainNumber} · ${j.date}"
-                    )
-                }
-                stats.longestJourney?.let { j ->
-                    RecordCard(
-                        icon = Icons.Default.Route,
-                        polygon = MaterialShapes.Cookie9Sided,
-                        label = stringResource(R.string.stats_longest_journey),
-                        value = "${j.distanceKm} km",
-                        detail = "${j.originStation} → ${j.destinationStation} · ${j.date}"
-                    )
-                }
-
-                // ── Kilometer je Baureihe ─────────────────────────────────
-                KmBarSection(
-                    title = stringResource(R.string.stats_km_by_series),
-                    entries = stats.kmBySeries
-                )
-
-                // ── Kilometer je Zugtyp ───────────────────────────────────
-                KmBarSection(
-                    title = stringResource(R.string.stats_km_by_type),
-                    entries = stats.kmByType
-                )
-
-                // ── Meistgefahrene Strecke ────────────────────────────────
-                stats.topRoute?.let { (origin, destination, count) ->
-                    RecordCard(
-                        icon = Icons.Default.Star,
-                        polygon = MaterialShapes.Sunny,
-                        label = stringResource(R.string.stats_top_route),
-                        value = "$origin → $destination",
-                        detail = "$count×",
-                        valueStyle = MaterialTheme.typography.titleSmall
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.navigationBarsPadding().height(16.dp))
-        }
         } // MaterialExpressiveTheme
     }
 }
@@ -302,10 +305,16 @@ private fun HighlightCard(
             ShapeIcon(
                 icon = icon,
                 polygon = polygon,
-                containerColor = if (emphasize) MaterialTheme.colorScheme.errorContainer
-                    else MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = if (emphasize) MaterialTheme.colorScheme.onErrorContainer
-                    else MaterialTheme.colorScheme.onSecondaryContainer,
+                containerColor = if (emphasize) {
+                    MaterialTheme.colorScheme.errorContainer
+                } else {
+                    MaterialTheme.colorScheme.secondaryContainer
+                },
+                contentColor = if (emphasize) {
+                    MaterialTheme.colorScheme.onErrorContainer
+                } else {
+                    MaterialTheme.colorScheme.onSecondaryContainer
+                },
                 size = 36.dp,
                 iconSize = 18.dp
             )
@@ -314,8 +323,11 @@ private fun HighlightCard(
                     text = value,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = if (emphasize) MaterialTheme.colorScheme.error
-                            else MaterialTheme.colorScheme.onSurface,
+                    color = if (emphasize) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
                     maxLines = 1
                 )
                 Text(
@@ -501,8 +513,11 @@ private fun computeStats(journeys: List<SavedJourney>, unknownSeriesLabel: Strin
         totalKm = totalKm,
         totalMinutes = journeys.sumOf { it.durationMinutes.coerceAtLeast(0) },
         totalDelayMinutes = journeys.sumOf { it.delayMinutes.coerceAtLeast(0) },
-        punctualityPercent = if (journeys.isEmpty()) null
-            else (100.0 * journeys.count { it.delayMinutes < 6 } / journeys.size).toInt(),
+        punctualityPercent = if (journeys.isEmpty()) {
+            null
+        } else {
+            (100.0 * journeys.count { it.delayMinutes < 6 } / journeys.size).toInt()
+        },
         topSpeedJourney = journeys.filter { it.topSpeedKmh > 0 }.maxByOrNull { it.topSpeedKmh },
         longestJourney = journeys.filter { it.distanceKm > 0 }.maxByOrNull { it.distanceKm },
         kmBySeries = kmBySeries,
@@ -525,10 +540,9 @@ private fun formatMinutes(totalMinutes: Int): String {
     val m = totalMinutes % 60
     return when {
         h >= 100 -> "$h h"
-        h > 0    -> "$h h $m min"
-        else     -> "$m min"
+        h > 0 -> "$h h $m min"
+        else -> "$m min"
     }
 }
 
-private fun formatCo2(kg: Int): String =
-    if (kg >= 1000) "%.1f t".format(kg / 1000.0).replace('.', ',') else "$kg kg"
+private fun formatCo2(kg: Int): String = if (kg >= 1000) "%.1f t".format(kg / 1000.0).replace('.', ',') else "$kg kg"

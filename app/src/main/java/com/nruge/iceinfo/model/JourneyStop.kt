@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.model
 
 import kotlinx.serialization.Serializable
@@ -10,8 +13,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class JourneyStop(
     val name: String,
-    val time: String = "",          // geplante Zeit "HH:mm" (Ankunft, sonst Abfahrt)
-    val delayMinutes: Int = 0,      // Verspätung an diesem Halt
+    val time: String = "", // geplante Zeit "HH:mm" (Ankunft, sonst Abfahrt)
+    val delayMinutes: Int = 0, // Verspätung an diesem Halt
     val cancelled: Boolean = false, // entfallener Halt
     val additional: Boolean = false, // Zusatzhalt (nicht im Regelfahrplan)
     // Halt liegt hinter dem Ausstieg des Nutzers → Wert ist nur die Prognose zum

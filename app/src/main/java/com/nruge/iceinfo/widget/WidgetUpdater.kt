@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.widget
 
 import android.content.Context
@@ -45,16 +48,16 @@ object WidgetUpdater {
 
             glanceIds.forEach { glanceId ->
                 updateAppWidgetState(context, glanceId) { prefs ->
-                    prefs[TrainWidget.KEY_CONNECTED]       = effectiveStatus.isConnected
-                    prefs[TrainWidget.KEY_TRAIN_NAME]      = "${effectiveStatus.trainType} ${effectiveStatus.trainNumber}"
-                    prefs[TrainWidget.KEY_SPEED]           = effectiveStatus.speed
-                    prefs[TrainWidget.KEY_NEXT_STOP]       = effectiveStatus.nextStop
-                    prefs[TrainWidget.KEY_NEXT_STOP_EVA]   = effectiveStatus.nextStopEva
-                    prefs[TrainWidget.KEY_NEXT_STOP_ETA]   = effectiveStatus.eta
-                    prefs[TrainWidget.KEY_TARGET_STOP]     = effectiveTargetName ?: ""
+                    prefs[TrainWidget.KEY_CONNECTED] = effectiveStatus.isConnected
+                    prefs[TrainWidget.KEY_TRAIN_NAME] = "${effectiveStatus.trainType} ${effectiveStatus.trainNumber}"
+                    prefs[TrainWidget.KEY_SPEED] = effectiveStatus.speed
+                    prefs[TrainWidget.KEY_NEXT_STOP] = effectiveStatus.nextStop
+                    prefs[TrainWidget.KEY_NEXT_STOP_EVA] = effectiveStatus.nextStopEva
+                    prefs[TrainWidget.KEY_NEXT_STOP_ETA] = effectiveStatus.eta
+                    prefs[TrainWidget.KEY_TARGET_STOP] = effectiveTargetName ?: ""
                     prefs[TrainWidget.KEY_TARGET_STOP_EVA] = effectiveStatus.targetStopEva ?: ""
-                    prefs[TrainWidget.KEY_DELAY]           = effectiveStatus.delayMinutes
-                    prefs[TrainWidget.KEY_MOCK_MODE]       = effectiveMock
+                    prefs[TrainWidget.KEY_DELAY] = effectiveStatus.delayMinutes
+                    prefs[TrainWidget.KEY_MOCK_MODE] = effectiveMock
                 }
             }
             TrainWidget().updateAll(context)

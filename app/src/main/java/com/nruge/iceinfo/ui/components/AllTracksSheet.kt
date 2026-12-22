@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import androidx.compose.foundation.background
@@ -49,7 +52,7 @@ private val TrackPalette = listOf(
     Color(0xFF8E24AA), // lila
     Color(0xFF00ACC1), // türkis
     Color(0xFFD81B60), // pink
-    Color(0xFF6D4C41)  // braun
+    Color(0xFF6D4C41) // braun
 )
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -76,7 +79,7 @@ fun AllTracksSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
+        sheetState = sheetState
     ) {
         // Sheet im Material-3-Expressive-Stil (App-Farben/Typo bleiben)
         MaterialExpressiveTheme(
@@ -85,146 +88,149 @@ fun AllTracksSheet(
             shapes = MaterialTheme.shapes,
             motionScheme = MotionScheme.expressive()
         ) {
-        Column {
-        // ── Header ────────────────────────────────────────────────────────
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 20.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            ShapeIcon(
-                icon = Icons.Default.Map,
-                polygon = MaterialShapes.Cookie9Sided,
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                size = 48.dp,
-                iconSize = 24.dp
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.journeys_all_tracks_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = pluralStringResource(
-                        R.plurals.journeys_with_gps, visible.size, visible.size
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            FilledTonalIconButton(onClick = onDismiss, shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
-            }
-        }
-
-        // ── Datumsfilter ──────────────────────────────────────────────────
-        if (dates.size > 1) {
-            LazyRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                item {
-                    ToggleButton(
-                        checked = selectedDate == null,
-                        onCheckedChange = { selectedDate = null },
-                        shapes = ToggleButtonDefaults.shapes()
-                    ) { Text(stringResource(R.string.journeys_filter_all)) }
-                }
-                items(dates) { date ->
-                    ToggleButton(
-                        checked = selectedDate == date,
-                        onCheckedChange = {
-                            selectedDate = if (selectedDate == date) null else date
-                        },
-                        shapes = ToggleButtonDefaults.shapes()
-                    ) { Text(date) }
-                }
-            }
-        }
-
-        // ── Legende: Farbe je Fahrt ───────────────────────────────────────
-        LazyRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 12.dp),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(visible.size) { index ->
-                val journey = visible[index]
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh
+            Column {
+                // ── Header ────────────────────────────────────────────────────────
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 20.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(start = 10.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(12.dp)
-                                .background(trackColor(tracked, journey), shape = CircleShape)
+                    ShapeIcon(
+                        icon = Icons.Default.Map,
+                        polygon = MaterialShapes.Cookie9Sided,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        size = 48.dp,
+                        iconSize = 24.dp
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.journeys_all_tracks_title),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = journey.name.ifBlank {
-                                "${journey.originStation} → ${journey.destinationStation}"
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1
+                            text = pluralStringResource(
+                                R.plurals.journeys_with_gps,
+                                visible.size,
+                                visible.size
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                }
-            }
-        }
-
-        // ── Karte ─────────────────────────────────────────────────────────
-        OsmMap(
-            update = { mapView ->
-                mapView.overlays.clear()
-                val allGeoPoints = mutableListOf<GeoPoint>()
-                visible.forEach { journey ->
-                    val geo = journey.trackPoints.map { GeoPoint(it.lat, it.lon) }
-                    allGeoPoints.addAll(geo)
-                    Polyline().also { p ->
-                        p.setPoints(geo)
-                        p.outlinePaint.color = trackColor(tracked, journey).toArgb()
-                        p.outlinePaint.strokeWidth = 10f
-                        p.outlinePaint.isAntiAlias = true
-                        p.outlinePaint.strokeCap = android.graphics.Paint.Cap.ROUND
-                        p.outlinePaint.strokeJoin = android.graphics.Paint.Join.ROUND
-                        p.setOnClickListener { _, _, _ -> true } // keine InfoWindow-Popups
-                        mapView.overlays.add(p)
+                    FilledTonalIconButton(onClick = onDismiss, shapes = IconButtonDefaults.shapes()) {
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
                     }
                 }
-                if (allGeoPoints.isNotEmpty()) {
-                    val bbox = BoundingBox.fromGeoPoints(allGeoPoints)
-                    mapView.post { mapView.zoomToBoundingBox(bbox, true, 80) }
-                }
-                mapView.invalidate()
-            },
-            modifier = Modifier
-                .padding(horizontal = 12.dp)
-                .fillMaxWidth()
-                .height(mapHeight)
-                .clip(MaterialTheme.shapes.extraLargeIncreased)
-        )
 
-        Spacer(modifier = Modifier.navigationBarsPadding().height(12.dp))
-        }
+                // ── Datumsfilter ──────────────────────────────────────────────────
+                if (dates.size > 1) {
+                    LazyRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 8.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        item {
+                            ToggleButton(
+                                checked = selectedDate == null,
+                                onCheckedChange = { selectedDate = null },
+                                shapes = ToggleButtonDefaults.shapes()
+                            ) { Text(stringResource(R.string.journeys_filter_all)) }
+                        }
+                        items(dates) { date ->
+                            ToggleButton(
+                                checked = selectedDate == date,
+                                onCheckedChange = {
+                                    selectedDate = if (selectedDate == date) null else date
+                                },
+                                shapes = ToggleButtonDefaults.shapes()
+                            ) { Text(date) }
+                        }
+                    }
+                }
+
+                // ── Legende: Farbe je Fahrt ───────────────────────────────────────
+                LazyRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 12.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(visible.size) { index ->
+                        val journey = visible[index]
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(start = 10.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(12.dp)
+                                        .background(trackColor(tracked, journey), shape = CircleShape)
+                                )
+                                Text(
+                                    text = journey.name.ifBlank {
+                                        "${journey.originStation} → ${journey.destinationStation}"
+                                    },
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // ── Karte ─────────────────────────────────────────────────────────
+                OsmMap(
+                    update = { mapView ->
+                        mapView.overlays.clear()
+                        val allGeoPoints = mutableListOf<GeoPoint>()
+                        visible.forEach { journey ->
+                            val geo = journey.trackPoints.map { GeoPoint(it.lat, it.lon) }
+                            allGeoPoints.addAll(geo)
+                            Polyline().also { p ->
+                                p.setPoints(geo)
+                                p.outlinePaint.color = trackColor(tracked, journey).toArgb()
+                                p.outlinePaint.strokeWidth = 10f
+                                p.outlinePaint.isAntiAlias = true
+                                p.outlinePaint.strokeCap = android.graphics.Paint.Cap.ROUND
+                                p.outlinePaint.strokeJoin = android.graphics.Paint.Join.ROUND
+                                p.setOnClickListener { _, _, _ -> true } // keine InfoWindow-Popups
+                                mapView.overlays.add(p)
+                            }
+                        }
+                        if (allGeoPoints.isNotEmpty()) {
+                            val bbox = BoundingBox.fromGeoPoints(allGeoPoints)
+                            mapView.post { mapView.zoomToBoundingBox(bbox, true, 80) }
+                        }
+                        mapView.invalidate()
+                    },
+                    modifier = Modifier
+                        .padding(horizontal = 12.dp)
+                        .fillMaxWidth()
+                        .height(mapHeight)
+                        .clip(MaterialTheme.shapes.extraLargeIncreased)
+                )
+
+                Spacer(modifier = Modifier.navigationBarsPadding().height(12.dp))
+            }
         } // MaterialExpressiveTheme
     }
 }
 
 /** Stabile Farbe je Fahrt — unabhängig vom aktiven Datumsfilter. */
-private fun trackColor(tracked: List<SavedJourney>, journey: SavedJourney): Color =
-    TrackPalette[tracked.indexOfFirst { it.id == journey.id }
-        .coerceAtLeast(0) % TrackPalette.size]
+private fun trackColor(tracked: List<SavedJourney>, journey: SavedJourney): Color = TrackPalette[
+    tracked.indexOfFirst { it.id == journey.id }
+        .coerceAtLeast(0) % TrackPalette.size
+]

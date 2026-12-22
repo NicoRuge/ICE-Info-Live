@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import androidx.compose.foundation.BorderStroke
@@ -70,13 +73,19 @@ fun SeatRow(
                         DropdownMenuItem(
                             text = { Text("–") },
                             leadingIcon = { if (selectedCoach == null) Icon(Icons.Default.Check, null) },
-                            onClick = { onCoachChange(null); coachExpanded = false }
+                            onClick = {
+                                onCoachChange(null)
+                                coachExpanded = false
+                            }
                         )
                         coaches.forEach { coach ->
                             DropdownMenuItem(
                                 text = { Text(coach.coachNumber.toString()) },
                                 leadingIcon = { if (selectedCoach == coach.coachNumber) Icon(Icons.Default.Check, null) },
-                                onClick = { onCoachChange(coach.coachNumber); coachExpanded = false }
+                                onClick = {
+                                    onCoachChange(coach.coachNumber)
+                                    coachExpanded = false
+                                }
                             )
                         }
                     }

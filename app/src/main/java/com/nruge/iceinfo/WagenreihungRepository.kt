@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo
 
 import android.util.Log
@@ -5,6 +8,7 @@ import com.nruge.iceinfo.model.Coach
 import com.nruge.iceinfo.model.TrainStatus
 import com.nruge.iceinfo.model.TrainStop
 import com.nruge.iceinfo.model.WagenreihungResponse
+import com.nruge.iceinfo.util.directionChangesFromOrientations
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.engine.okhttp.*
@@ -12,16 +16,15 @@ import io.ktor.client.plugins.*
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
 import io.ktor.serialization.kotlinx.json.*
-import com.nruge.iceinfo.util.directionChangesFromOrientations
+import java.time.Instant
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import java.time.Instant
-import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
 
 /** Ergebnis einer Wagenreihungs-Abfrage. */
 data class WagenreihungResult(
@@ -43,6 +46,7 @@ data class WagenreihungResult(
 sealed interface PlannedCoachSequence {
     data object Idle : PlannedCoachSequence
     data object Loading : PlannedCoachSequence
+
     /** @param dateMs Planzeit der früheren Fahrt, deren Reihung planmäßig war. */
     data class Loaded(val coaches: List<Coach>, val dateMs: Long) : PlannedCoachSequence
     data object NotFound : PlannedCoachSequence
@@ -53,7 +57,10 @@ object WagenreihungRepository {
     private const val BASE_URL =
         "https://www.bahn.de/web/api/reisebegleitung/wagenreihung/vehicle-sequence"
 
-    private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+    }
 
     private val client = HttpClient(OkHttp) {
         install(ContentNegotiation) { json(json, contentType = io.ktor.http.ContentType.Any) }
@@ -78,14 +85,12 @@ object WagenreihungRepository {
      * Bei einem Ausstiegsbahnhof wird die geplante Ankunftszeit verwendet,
      * beim Abfahrtsbahnhof die geplante Abfahrtszeit.
      */
-    suspend fun fetch(status: TrainStatus, queryStop: TrainStop? = null): WagenreihungResult =
-        withContext(Dispatchers.IO) {
-
+    suspend fun fetch(status: TrainStatus, queryStop: TrainStop? = null): WagenreihungResult = withContext(Dispatchers.IO) {
         // Bestimme Bahnhof und Zeitstempel für die Abfrage
         val stop: TrainStop
         val timeMs: Long
         if (queryStop != null && queryStop.evaNr.isNotBlank()) {
-            stop   = queryStop
+            stop = queryStop
             // Ausstiegsbahnhof → geplante Ankunftszeit; Fallback auf Abfahrt (z.B. Startbahnhof)
             timeMs = queryStop.scheduledArrivalMs
                 .takeIf { it > 0L }
@@ -93,7 +98,7 @@ object WagenreihungRepository {
                     .takeIf { it > 0L }
                 ?: return@withContext WagenreihungResult()
         } else {
-            stop   = status.stops.firstOrNull() ?: return@withContext WagenreihungResult()
+            stop = status.stops.firstOrNull() ?: return@withContext WagenreihungResult()
             timeMs = stop.scheduledDepartureMs
                 .takeIf { it > 0L } ?: return@withContext WagenreihungResult()
         }
@@ -141,8 +146,7 @@ object WagenreihungRepository {
      * Uhrzeit), indem die Vortage nach einer Fahrt mit `MATCHES_SCHEDULE` durchsucht
      * werden. Bricht beim ersten Treffer ab. `null`, wenn nichts Planmäßiges gefunden.
      */
-    suspend fun fetchPlanned(status: TrainStatus, queryStop: TrainStop? = null): PlannedCoachSequence.Loaded? =
-        withContext(Dispatchers.IO) {
+    suspend fun fetchPlanned(status: TrainStatus, queryStop: TrainStop? = null): PlannedCoachSequence.Loaded? = withContext(Dispatchers.IO) {
         val stop = queryStop?.takeIf { it.evaNr.isNotBlank() } ?: status.stops.firstOrNull()
             ?: return@withContext null
         val timeMs = (if (queryStop != null) stop.scheduledArrivalMs.takeIf { it > 0L } else null)
@@ -185,17 +189,21 @@ object WagenreihungRepository {
         .map { vehicle ->
             val closed = vehicle.status != "OPEN"
             Coach(
-                coachNumber        = vehicle.wagonIdentificationNumber,
-                hasFirstClass      = vehicle.type.hasFirstClass,
-                hasSecondClass     = vehicle.type.hasEconomyClass,
-                vehicleCategory    = vehicle.type.category,
-                sector             = vehicle.platformPosition.sector,
+                coachNumber = vehicle.wagonIdentificationNumber,
+                hasFirstClass = vehicle.type.hasFirstClass,
+                hasSecondClass = vehicle.type.hasEconomyClass,
+                vehicleCategory = vehicle.type.category,
+                sector = vehicle.platformPosition.sector,
                 // Gesperrte Wagen führen keine nutzbaren Ausstattungen
-                amenities          = if (closed) emptySet() else vehicle.amenities
-                    .filter { it.status != "UNAVAILABLE" }
-                    .map { it.type }
-                    .toSet(),
-                isClosed           = closed
+                amenities = if (closed) {
+                    emptySet()
+                } else {
+                    vehicle.amenities
+                        .filter { it.status != "UNAVAILABLE" }
+                        .map { it.type }
+                        .toSet()
+                },
+                isClosed = closed
             )
         }
 
@@ -213,9 +221,7 @@ object WagenreihungRepository {
      * wendet der Zug am zweiten Halt. Liefert evaNr → wechselt-Richtung; Halte ohne
      * verwertbare Daten fehlen in der Map (dort greift die Heuristik als Fallback).
      */
-    suspend fun fetchDirectionChanges(status: TrainStatus): Map<String, Boolean> =
-        withContext(Dispatchers.IO) {
-
+    suspend fun fetchDirectionChanges(status: TrainStatus): Map<String, Boolean> = withContext(Dispatchers.IO) {
         val stops = status.stops.filter { !it.isCancelled && it.evaNr.isNotBlank() }
         if (stops.size < 3) return@withContext emptyMap()
         val trainNumber = status.trainNumber.toIntOrNull() ?: return@withContext emptyMap()

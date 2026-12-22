@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo
 
 import com.nruge.iceinfo.model.Coach
@@ -9,8 +12,7 @@ import org.junit.Test
 
 class CoachSequenceDiffTest {
 
-    private fun seq(vararg wagons: Pair<Int, String>) =
-        wagons.map { (nr, sector) -> Coach(coachNumber = nr, sector = sector) }
+    private fun seq(vararg wagons: Pair<Int, String>) = wagons.map { (nr, sector) -> Coach(coachNumber = nr, sector = sector) }
 
     // Echtes Beispiel ICE 1626 Frankfurt Hbf: Plan 21→28, heute umgekehrt
     @Test

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import androidx.compose.animation.core.Animatable
@@ -18,9 +21,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -100,48 +103,50 @@ fun TrainHeader(
 
     Column(modifier = Modifier.fillMaxWidth().padding(top = 5.dp)) {
         // ── Schienen + Zug (optional, Einstellungen) ────────────────────
-        if (showTrainAnimation) Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
-                .graphicsLayer { clip = false }
-        ) {
-            Row(
+        if (showTrainAnimation) {
+            Box(
                 modifier = Modifier
+                    .fillMaxWidth()
                     .height(50.dp)
-                    .wrapContentWidth(unbounded = true, align = Alignment.Start)
-                    .align(Alignment.TopStart)
-                    .offset { IntOffset((trackOffset - 17f).dp.roundToPx(), 0) }
-                    .zIndex(1f)
-                    .onGloballyPositioned { coords ->
-                        trackWidthPx = coords.size.width / 5f
-                    }
-            ) {
-                repeat(5) {
-                    Image(
-                        painter = painterResource(id = R.drawable.traintracks),
-                        contentDescription = null,
-                        contentScale = ContentScale.FillHeight,
-                        modifier = Modifier
-                            .height(50.dp)
-                            .wrapContentWidth(unbounded = true)
-                    )
-                }
-            }
-
-            Image(
-                painter = painterResource(id = IceUtils.getIceDrawable(tzn)),
-                contentDescription = null,
-                alignment = Alignment.CenterStart,
-                contentScale = ContentScale.FillHeight,
-                modifier = Modifier
-                    .height(44.dp)
-                    .wrapContentWidth(unbounded = true, align = Alignment.Start)
-                    .align(Alignment.TopStart)
-                    .offset(x = (-150).dp, y = 4.dp)
-                    .zIndex(2f)
                     .graphicsLayer { clip = false }
-            )
+            ) {
+                Row(
+                    modifier = Modifier
+                        .height(50.dp)
+                        .wrapContentWidth(unbounded = true, align = Alignment.Start)
+                        .align(Alignment.TopStart)
+                        .offset { IntOffset((trackOffset - 17f).dp.roundToPx(), 0) }
+                        .zIndex(1f)
+                        .onGloballyPositioned { coords ->
+                            trackWidthPx = coords.size.width / 5f
+                        }
+                ) {
+                    repeat(5) {
+                        Image(
+                            painter = painterResource(id = R.drawable.traintracks),
+                            contentDescription = null,
+                            contentScale = ContentScale.FillHeight,
+                            modifier = Modifier
+                                .height(50.dp)
+                                .wrapContentWidth(unbounded = true)
+                        )
+                    }
+                }
+
+                Image(
+                    painter = painterResource(id = IceUtils.getIceDrawable(tzn)),
+                    contentDescription = null,
+                    alignment = Alignment.CenterStart,
+                    contentScale = ContentScale.FillHeight,
+                    modifier = Modifier
+                        .height(44.dp)
+                        .wrapContentWidth(unbounded = true, align = Alignment.Start)
+                        .align(Alignment.TopStart)
+                        .offset(x = (-150).dp, y = 4.dp)
+                        .zIndex(2f)
+                        .graphicsLayer { clip = false }
+                )
+            }
         }
 
         // ── Hero-Karte ──────────────────────────────────────────────────
@@ -400,7 +405,7 @@ private fun DrawScope.drawRainbowStripes() {
         Color(0xFFFFED00), // Gelb
         Color(0xFF008026), // Grün
         Color(0xFF004DFF), // Blau
-        Color(0xFF750787)  // Violett
+        Color(0xFF750787) // Violett
     )
     val stroke = 20.dp.toPx()
     val slant = size.height * 0.4f

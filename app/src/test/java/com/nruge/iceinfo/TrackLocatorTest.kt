@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo
 
 import com.nruge.iceinfo.model.RailFeatureType
@@ -20,15 +23,21 @@ class TrackLocatorTest {
         return TrackLocator.offset(TrackLocator.offset(origin, 0.0, north), Math.PI / 2, east)
     }
 
-    private fun way(id: Long, nodes: List<Long>, points: List<RailPoint>, vararg tags: Pair<String, String>) =
-        RailWay(id, nodes, points, mapOf("railway" to "rail", *tags))
+    private fun way(id: Long, nodes: List<Long>, points: List<RailPoint>, vararg tags: Pair<String, String>) = RailWay(id, nodes, points, mapOf("railway" to "rail", *tags))
 
     // Strecke 1733 nach Norden: frei – Tunnel (2 Abschnitte) – frei – Brücke – frei
     private val main = listOf(
         way(1, listOf(1, 2), listOf(p(0.0, 0.0), p(0.0, 2000.0)), "ref" to "1733", "maxspeed" to "280"),
-        way(2, listOf(2, 3), listOf(p(0.0, 2000.0), p(0.0, 3000.0)),
-            "ref" to "1733", "maxspeed" to "250", "tunnel" to "yes", "tunnel:name" to "Testtunnel",
-            "name" to "SFS Nord–Süd"),
+        way(
+            2,
+            listOf(2, 3),
+            listOf(p(0.0, 2000.0), p(0.0, 3000.0)),
+            "ref" to "1733",
+            "maxspeed" to "250",
+            "tunnel" to "yes",
+            "tunnel:name" to "Testtunnel",
+            "name" to "SFS Nord–Süd"
+        ),
         // entgegen der Fahrtrichtung digitalisiert
         way(3, listOf(4, 3), listOf(p(0.0, 3500.0), p(0.0, 3000.0)), "ref" to "1733", "tunnel" to "yes"),
         way(4, listOf(4, 5), listOf(p(0.0, 3500.0), p(0.0, 5000.0)), "ref" to "1733"),
@@ -39,10 +48,17 @@ class TrackLocatorTest {
         way(10, listOf(20, 21), listOf(p(4.5, 0.0), p(4.5, 9000.0)), "ref" to "1733", "maxspeed" to "280")
     private val oldLine =
         way(11, listOf(30, 31), listOf(p(-40.0, 0.0), p(-40.0, 9000.0)), "ref" to "1732", "maxspeed" to "160")
+
     // Zweigt bei Knoten 4 fast geradeaus ab, führt einen Tunnel, der nicht auf der eigenen Strecke liegt
     private val branch =
-        way(12, listOf(4, 40), listOf(p(0.0, 3500.0), p(150.0, 6000.0)),
-            "ref" to "9999", "tunnel" to "yes", "tunnel:name" to "Falscher Tunnel")
+        way(
+            12,
+            listOf(4, 40),
+            listOf(p(0.0, 3500.0), p(150.0, 6000.0)),
+            "ref" to "9999",
+            "tunnel" to "yes",
+            "tunnel:name" to "Falscher Tunnel"
+        )
 
     private val network = RailNetwork(
         center = p(0.0, 0.0),

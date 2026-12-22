@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.model
 
 import kotlinx.serialization.Serializable
@@ -45,9 +48,9 @@ data class OrderStatusResponse(
     val icon: String = "",
     val statusType: String = ""
 ) {
-    val isOpen: Boolean     get() = statusType == "OPEN"
+    val isOpen: Boolean get() = statusType == "OPEN"
     val isAccepted: Boolean get() = statusType == "ACCEPTED"
-    val isFinal: Boolean    get() = isAccepted // extend as more states are discovered
+    val isFinal: Boolean get() = isAccepted // extend as more states are discovered
 }
 
 data class ActiveOrder(

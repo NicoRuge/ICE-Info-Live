@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
@@ -6,11 +9,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,13 +26,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Accessible
 import androidx.compose.material.icons.filled.Chair
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Elevator
 import androidx.compose.material.icons.filled.Escalator
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocalParking
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.PedalBike
@@ -42,24 +47,15 @@ import androidx.compose.material.icons.filled.Train
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Wc
 import androidx.compose.material.icons.filled.Wifi
-import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.*
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.graphics.shapes.RoundedPolygon
-import com.nruge.iceinfo.sampleTrainStatus
-import com.nruge.iceinfo.ui.theme.ICEInfoTheme
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -68,6 +64,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -76,15 +73,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import com.nruge.iceinfo.R
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.graphics.shapes.RoundedPolygon
+import com.nruge.iceinfo.R
 import com.nruge.iceinfo.model.FacilityStatus
 import com.nruge.iceinfo.model.FacilityType
 import com.nruge.iceinfo.model.StationFacility
@@ -92,6 +93,8 @@ import com.nruge.iceinfo.model.StationInfo
 import com.nruge.iceinfo.model.StationSearchResult
 import com.nruge.iceinfo.model.TrainStatus
 import com.nruge.iceinfo.model.TrainStop
+import com.nruge.iceinfo.sampleTrainStatus
+import com.nruge.iceinfo.ui.theme.ICEInfoTheme
 import com.nruge.iceinfo.ui.theme.onSuccessContainer
 import com.nruge.iceinfo.ui.theme.successContainer
 import kotlinx.coroutines.delay
@@ -133,44 +136,47 @@ fun ServiceScreen(
         shapes = MaterialTheme.shapes,
         motionScheme = MotionScheme.expressive()
     ) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-    ) {
-        when {
-            serviceStation == null -> ServiceEmptyState(
-                targetStop = targetStop,
-                onLoadTrainStation = onLoadTrainStation
-            )
-            serviceStation.isLoading -> Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) { LoadingIndicator() }
-            serviceStation.error != null -> ServiceErrorState(message = serviceStation.error)
-            else -> StationFacilitiesContent(station = serviceStation)
-        }
-
-        AnimatedVisibility(
-            visible = searchOpen,
-            enter = fadeIn(),
-            exit = fadeOut()
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.surfaceContainer)
         ) {
-            SearchOverlay(
-                searchResults = searchResults,
-                onSearchQueryChange = onSearchQueryChange,
-                onStationSelect = { result ->
-                    onStationSelect(result)
-                    onSearchQueryChange("")
-                    searchOpen = false
-                },
-                onDismiss = {
-                    onSearchQueryChange("")
-                    searchOpen = false
-                }
-            )
+            when {
+                serviceStation == null -> ServiceEmptyState(
+                    targetStop = targetStop,
+                    onLoadTrainStation = onLoadTrainStation
+                )
+
+                serviceStation.isLoading -> Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) { LoadingIndicator() }
+
+                serviceStation.error != null -> ServiceErrorState(message = serviceStation.error)
+
+                else -> StationFacilitiesContent(station = serviceStation)
+            }
+
+            AnimatedVisibility(
+                visible = searchOpen,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                SearchOverlay(
+                    searchResults = searchResults,
+                    onSearchQueryChange = onSearchQueryChange,
+                    onStationSelect = { result ->
+                        onStationSelect(result)
+                        onSearchQueryChange("")
+                        searchOpen = false
+                    },
+                    onDismiss = {
+                        onSearchQueryChange("")
+                        searchOpen = false
+                    }
+                )
+            }
         }
-    }
     }
 }
 
@@ -196,7 +202,10 @@ private fun SearchOverlay(
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null
-            ) { onDismiss(); query = "" }
+            ) {
+                onDismiss()
+                query = ""
+            }
     ) {
         AnimatedVisibility(
             visible = true,
@@ -232,7 +241,9 @@ private fun SearchOverlay(
                                 Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.service_clear))
                             }
                         }
-                    } else null,
+                    } else {
+                        null
+                    },
                     singleLine = true,
                     shape = MaterialTheme.shapes.extraLarge,
                     colors = OutlinedTextFieldDefaults.colors(
@@ -668,30 +679,30 @@ private fun StaticFacilityChip(type: FacilityType) {
 }
 
 private fun FacilityType.icon(): ImageVector = when (this) {
-    FacilityType.ELEVATOR  -> Icons.Default.Elevator
+    FacilityType.ELEVATOR -> Icons.Default.Elevator
     FacilityType.ESCALATOR -> Icons.Default.Escalator
-    FacilityType.TOILET    -> Icons.Default.Wc
-    FacilityType.WIFI      -> Icons.Default.Wifi
+    FacilityType.TOILET -> Icons.Default.Wc
+    FacilityType.WIFI -> Icons.Default.Wifi
     FacilityType.INFO_DESK -> Icons.Default.SupportAgent
     FacilityType.DEPARTURE_MONITOR -> Icons.Default.Schedule
-    FacilityType.RAMP      -> Icons.AutoMirrored.Filled.Accessible
-    FacilityType.PARKING   -> Icons.Default.LocalParking
+    FacilityType.RAMP -> Icons.AutoMirrored.Filled.Accessible
+    FacilityType.PARKING -> Icons.Default.LocalParking
     FacilityType.BIKE_PARKING -> Icons.Default.PedalBike
     FacilityType.WAITING_ROOM -> Icons.Default.Chair
 }
 
 @Composable
 private fun FacilityType.label(): String = when (this) {
-    FacilityType.ELEVATOR         -> stringResource(R.string.facility_elevator)
-    FacilityType.ESCALATOR        -> stringResource(R.string.facility_escalator)
-    FacilityType.TOILET           -> stringResource(R.string.facility_toilet)
-    FacilityType.WIFI             -> stringResource(R.string.facility_wifi)
-    FacilityType.INFO_DESK        -> stringResource(R.string.facility_info_desk)
+    FacilityType.ELEVATOR -> stringResource(R.string.facility_elevator)
+    FacilityType.ESCALATOR -> stringResource(R.string.facility_escalator)
+    FacilityType.TOILET -> stringResource(R.string.facility_toilet)
+    FacilityType.WIFI -> stringResource(R.string.facility_wifi)
+    FacilityType.INFO_DESK -> stringResource(R.string.facility_info_desk)
     FacilityType.DEPARTURE_MONITOR -> stringResource(R.string.facility_departure_monitor)
-    FacilityType.RAMP             -> stringResource(R.string.facility_ramp)
-    FacilityType.PARKING          -> stringResource(R.string.facility_parking)
-    FacilityType.BIKE_PARKING     -> stringResource(R.string.facility_bike_parking)
-    FacilityType.WAITING_ROOM     -> stringResource(R.string.facility_waiting_room)
+    FacilityType.RAMP -> stringResource(R.string.facility_ramp)
+    FacilityType.PARKING -> stringResource(R.string.facility_parking)
+    FacilityType.BIKE_PARKING -> stringResource(R.string.facility_bike_parking)
+    FacilityType.WAITING_ROOM -> stringResource(R.string.facility_waiting_room)
 }
 
 // ── Previews (Android Studio) ───────────────────────────────────────────────
@@ -708,8 +719,12 @@ private val previewStation = StationInfo(
         StationFacility("6", FacilityType.ESCALATOR, "Gleis 11/12", FacilityStatus.ACTIVE)
     ),
     staticFacilities = listOf(
-        FacilityType.TOILET, FacilityType.WIFI, FacilityType.INFO_DESK,
-        FacilityType.PARKING, FacilityType.BIKE_PARKING, FacilityType.WAITING_ROOM
+        FacilityType.TOILET,
+        FacilityType.WIFI,
+        FacilityType.INFO_DESK,
+        FacilityType.PARKING,
+        FacilityType.BIKE_PARKING,
+        FacilityType.WAITING_ROOM
     )
 )
 
@@ -747,5 +762,4 @@ private fun ServiceScreenEmptyPreview() = ServicePreviewFrame(null)
 
 @Preview(name = "Bahnhof – Fehler", showBackground = true, widthDp = 400, heightDp = 500)
 @Composable
-private fun ServiceScreenErrorPreview() =
-    ServicePreviewFrame(StationInfo(evaNr = "1", name = "X", error = "Keine Daten verfügbar"))
+private fun ServiceScreenErrorPreview() = ServicePreviewFrame(StationInfo(evaNr = "1", name = "X", error = "Keine Daten verfügbar"))

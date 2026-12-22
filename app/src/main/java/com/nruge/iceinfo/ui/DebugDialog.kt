@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui
 
 import android.content.ClipData
@@ -29,33 +32,31 @@ import androidx.core.content.FileProvider
 import com.nruge.iceinfo.MenuRepository
 import com.nruge.iceinfo.R
 import com.nruge.iceinfo.TrainRepository
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withContext
 
 private data class ApiStatusItem(val label: String, val ok: Boolean, val detail: String, val body: String? = null)
 
-private suspend fun checkExternalUrl(label: String, url: String): ApiStatusItem {
-    return withContext(Dispatchers.IO) {
-        try {
-            val conn = URL(url).openConnection() as HttpURLConnection
-            conn.connectTimeout = 5_000
-            conn.readTimeout    = 5_000
-            conn.requestMethod  = "GET"
-            val code = conn.responseCode
-            val body = runCatching { conn.inputStream.bufferedReader().readText() }.getOrNull()
-            conn.disconnect()
-            val ok = code in 200..499
-            ApiStatusItem(label, ok, if (ok) "OK" else "HTTP $code", body)
-        } catch (e: Exception) {
-            ApiStatusItem(label, false, (e.message ?: e.javaClass.simpleName).take(50))
-        }
+private suspend fun checkExternalUrl(label: String, url: String): ApiStatusItem = withContext(Dispatchers.IO) {
+    try {
+        val conn = URL(url).openConnection() as HttpURLConnection
+        conn.connectTimeout = 5_000
+        conn.readTimeout = 5_000
+        conn.requestMethod = "GET"
+        val code = conn.responseCode
+        val body = runCatching { conn.inputStream.bufferedReader().readText() }.getOrNull()
+        conn.disconnect()
+        val ok = code in 200..499
+        ApiStatusItem(label, ok, if (ok) "OK" else "HTTP $code", body)
+    } catch (e: Exception) {
+        ApiStatusItem(label, false, (e.message ?: e.javaClass.simpleName).take(50))
     }
 }
 
@@ -72,8 +73,11 @@ fun DebugDialog(
     var isLoading by remember { mutableStateOf(true) }
 
     val appVersion = remember {
-        try { context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "?" }
-        catch (_: PackageManager.NameNotFoundException) { "?" }
+        try {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "?"
+        } catch (_: PackageManager.NameNotFoundException) {
+            "?"
+        }
     }
     val osVersion = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
     val device = "${Build.MANUFACTURER} ${Build.MODEL}"
@@ -82,12 +86,12 @@ fun DebugDialog(
         // Externe Checks parallel starten (unabhängig vom ICE-Portal)
         val extAsync = async {
             listOf(
-                "Open-Meteo"       to "https://api.open-meteo.com/v1/forecast?latitude=52&longitude=13&hourly=temperature_2m&forecast_days=1",
+                "Open-Meteo" to "https://api.open-meteo.com/v1/forecast?latitude=52&longitude=13&hourly=temperature_2m&forecast_days=1",
                 "bahn.de Abfahrten" to "https://www.bahn.de/web/api/reiseloesung/abfahrten?ortExtId=8000105&ortId=A%3D1%40L%3D8000105%40",
-                "DB StaDa"         to "https://apis.deutschebahn.com/db-api-marketplace/apis/station-data/v2/stations?limit=1",
-                "DB FaSta"         to "https://apis.deutschebahn.com/db-api-marketplace/apis/fasta/v2/facilities?limit=1",
-                "Wagenreihung"     to "https://www.bahn.de/web/api/reisebegleitung/wagenreihung/vehicle-sequence",
-                "OSM Overpass"     to "https://overpass-api.de/api/interpreter",
+                "DB StaDa" to "https://apis.deutschebahn.com/db-api-marketplace/apis/station-data/v2/stations?limit=1",
+                "DB FaSta" to "https://apis.deutschebahn.com/db-api-marketplace/apis/fasta/v2/facilities?limit=1",
+                "Wagenreihung" to "https://www.bahn.de/web/api/reisebegleitung/wagenreihung/vehicle-sequence",
+                "OSM Overpass" to "https://overpass-api.de/api/interpreter"
             ).map { (label, url) -> checkExternalUrl(label, url) }
         }
 
@@ -100,7 +104,7 @@ fun DebugDialog(
         }
 
         extStatuses = extAsync.await()
-        isLoading   = false
+        isLoading = false
     }
 
     val timestamp = remember {
@@ -127,7 +131,9 @@ fun DebugDialog(
             appendLine("--- ${item.label} ---")
             when {
                 !item.ok -> appendLine("FEHLER: ${item.detail}")
+
                 item.body == null -> appendLine("(kein Body)")
+
                 else -> {
                     val lines = item.body.lines()
                     appendLine(lines.take(maxLines).joinToString("\n"))
@@ -223,20 +229,24 @@ fun DebugDialog(
 
                     DebugCard(title = "ICE Portal") {
                         iceStatuses.forEachIndexed { i, item ->
-                            if (i > 0) HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-                                modifier = Modifier.padding(vertical = 2.dp)
-                            )
+                            if (i > 0) {
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                    modifier = Modifier.padding(vertical = 2.dp)
+                                )
+                            }
                             ApiStatusRow(item)
                         }
                     }
 
                     DebugCard(title = "Externe APIs") {
                         extStatuses.forEachIndexed { i, item ->
-                            if (i > 0) HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-                                modifier = Modifier.padding(vertical = 2.dp)
-                            )
+                            if (i > 0) {
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                    modifier = Modifier.padding(vertical = 2.dp)
+                                )
+                            }
                             ApiStatusRow(item)
                         }
                     }
@@ -309,8 +319,11 @@ private fun ApiStatusRow(item: ApiStatusItem) {
             text = item.detail,
             style = MaterialTheme.typography.bodySmall,
             fontFamily = FontFamily.Monospace,
-            color = if (item.ok) MaterialTheme.colorScheme.onSurfaceVariant
-                    else MaterialTheme.colorScheme.error
+            color = if (item.ok) {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.error
+            }
         )
     }
 }

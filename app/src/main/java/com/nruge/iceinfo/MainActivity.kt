@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo
 
 import android.annotation.SuppressLint
@@ -10,6 +13,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -24,23 +28,19 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.WifiTetheringError
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.WifiTetheringError
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
@@ -48,18 +48,23 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.*
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -67,9 +72,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.pager.rememberPagerState
-import com.nruge.iceinfo.ui.navigationItems
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
@@ -77,13 +79,11 @@ import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
-import kotlinx.coroutines.launch
 import com.nruge.iceinfo.model.*
-import com.nruge.iceinfo.ui.AppNavigationBar
 import com.nruge.iceinfo.ui.AppNavigation
+import com.nruge.iceinfo.ui.AppNavigationBar
 import com.nruge.iceinfo.ui.AppTopBar
 import com.nruge.iceinfo.ui.ChangelogDialog
-import com.nruge.iceinfo.ui.WhatsNewDialog
 import com.nruge.iceinfo.ui.CrashReportingConsentDialog
 import com.nruge.iceinfo.ui.DebugDialog
 import com.nruge.iceinfo.ui.InfoDialog
@@ -92,11 +92,13 @@ import com.nruge.iceinfo.ui.OnboardingDialog
 import com.nruge.iceinfo.ui.RecordJourneyDialog
 import com.nruge.iceinfo.ui.SettingsScreen
 import com.nruge.iceinfo.ui.StopSelectionDialog
+import com.nruge.iceinfo.ui.WhatsNewDialog
 import com.nruge.iceinfo.ui.components.NoWifiScreen
-
+import com.nruge.iceinfo.ui.navigationItems
 import com.nruge.iceinfo.ui.theme.ICEInfoTheme
 import com.nruge.iceinfo.util.isWIFIonICE as checkWIFIonICE
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -190,8 +192,10 @@ class MainActivity : ComponentActivity() {
             val type = when {
                 highPriority && info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE) ->
                     AppUpdateType.IMMEDIATE
+
                 info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) ->
                     AppUpdateType.FLEXIBLE
+
                 else -> return@addOnSuccessListener
             }
             appUpdateManager.startUpdateFlowForResult(
@@ -310,7 +314,7 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(Unit) { com.nruge.iceinfo.TraewellingAuth.init(context) }
                 var showDebug by remember { mutableStateOf(false) }
                 var showDemoSpeed by remember { mutableStateOf(false) }
-                
+
                 var showOnboarding by remember {
                     mutableStateOf(!com.nruge.iceinfo.util.SettingsManager.isOnboardingShown(context))
                 }
@@ -396,7 +400,8 @@ class MainActivity : ComponentActivity() {
                                     context.startService(stopIntent)
                                 } else {
                                     if (context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
-                                        == PackageManager.PERMISSION_GRANTED) {
+                                        == PackageManager.PERMISSION_GRANTED
+                                    ) {
                                         val intent = Intent(context, IceNotificationService::class.java).apply {
                                             if (isMockMode) {
                                                 putExtra(IceNotificationService.EXTRA_DEMO_SPEED, demoSpeed)
@@ -422,22 +427,31 @@ class MainActivity : ComponentActivity() {
                             onShowJourneys = { showJourneys = true },
                             onShowConnections = { showConnections = true },
                             onNavigateBack = if (showJourneys || showConnections || showSettings) {
-                                { showJourneys = false; showConnections = false; showSettings = false }
-                            } else null,
+                                {
+                                    showJourneys = false
+                                    showConnections = false
+                                    showSettings = false
+                                }
+                            } else {
+                                null
+                            },
                             scrollBehavior = scrollBehavior
                         )
                     },
                     bottomBar = {
-                        if (connectionState != ConnectionState.NO_TRAIN_WIFI && !demoBackInProgress
-                            && !noWifiOverlayVisible
-                            && !showJourneys && !showConnections && !showSettings) {
+                        if (connectionState != ConnectionState.NO_TRAIN_WIFI && !demoBackInProgress &&
+                            !noWifiOverlayVisible &&
+                            !showJourneys && !showConnections && !showSettings
+                        ) {
                             AppNavigationBar(
                                 currentRoute = currentRoute,
                                 enabled = true,
                                 onNavigate = { route ->
                                     val index = navigationItems.indexOfFirst { it.route == route }
-                                    if (index >= 0) coroutineScope.launch {
-                                        pagerState.animateScrollToPage(index)
+                                    if (index >= 0) {
+                                        coroutineScope.launch {
+                                            pagerState.animateScrollToPage(index)
+                                        }
                                     }
                                 }
                             )
@@ -482,66 +496,66 @@ class MainActivity : ComponentActivity() {
                                 }
                         ) {
                             AppNavigation(
-                                    pagerState = pagerState,
-                                    isJourneysVisible = showJourneys,
-                                    isConnectionsVisible = showConnections,
-                                    innerPadding = innerPadding,
-                                    trainStatus = trainStatus,
-                                    pois = pois,
-                                    connections = connections,
-                                    departures = departures,
-                                    weather = weather,
-                                    osmData = osmData,
-                                    isMockMode = isMockMode,
-                                    demoSpeed = demoSpeed,
-                                    showDemoSpeed = showDemoSpeed,
-                                    reducedMotion = reducedMotion,
-                                    showTrainAnimation = showTrainAnimation,
-                                    onDemoSpeedChange = {
-                                        viewModel.setDemoSpeed(it)
-                                        if (serviceRunning && isMockMode) {
-                                            val intent = Intent(context, IceNotificationService::class.java).apply {
-                                                putExtra(IceNotificationService.EXTRA_DEMO_SPEED, it)
-                                            }
-                                            context.startForegroundService(intent)
+                                pagerState = pagerState,
+                                isJourneysVisible = showJourneys,
+                                isConnectionsVisible = showConnections,
+                                innerPadding = innerPadding,
+                                trainStatus = trainStatus,
+                                pois = pois,
+                                connections = connections,
+                                departures = departures,
+                                weather = weather,
+                                osmData = osmData,
+                                isMockMode = isMockMode,
+                                demoSpeed = demoSpeed,
+                                showDemoSpeed = showDemoSpeed,
+                                reducedMotion = reducedMotion,
+                                showTrainAnimation = showTrainAnimation,
+                                onDemoSpeedChange = {
+                                    viewModel.setDemoSpeed(it)
+                                    if (serviceRunning && isMockMode) {
+                                        val intent = Intent(context, IceNotificationService::class.java).apply {
+                                            putExtra(IceNotificationService.EXTRA_DEMO_SPEED, it)
                                         }
-                                    },
-                                    onTargetStopChange = { viewModel.setTargetStop(it) },
-                                    coaches = coaches,
-                                    coachStopName = coachStopName,
-                                    wagenreihungTzns = wagenreihungTzns,
-                                    coachSequenceDiffers = coachSequenceDiffers,
-                                    plannedCoachSequence = plannedCoachSequence,
-                                    onLoadPlannedCoachSequence = { viewModel.loadPlannedCoachSequence() },
-                                    coachSequenceUnavailable = coachSequenceUnavailable,
-                                    coachCatalog = coachCatalog,
-                                    selectedCoach = selectedCoach,
-                                    seatNumber = seatNumber,
-                                    onCoachChange = { viewModel.setCoach(it) },
-                                    onSeatChange = { viewModel.setSeat(it) },
-                                    serviceStation = serviceStation,
-                                    stationSearchResults = stationSearchResults,
-                                    onStationSearchQueryChange = { viewModel.searchStations(it) },
-                                    onStationSelect = { viewModel.selectServiceStation(it) },
-                                    onLoadTrainStation = { eva, name -> viewModel.loadServiceStationFromTrain(eva, name) },
-                                    savedJourneys = savedJourneys,
-                                    onDeleteJourney = { viewModel.deleteJourney(it) },
-                                    onUpdateJourney = { viewModel.updateJourney(it) },
-                                    isRecording = isRecording,
-                                    liveRecording = liveRecording,
-                                    onStartRecording = { viewModel.requestRecording() },
-                                    onExportJourneys = { uri, cb -> viewModel.exportJourneys(uri, cb) },
-                                    onImportJourneys = { uri, cb -> viewModel.importJourneys(uri, cb) },
-                                    menuItems = menuItems,
-                                    isMenuLoading = isMenuLoading,
-                                    onLoadMenu = { viewModel.fetchMenuIfNeeded() },
-                                    podcasts = podcasts,
-                                    isPodcastsLoading = isPodcastsLoading,
-                                    onLoadPodcasts = { viewModel.fetchPodcastsIfNeeded() },
-                                    podcastEpisodes = podcastEpisodes,
-                                    episodesLoadingFor = episodesLoadingFor,
-                                    onLoadEpisodes = { viewModel.fetchEpisodesIfNeeded(it) }
-                                )
+                                        context.startForegroundService(intent)
+                                    }
+                                },
+                                onTargetStopChange = { viewModel.setTargetStop(it) },
+                                coaches = coaches,
+                                coachStopName = coachStopName,
+                                wagenreihungTzns = wagenreihungTzns,
+                                coachSequenceDiffers = coachSequenceDiffers,
+                                plannedCoachSequence = plannedCoachSequence,
+                                onLoadPlannedCoachSequence = { viewModel.loadPlannedCoachSequence() },
+                                coachSequenceUnavailable = coachSequenceUnavailable,
+                                coachCatalog = coachCatalog,
+                                selectedCoach = selectedCoach,
+                                seatNumber = seatNumber,
+                                onCoachChange = { viewModel.setCoach(it) },
+                                onSeatChange = { viewModel.setSeat(it) },
+                                serviceStation = serviceStation,
+                                stationSearchResults = stationSearchResults,
+                                onStationSearchQueryChange = { viewModel.searchStations(it) },
+                                onStationSelect = { viewModel.selectServiceStation(it) },
+                                onLoadTrainStation = { eva, name -> viewModel.loadServiceStationFromTrain(eva, name) },
+                                savedJourneys = savedJourneys,
+                                onDeleteJourney = { viewModel.deleteJourney(it) },
+                                onUpdateJourney = { viewModel.updateJourney(it) },
+                                isRecording = isRecording,
+                                liveRecording = liveRecording,
+                                onStartRecording = { viewModel.requestRecording() },
+                                onExportJourneys = { uri, cb -> viewModel.exportJourneys(uri, cb) },
+                                onImportJourneys = { uri, cb -> viewModel.importJourneys(uri, cb) },
+                                menuItems = menuItems,
+                                isMenuLoading = isMenuLoading,
+                                onLoadMenu = { viewModel.fetchMenuIfNeeded() },
+                                podcasts = podcasts,
+                                isPodcastsLoading = isPodcastsLoading,
+                                onLoadPodcasts = { viewModel.fetchPodcastsIfNeeded() },
+                                podcastEpisodes = podcastEpisodes,
+                                episodesLoadingFor = episodesLoadingFor,
+                                onLoadEpisodes = { viewModel.fetchEpisodesIfNeeded(it) }
+                            )
                             // NoWifiScreen als Overlay wenn nicht verbunden und nicht auf Journeys-Screen
                             AnimatedVisibility(
                                 visible = noWifiOverlayVisible,
@@ -563,14 +577,15 @@ class MainActivity : ComponentActivity() {
                             // der NoWifiScreen die Meldung nicht ohnehin schon zeigt. Nicht beim
                             // Neuverbinden (eigener Zustand), sonst widerspräche es dem TopBar-Badge.
                             AnimatedVisibility(
-                                visible = connectionState == ConnectionState.API_UNREACHABLE
-                                    && !isRecording && !noWifiOverlayVisible,
+                                visible = connectionState == ConnectionState.API_UNREACHABLE &&
+                                    !isRecording && !noWifiOverlayVisible,
                                 enter = slideInVertically { it } + fadeIn(),
                                 exit = slideOutVertically { it } + fadeOut(),
                                 modifier = Modifier
                                     .align(Alignment.BottomCenter)
                                     .padding(
-                                        start = 16.dp, end = 16.dp,
+                                        start = 16.dp,
+                                        end = 16.dp,
                                         bottom = 16.dp + innerPadding.calculateBottomPadding()
                                     )
                             ) {
@@ -612,10 +627,16 @@ class MainActivity : ComponentActivity() {
                             // (Zurück-Pfeil in der geteilten AppTopBar, siehe onNavigateBack).
                             AnimatedVisibility(
                                 visible = showSettings,
-                                enter = if (reducedMotion) fadeIn() else
-                                    slideInHorizontally(tween(300)) { it } + fadeIn(tween(200)),
-                                exit = if (reducedMotion) fadeOut() else
+                                enter = if (reducedMotion) {
+                                    fadeIn()
+                                } else {
+                                    slideInHorizontally(tween(300)) { it } + fadeIn(tween(200))
+                                },
+                                exit = if (reducedMotion) {
+                                    fadeOut()
+                                } else {
                                     slideOutHorizontally(tween(250)) { it } + fadeOut(tween(150))
+                                }
                             ) {
                                 SettingsScreen(
                                     modifier = Modifier
@@ -682,14 +703,19 @@ class MainActivity : ComponentActivity() {
                         onRecord = { recordGps -> viewModel.startRecording(recordGps) },
                         onCheckIn = { exitStop ->
                             coroutineScope.launch {
-                                val msg = when (val r = com.nruge.iceinfo.TraewellingRepository
-                                    .checkIn(context, trainStatus, exitStop)) {
+                                val msg = when (
+                                    val r = com.nruge.iceinfo.TraewellingRepository
+                                        .checkIn(context, trainStatus, exitStop)
+                                ) {
                                     com.nruge.iceinfo.TraewellingRepository.CheckInResult.Success ->
                                         context.getString(R.string.checkin_success)
+
                                     com.nruge.iceinfo.TraewellingRepository.CheckInResult.NotConnected ->
                                         context.getString(R.string.checkin_not_connected)
+
                                     com.nruge.iceinfo.TraewellingRepository.CheckInResult.TrainNotFound ->
                                         context.getString(R.string.checkin_train_not_found)
+
                                     is com.nruge.iceinfo.TraewellingRepository.CheckInResult.Failure ->
                                         r.message ?: context.getString(R.string.checkin_failed)
                                 }
@@ -732,7 +758,8 @@ class MainActivity : ComponentActivity() {
                         onAccept = {
                             com.nruge.iceinfo.util.SettingsManager.setCrashReportingEnabled(context, true)
                             com.nruge.iceinfo.util.SettingsManager.setCrashConsentVersion(
-                                context, com.nruge.iceinfo.BuildConfig.VERSION_CODE
+                                context,
+                                com.nruge.iceinfo.BuildConfig.VERSION_CODE
                             )
                             runCatching {
                                 com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance()
@@ -743,7 +770,8 @@ class MainActivity : ComponentActivity() {
                         onDecline = {
                             com.nruge.iceinfo.util.SettingsManager.setCrashReportingEnabled(context, false)
                             com.nruge.iceinfo.util.SettingsManager.setCrashConsentVersion(
-                                context, com.nruge.iceinfo.BuildConfig.VERSION_CODE
+                                context,
+                                com.nruge.iceinfo.BuildConfig.VERSION_CODE
                             )
                             runCatching {
                                 com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance()

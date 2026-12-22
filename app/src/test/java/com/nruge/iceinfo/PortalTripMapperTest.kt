@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo
 
 import com.nruge.iceinfo.model.PortalTrip
@@ -11,7 +14,10 @@ import org.junit.Test
 /** Echte Antwort von `/api1/rs/trip` (ICE 1577, 2026-12-03, kurz vor Wabern). */
 class PortalTripMapperTest {
 
-    private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+    }
 
     private val trip: PortalTrip = json.decodeFromString(
         javaClass.classLoader!!.getResource("portal_trip_ice1577.json")!!.readText()
@@ -23,8 +29,12 @@ class PortalTripMapperTest {
 
     private fun coordsForAll() = trip.stops.associate {
         it.stationEvaNumber to when (it.stationEvaNumber) {
-            "8003200" -> 51.313 to 9.447   // Kassel-Wilhelmshöhe
-            "8000368" -> 51.103 to 9.358   // Wabern
+            "8003200" -> 51.313 to 9.447
+
+            // Kassel-Wilhelmshöhe
+            "8000368" -> 51.103 to 9.358
+
+            // Wabern
             else -> 50.0 + trip.stops.indexOf(it) * 0.01 to 9.0
         }
     }

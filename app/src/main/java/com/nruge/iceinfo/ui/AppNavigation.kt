@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui
 
 import androidx.compose.animation.AnimatedVisibility
@@ -36,15 +39,15 @@ import androidx.compose.ui.unit.dp
 import com.nruge.iceinfo.R
 import com.nruge.iceinfo.model.ConnectingTrain
 import com.nruge.iceinfo.model.Departure
+import com.nruge.iceinfo.model.LiveRecordingState
+import com.nruge.iceinfo.model.MenuCategory
 import com.nruge.iceinfo.model.OsmTrackData
 import com.nruge.iceinfo.model.PoiItem
+import com.nruge.iceinfo.model.SavedJourney
 import com.nruge.iceinfo.model.StationInfo
 import com.nruge.iceinfo.model.StationSearchResult
 import com.nruge.iceinfo.model.TrainStatus
 import com.nruge.iceinfo.model.WeatherInfo
-import com.nruge.iceinfo.model.LiveRecordingState
-import com.nruge.iceinfo.model.MenuCategory
-import com.nruge.iceinfo.model.SavedJourney
 import com.nruge.iceinfo.ui.components.ConnectionsScreen
 import com.nruge.iceinfo.ui.components.HomeScreen
 import com.nruge.iceinfo.ui.components.JourneyScreen
@@ -117,106 +120,126 @@ fun AppNavigation(
             .padding(innerPadding)
             .fillMaxSize()
     ) {
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxSize(),
+            beyondViewportPageCount = 0,
+            key = { it },
+            userScrollEnabled = !isJourneysVisible && !isConnectionsVisible
+        ) { page ->
+            Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
+                when (navigationItems.getOrNull(page)) {
+                    Screen.Home -> {
+                        if (!trainStatus.isConnected && !isMockMode) {
+                            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer))
+                        } else {
+                            HomeScreen(
+                                status = if (isMockMode) trainStatus.copy(speed = demoSpeed) else trainStatus,
+                                weather = weather,
+                                isMockMode = isMockMode,
+                                demoSpeed = demoSpeed,
+                                showDemoSpeed = showDemoSpeed,
+                                reducedMotion = reducedMotion,
+                                showTrainAnimation = showTrainAnimation,
+                                coaches = coaches,
+                                coachStopName = coachStopName,
+                                wagenreihungTzns = wagenreihungTzns,
+                                coachSequenceDiffers = coachSequenceDiffers,
+                                plannedCoachSequence = plannedCoachSequence,
+                                onLoadPlannedCoachSequence = onLoadPlannedCoachSequence,
+                                coachSequenceUnavailable = coachSequenceUnavailable,
+                                coachCatalog = coachCatalog,
+                                selectedCoach = selectedCoach,
+                                seatNumber = seatNumber,
+                                menuCategories = menuItems,
+                                isMenuLoading = isMenuLoading,
+                                onLoadMenu = onLoadMenu,
+                                menuFabClicks = menuFabClicks,
+                                podcasts = podcasts,
+                                isPodcastsLoading = isPodcastsLoading,
+                                onLoadPodcasts = onLoadPodcasts,
+                                podcastEpisodes = podcastEpisodes,
+                                episodesLoadingFor = episodesLoadingFor,
+                                onLoadEpisodes = onLoadEpisodes,
+                                onDemoSpeedChange = onDemoSpeedChange,
+                                onTargetStopChange = onTargetStopChange,
+                                onCoachChange = onCoachChange,
+                                onSeatChange = onSeatChange
+                            )
+                        }
+                    }
 
-    HorizontalPager(
-        state = pagerState,
-        modifier = Modifier.fillMaxSize(),
-        beyondViewportPageCount = 0,
-        key = { it },
-        userScrollEnabled = !isJourneysVisible && !isConnectionsVisible
-    ) { page ->
-        Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
-        when (navigationItems.getOrNull(page)) {
-            Screen.Home -> {
-                if (!trainStatus.isConnected && !isMockMode) {
-                    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer))
-                } else {
-                    HomeScreen(
-                        status = if (isMockMode) trainStatus.copy(speed = demoSpeed) else trainStatus,
-                        weather = weather,
+                    Screen.Stops -> JourneyScreen(
+                        status = trainStatus,
+                        osmData = osmData,
+                        pois = pois,
                         isMockMode = isMockMode,
-                        demoSpeed = demoSpeed,
-                        showDemoSpeed = showDemoSpeed,
-                        reducedMotion = reducedMotion,
-                        showTrainAnimation = showTrainAnimation,
-                        coaches = coaches,
-                        coachStopName = coachStopName,
-                        wagenreihungTzns = wagenreihungTzns,
-                        coachSequenceDiffers = coachSequenceDiffers,
-                        plannedCoachSequence = plannedCoachSequence,
-                        onLoadPlannedCoachSequence = onLoadPlannedCoachSequence,
-                        coachSequenceUnavailable = coachSequenceUnavailable,
-                        coachCatalog = coachCatalog,
-                        selectedCoach = selectedCoach,
-                        seatNumber = seatNumber,
-                        menuCategories = menuItems,
-                        isMenuLoading = isMenuLoading,
-                        onLoadMenu = onLoadMenu,
-                        menuFabClicks = menuFabClicks,
-                        podcasts = podcasts,
-                        isPodcastsLoading = isPodcastsLoading,
-                        onLoadPodcasts = onLoadPodcasts,
-                        podcastEpisodes = podcastEpisodes,
-                        episodesLoadingFor = episodesLoadingFor,
-                        onLoadEpisodes = onLoadEpisodes,
-                        onDemoSpeedChange = onDemoSpeedChange,
-                        onTargetStopChange = onTargetStopChange,
-                        onCoachChange = onCoachChange,
-                        onSeatChange = onSeatChange
+                        reducedMotion = reducedMotion
                     )
-                }
-            }
-            Screen.Stops -> JourneyScreen(
-                status = trainStatus,
-                osmData = osmData,
-                pois = pois,
-                isMockMode = isMockMode,
-                reducedMotion = reducedMotion
-            )
-            Screen.Service -> ServiceScreen(
-                status = trainStatus,
-                serviceStation = serviceStation,
-                searchResults = stationSearchResults,
-                onSearchQueryChange = onStationSearchQueryChange,
-                onStationSelect = onStationSelect,
-                onLoadTrainStation = onLoadTrainStation,
-                searchFabClicks = searchFabClicks
-            )
-            Screen.Connections -> ConnectionsScreen(
-                status = trainStatus,
-                connections = connections,
-                departures = departures,
-                isMockMode = isMockMode
-            )
-            Screen.Journeys -> JourneysScreen(
-                journeys = savedJourneys,
-                onDeleteJourney = onDeleteJourney,
-                onUpdateJourney = onUpdateJourney,
-                isConnected = trainStatus.isConnected,
-                isRecording = isRecording,
-                liveRecording = liveRecording,
-                onStartRecording = onStartRecording,
-                onExportJourneys = onExportJourneys,
-                onImportJourneys = onImportJourneys,
-                showRecordFab = false
-            )
-            else -> Box(Modifier.fillMaxSize())
-        }
-        } // clipToBounds Box
-    }
 
-    // Feste FAB-Ebene: wischt nicht mit den Pager-Seiten mit
-    if (!isJourneysVisible && !isConnectionsVisible) {
-        Crossfade(
-            targetState = navigationItems.getOrNull(pagerState.currentPage),
-            label = "pagerFab",
-            modifier = Modifier.fillMaxSize()
-        ) { screen ->
-            Box(modifier = Modifier.fillMaxSize()) {
-                when (screen) {
-                    Screen.Home -> if (trainStatus.isConnected || isMockMode) {
-                        FloatingActionButton(
-                            onClick = { menuFabClicks++ },
+                    Screen.Service -> ServiceScreen(
+                        status = trainStatus,
+                        serviceStation = serviceStation,
+                        searchResults = stationSearchResults,
+                        onSearchQueryChange = onStationSearchQueryChange,
+                        onStationSelect = onStationSelect,
+                        onLoadTrainStation = onLoadTrainStation,
+                        searchFabClicks = searchFabClicks
+                    )
+
+                    Screen.Connections -> ConnectionsScreen(
+                        status = trainStatus,
+                        connections = connections,
+                        departures = departures,
+                        isMockMode = isMockMode
+                    )
+
+                    Screen.Journeys -> JourneysScreen(
+                        journeys = savedJourneys,
+                        onDeleteJourney = onDeleteJourney,
+                        onUpdateJourney = onUpdateJourney,
+                        isConnected = trainStatus.isConnected,
+                        isRecording = isRecording,
+                        liveRecording = liveRecording,
+                        onStartRecording = onStartRecording,
+                        onExportJourneys = onExportJourneys,
+                        onImportJourneys = onImportJourneys,
+                        showRecordFab = false
+                    )
+
+                    else -> Box(Modifier.fillMaxSize())
+                }
+            } // clipToBounds Box
+        }
+
+        // Feste FAB-Ebene: wischt nicht mit den Pager-Seiten mit
+        if (!isJourneysVisible && !isConnectionsVisible) {
+            Crossfade(
+                targetState = navigationItems.getOrNull(pagerState.currentPage),
+                label = "pagerFab",
+                modifier = Modifier.fillMaxSize()
+            ) { screen ->
+                Box(modifier = Modifier.fillMaxSize()) {
+                    when (screen) {
+                        Screen.Home -> if (trainStatus.isConnected || isMockMode) {
+                            FloatingActionButton(
+                                onClick = { menuFabClicks++ },
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(end = 16.dp, bottom = 16.dp),
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                shape = MaterialTheme.shapes.extraLarge
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Restaurant,
+                                    contentDescription = stringResource(R.string.nav_menu)
+                                )
+                            }
+                        }
+
+                        Screen.Service -> FloatingActionButton(
+                            onClick = { searchFabClicks++ },
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
                                 .padding(end = 16.dp, bottom = 16.dp),
@@ -225,53 +248,45 @@ fun AppNavigation(
                             shape = MaterialTheme.shapes.extraLarge
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Restaurant,
-                                contentDescription = stringResource(R.string.nav_menu)
+                                imageVector = Icons.Default.Search,
+                                contentDescription = stringResource(R.string.service_search_station)
                             )
                         }
+
+                        Screen.Journeys -> if (trainStatus.isConnected && !isRecording) {
+                            ExtendedFloatingActionButton(
+                                onClick = onStartRecording,
+                                icon = { Icon(Icons.Default.FiberManualRecord, contentDescription = null) },
+                                text = { Text(stringResource(R.string.record_fab)) },
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .padding(bottom = 24.dp),
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            )
+                        }
+
+                        else -> {}
                     }
-                    Screen.Service -> FloatingActionButton(
-                        onClick = { searchFabClicks++ },
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(end = 16.dp, bottom = 16.dp),
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        shape = MaterialTheme.shapes.extraLarge
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = stringResource(R.string.service_search_station)
-                        )
-                    }
-                    Screen.Journeys -> if (trainStatus.isConnected && !isRecording) {
-                        ExtendedFloatingActionButton(
-                            onClick = onStartRecording,
-                            icon = { Icon(Icons.Default.FiberManualRecord, contentDescription = null) },
-                            text = { Text(stringResource(R.string.record_fab)) },
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(bottom = 24.dp),
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        )
-                    }
-                    else -> {}
                 }
             }
         }
-    }
-
     } // Box (Pager + FAB-Ebene)
 
     // Overlay: Meine Fahrten — bleibt auch ohne Zug-WLAN über das Top-Bar-Menü erreichbar
     // (die Bottom-Navigation ist offline ausgeblendet).
     AnimatedVisibility(
         visible = isJourneysVisible,
-        enter = if (reducedMotion) fadeIn() else
-            slideInHorizontally(tween(300)) { it } + fadeIn(tween(200)),
-        exit = if (reducedMotion) fadeOut() else
+        enter = if (reducedMotion) {
+            fadeIn()
+        } else {
+            slideInHorizontally(tween(300)) { it } + fadeIn(tween(200))
+        },
+        exit = if (reducedMotion) {
+            fadeOut()
+        } else {
             slideOutHorizontally(tween(250)) { it } + fadeOut(tween(150))
+        }
     ) {
         JourneysScreen(
             modifier = Modifier
@@ -293,10 +308,16 @@ fun AppNavigation(
     // Overlay: Anschlüsse — aus der Bottom-Navigation ins Top-Bar-Menü umgezogen.
     AnimatedVisibility(
         visible = isConnectionsVisible,
-        enter = if (reducedMotion) fadeIn() else
-            slideInHorizontally(tween(300)) { it } + fadeIn(tween(200)),
-        exit = if (reducedMotion) fadeOut() else
+        enter = if (reducedMotion) {
+            fadeIn()
+        } else {
+            slideInHorizontally(tween(300)) { it } + fadeIn(tween(200))
+        },
+        exit = if (reducedMotion) {
+            fadeOut()
+        } else {
             slideOutHorizontally(tween(250)) { it } + fadeOut(tween(150))
+        }
     ) {
         ConnectionsScreen(
             modifier = Modifier

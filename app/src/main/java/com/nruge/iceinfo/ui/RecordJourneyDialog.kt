@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui
 
 import androidx.compose.foundation.layout.*
@@ -71,7 +74,6 @@ fun RecordJourneyDialog(
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-
                 // ── Teil 1: Fahrt aufzeichnen ────────────────────────────────
                 SectionCard {
                     Text(
@@ -110,8 +112,11 @@ fun RecordJourneyDialog(
                                 Icons.Default.GpsFixed,
                                 contentDescription = null,
                                 modifier = Modifier.size(20.dp),
-                                tint = if (recordGps) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurfaceVariant
+                                tint = if (recordGps) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                }
                             )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
@@ -139,8 +144,11 @@ fun RecordJourneyDialog(
                             enabled = selectedExit != null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Icon(Icons.Default.FiberManualRecord, contentDescription = null,
-                                modifier = Modifier.size(16.dp))
+                            Icon(
+                                Icons.Default.FiberManualRecord,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
                             Spacer(Modifier.width(6.dp))
                             Text(stringResource(R.string.record_confirm))
                         }
@@ -160,8 +168,11 @@ fun RecordJourneyDialog(
                             enabled = selectedExit != null,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Icon(Icons.Default.Train, contentDescription = null,
-                                modifier = Modifier.size(16.dp))
+                            Icon(
+                                Icons.Default.Train,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
                             Spacer(Modifier.width(6.dp))
                             Text(stringResource(R.string.checkin_button))
                         }
@@ -189,8 +200,11 @@ private fun ExitStopPicker(
             onClick = { expanded = true },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Icon(Icons.Default.Train, contentDescription = null,
-                modifier = Modifier.size(18.dp))
+            Icon(
+                Icons.Default.Train,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
             Spacer(Modifier.width(8.dp))
             Text(
                 text = selected?.name ?: stringResource(R.string.checkin_exit_label),
@@ -225,7 +239,10 @@ private fun ExitStopPicker(
                             Icon(Icons.Default.Check, contentDescription = null)
                         }
                     },
-                    onClick = { onSelect(stop.evaNr); expanded = false }
+                    onClick = {
+                        onSelect(stop.evaNr)
+                        expanded = false
+                    }
                 )
             }
         }

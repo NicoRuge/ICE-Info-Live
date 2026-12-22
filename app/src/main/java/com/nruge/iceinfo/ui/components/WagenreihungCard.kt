@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo.ui.components
 
 import androidx.compose.foundation.Canvas
@@ -38,7 +41,7 @@ import com.nruge.iceinfo.sampleCoaches
 import com.nruge.iceinfo.ui.theme.ICEInfoTheme
 
 private val COACH_HEIGHT = 56.dp
-private val NOSE_DEPTH   = 18.dp
+private val NOSE_DEPTH = 18.dp
 
 // ─── Public card ─────────────────────────────────────────────────────────────
 
@@ -65,11 +68,11 @@ fun WagenreihungCard(
         )
     }
 
-    val firstClassBg  = MaterialTheme.colorScheme.primaryContainer
+    val firstClassBg = MaterialTheme.colorScheme.primaryContainer
     val secondClassBg = MaterialTheme.colorScheme.surfaceContainerHigh
-    val diningBg      = MaterialTheme.colorScheme.tertiaryContainer
-    val outlineColor  = MaterialTheme.colorScheme.outlineVariant
-    val onSurfaceVar  = MaterialTheme.colorScheme.onSurfaceVariant
+    val diningBg = MaterialTheme.colorScheme.tertiaryContainer
+    val outlineColor = MaterialTheme.colorScheme.outlineVariant
+    val onSurfaceVar = MaterialTheme.colorScheme.onSurfaceVariant
 
     val hasDining = coaches.any { it.vehicleCategory.contains("DINING", ignoreCase = true) }
 
@@ -78,7 +81,6 @@ fun WagenreihungCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-
             // ── Header: title + class legend ──────────────────────────────────
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -103,7 +105,7 @@ fun WagenreihungCard(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    WagonLegendChip(firstClassBg,  outlineColor, "1. Kl.", onSurfaceVar)
+                    WagonLegendChip(firstClassBg, outlineColor, "1. Kl.", onSurfaceVar)
                     WagonLegendChip(secondClassBg, outlineColor, "2. Kl.", onSurfaceVar)
                     if (hasDining) {
                         WagonLegendChip(diningBg, outlineColor, "Speise", onSurfaceVar)
@@ -169,14 +171,14 @@ fun CoachTrainRow(
     selectedCoach: Int?,
     modifier: Modifier = Modifier
 ) {
-    val firstClassBg  = MaterialTheme.colorScheme.primaryContainer
+    val firstClassBg = MaterialTheme.colorScheme.primaryContainer
     val secondClassBg = MaterialTheme.colorScheme.surfaceContainerHigh
-    val diningBg      = MaterialTheme.colorScheme.tertiaryContainer
-    val locoBg        = MaterialTheme.colorScheme.secondaryContainer
+    val diningBg = MaterialTheme.colorScheme.tertiaryContainer
+    val locoBg = MaterialTheme.colorScheme.secondaryContainer
     val selectedColor = MaterialTheme.colorScheme.primary
-    val outlineColor  = MaterialTheme.colorScheme.outlineVariant
-    val onSurface     = MaterialTheme.colorScheme.onSurface
-    val onSurfaceVar  = MaterialTheme.colorScheme.onSurfaceVariant
+    val outlineColor = MaterialTheme.colorScheme.outlineVariant
+    val onSurface = MaterialTheme.colorScheme.onSurface
+    val onSurfaceVar = MaterialTheme.colorScheme.onSurfaceVariant
 
     // Group consecutive same-sector coaches into segments (preserves train order)
     data class Segment(val sector: String, val coaches: List<Coach>)
@@ -198,7 +200,6 @@ fun CoachTrainRow(
     ) {
         segments.forEachIndexed { segIdx, segment ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-
                 // Sector chip above the group
                 if (segment.sector.isNotBlank()) {
                     Surface(
@@ -225,28 +226,30 @@ fun CoachTrainRow(
                     segment.coaches.forEachIndexed { coachIdx, coach ->
                         val flatIdx = segments.take(segIdx).sumOf { it.coaches.size } + coachIdx
                         val isFirst = flatIdx == 0
-                        val isLast  = flatIdx == coaches.lastIndex
+                        val isLast = flatIdx == coaches.lastIndex
                         val prevCoach = coaches.getOrNull(flatIdx - 1)
                         val prevIsLocoOrControl = prevCoach != null &&
-                            (prevCoach.vehicleCategory == "LOCOMOTIVE" ||
-                             prevCoach.vehicleCategory.contains("CONTROLCAR", ignoreCase = true))
+                            (
+                                prevCoach.vehicleCategory == "LOCOMOTIVE" ||
+                                    prevCoach.vehicleCategory.contains("CONTROLCAR", ignoreCase = true)
+                                )
                         val isLocoOrControl = coach.vehicleCategory == "LOCOMOTIVE" ||
                             coach.vehicleCategory.contains("CONTROLCAR", ignoreCase = true)
                         val forceNoseRight = isLocoOrControl && !isFirst && !isLast && !prevIsLocoOrControl
                         WagonItem(
-                            coach          = coach,
-                            isSelected     = coach.coachNumber == selectedCoach,
+                            coach = coach,
+                            isSelected = coach.coachNumber == selectedCoach,
                             isFirstInTrain = isFirst,
-                            isLastInTrain  = isLast,
+                            isLastInTrain = isLast,
                             forceNoseRight = forceNoseRight,
-                            firstClassBg  = firstClassBg,
+                            firstClassBg = firstClassBg,
                             secondClassBg = secondClassBg,
-                            diningBg      = diningBg,
-                            locoBg        = locoBg,
+                            diningBg = diningBg,
+                            locoBg = locoBg,
                             selectedColor = selectedColor,
-                            outlineColor  = outlineColor,
-                            onSurface     = onSurface,
-                            onSurfaceVar  = onSurfaceVar
+                            outlineColor = outlineColor,
+                            onSurface = onSurface,
+                            onSurfaceVar = onSurfaceVar
                         )
                     }
                 }
@@ -286,45 +289,48 @@ private fun WagonItem(
     onSurface: Color,
     onSurfaceVar: Color
 ) {
-    val cat       = coach.vehicleCategory
-    val isClosed  = coach.isClosed
-    val isLoco    = cat == "LOCOMOTIVE"
-    val isDining  = cat.contains("DINING",      ignoreCase = true)
-    val isControl = cat.contains("CONTROLCAR",  ignoreCase = true)
-    val isFirst   = coach.hasFirstClass && !coach.hasSecondClass
-    val isMixed   = coach.hasFirstClass && coach.hasSecondClass
+    val cat = coach.vehicleCategory
+    val isClosed = coach.isClosed
+    val isLoco = cat == "LOCOMOTIVE"
+    val isDining = cat.contains("DINING", ignoreCase = true)
+    val isControl = cat.contains("CONTROLCAR", ignoreCase = true)
+    val isFirst = coach.hasFirstClass && !coach.hasSecondClass
+    val isMixed = coach.hasFirstClass && coach.hasSecondClass
 
-    val closedBg     = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.4f)
+    val closedBg = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.4f)
     val closedBorder = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
 
     val bgColor = when {
-        isClosed  -> closedBg
-        isLoco    -> locoBg
-        isDining  -> diningBg
+        isClosed -> closedBg
+        isLoco -> locoBg
+        isDining -> diningBg
         isFirst || isMixed -> firstClassBg
-        else      -> secondClassBg
+        else -> secondClassBg
     }
     val borderColor = when {
         isSelected -> selectedColor
-        isClosed   -> closedBorder
-        else       -> outlineColor
+        isClosed -> closedBorder
+        else -> outlineColor
     }
-    val borderDp    = if (isSelected) 2.dp else 1.dp
-    val winAlpha    = when {
-        isClosed   -> 0f      // gesperrt: keine Fenster zeichnen
+    val borderDp = if (isSelected) 2.dp else 1.dp
+    val winAlpha = when {
+        isClosed -> 0f
+
+        // gesperrt: keine Fenster zeichnen
         isSelected -> 0.28f
-        else       -> 0.15f
+
+        else -> 0.15f
     }
 
     val coachWidth = when {
-        isLoco   -> 36.dp
+        isLoco -> 36.dp
         isDining -> 56.dp
-        else     -> 46.dp
+        else -> 46.dp
     }
 
     // For control cars: nose on the outward end of the train.
     // forceNoseRight handles middle locos in Doppeltraktion (rear of first train section).
-    val noseLeft  = isFirstInTrain
+    val noseLeft = isFirstInTrain
     val noseRight = isLastInTrain || forceNoseRight
 
     val diningIconTint = MaterialTheme.colorScheme.onTertiaryContainer
@@ -334,22 +340,25 @@ private fun WagonItem(
         verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
         // ── Wagon body: Canvas + optional icon overlay ────────────────────────
-        val bdp  = borderDp
+        val bdp = borderDp
         val fcBg = firstClassBg
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier.size(width = coachWidth, height = COACH_HEIGHT)
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {
-                val sw      = bdp.toPx()
-                val r       = 4.dp.toPx()
-                val nose    = NOSE_DEPTH.toPx()
+                val sw = bdp.toPx()
+                val r = 4.dp.toPx()
+                val nose = NOSE_DEPTH.toPx()
                 val numCols = if (coachWidth == 46.dp) 3 else 2
 
                 when {
                     isControl || isLoco -> {
-                        val path = if (noseRight) buildNoseRight(size, r, nose)
-                                   else           buildNoseLeft(size, r, nose)
+                        val path = if (noseRight) {
+                            buildNoseRight(size, r, nose)
+                        } else {
+                            buildNoseLeft(size, r, nose)
+                        }
                         drawPath(path, bgColor)
                         if (isMixed) {
                             withTransform({ clipRect(size.width / 2, 0f, size.width, size.height) }) {
@@ -359,7 +368,7 @@ private fun WagonItem(
                         drawPath(path, borderColor, style = Stroke(width = sw))
                         // Windows shifted away from the nose
                         val winStart = if (!noseRight) nose + 3.dp.toPx() else 3.dp.toPx()
-                        val winEnd   = if (noseRight)  size.width - nose - 3.dp.toPx() else size.width - 3.dp.toPx()
+                        val winEnd = if (noseRight) size.width - nose - 3.dp.toPx() else size.width - 3.dp.toPx()
                         drawWagonWindows(winStart, winEnd, numCols = 2, onSurface, winAlpha)
                     }
 
@@ -407,15 +416,15 @@ private fun WagonItem(
         Text(
             text = when {
                 isClosed -> stringResource(R.string.coach_closed)
-                isLoco   -> ""
-                else     -> coach.coachNumber.toString()
+                isLoco -> ""
+                else -> coach.coachNumber.toString()
             },
             style = MaterialTheme.typography.labelSmall,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
             color = when {
                 isSelected -> selectedColor
-                isClosed   -> onSurfaceVar
-                else       -> onSurface
+                isClosed -> onSurfaceVar
+                else -> onSurface
             }
         )
 
@@ -456,13 +465,13 @@ private fun buildNoseRight(size: Size, r: Float, noseDepth: Float): Path = Path(
     val noseX = size.width - noseDepth
     // moveTo must match the arc's starting point (180° of top-left oval = (0, r))
     moveTo(0f, r)
-    arcTo(Rect(0f, 0f, 2 * r, 2 * r), 180f, 90f, false)   // top-left corner → (r, 0)
+    arcTo(Rect(0f, 0f, 2 * r, 2 * r), 180f, 90f, false) // top-left corner → (r, 0)
     lineTo(noseX, 0f)
     cubicTo(noseX + noseDepth * 0.55f, 0f, size.width, size.height * 0.3f, size.width, size.height / 2)
     cubicTo(size.width, size.height * 0.7f, noseX + noseDepth * 0.55f, size.height, noseX, size.height)
     lineTo(r, size.height)
-    arcTo(Rect(0f, size.height - 2 * r, 2 * r, size.height), 90f, 90f, false)  // bottom-left corner → (0, h-r)
-    close()  // line back to (0, r)
+    arcTo(Rect(0f, size.height - 2 * r, 2 * r, size.height), 90f, 90f, false) // bottom-left corner → (0, h-r)
+    close() // line back to (0, r)
 }
 
 // ─── Canvas draw helpers ──────────────────────────────────────────────────────
@@ -475,24 +484,24 @@ private fun DrawScope.drawWagonWindows(
     onSurface: Color,
     alpha: Float
 ) {
-    val winW  = 7.dp.toPx()
-    val winH  = 9.dp.toPx()
-    val gapX  = 4.dp.toPx()
-    val gapY  = 5.dp.toPx()
-    val rows  = 2
+    val winW = 7.dp.toPx()
+    val winH = 9.dp.toPx()
+    val gapX = 4.dp.toPx()
+    val gapY = 5.dp.toPx()
+    val rows = 2
     val totalW = numCols * winW + (numCols - 1) * gapX
     val totalH = rows * winH + (rows - 1) * gapY
     val availW = endX - startX
-    if (availW < totalW) return   // not enough room (e.g. very narrow loco)
+    if (availW < totalW) return // not enough room (e.g. very narrow loco)
     val sx = startX + (availW - totalW) / 2f
     val sy = (size.height - totalH) / 2f
     val color = onSurface.copy(alpha = alpha)
     repeat(rows) { row ->
         repeat(numCols) { col ->
             drawRoundRect(
-                color     = color,
-                topLeft   = Offset(sx + col * (winW + gapX), sy + row * (winH + gapY)),
-                size      = Size(winW, winH),
+                color = color,
+                topLeft = Offset(sx + col * (winW + gapX), sy + row * (winH + gapY)),
+                size = Size(winW, winH),
                 cornerRadius = CornerRadius(2.dp.toPx())
             )
         }
@@ -520,15 +529,15 @@ private fun WagonLegendChip(color: Color, outline: Color, label: String, labelCo
 // ─── Amenity icon mapping ─────────────────────────────────────────────────────
 
 fun String.toWagonAmenityIcon(): ImageVector? = when (this) {
-    "ZONE_QUIET"             -> Icons.AutoMirrored.Filled.VolumeOff
-    "ZONE_FAMILY"            -> Icons.Default.FamilyRestroom
-    "ZONE_PHONE"             -> Icons.Default.PhoneEnabled
-    "BIKE_SPACE"             -> Icons.AutoMirrored.Filled.DirectionsBike
-    "CABIN_INFANT"           -> Icons.Default.ChildFriendly
-    "WHEELCHAIR_SPACE"       -> Icons.AutoMirrored.Filled.Accessible
-    "SEATS_BAHN_COMFORT"     -> Icons.Default.Star
-    "SEATS_SEVERELY_DISABLED"-> Icons.AutoMirrored.Filled.Accessible
-    else                     -> null
+    "ZONE_QUIET" -> Icons.AutoMirrored.Filled.VolumeOff
+    "ZONE_FAMILY" -> Icons.Default.FamilyRestroom
+    "ZONE_PHONE" -> Icons.Default.PhoneEnabled
+    "BIKE_SPACE" -> Icons.AutoMirrored.Filled.DirectionsBike
+    "CABIN_INFANT" -> Icons.Default.ChildFriendly
+    "WHEELCHAIR_SPACE" -> Icons.AutoMirrored.Filled.Accessible
+    "SEATS_BAHN_COMFORT" -> Icons.Default.Star
+    "SEATS_SEVERELY_DISABLED" -> Icons.AutoMirrored.Filled.Accessible
+    else -> null
 }
 
 /** Platzhalter, wenn bahn.de für den aktuellen Zug keine Wagenreihung liefert. */

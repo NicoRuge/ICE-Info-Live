@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Nico Ruge
+// SPDX-License-Identifier: GPL-3.0-only
+
 package com.nruge.iceinfo
 
 import android.util.Log
@@ -19,8 +22,8 @@ import kotlinx.serialization.json.Json
 
 object StationFacilitiesRepository {
 
-    private const val STADA_BASE  = "https://apis.deutschebahn.com/db-api-marketplace/apis/station-data/v2"
-    private const val FASTA_BASE  = "https://apis.deutschebahn.com/db-api-marketplace/apis/fasta/v2"
+    private const val STADA_BASE = "https://apis.deutschebahn.com/db-api-marketplace/apis/station-data/v2"
+    private const val FASTA_BASE = "https://apis.deutschebahn.com/db-api-marketplace/apis/fasta/v2"
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -56,7 +59,7 @@ object StationFacilitiesRepository {
             val response: StadaResponse = httpResponse.body()
             response.result.mapNotNull { station ->
                 val name = station.name ?: return@mapNotNull null
-                val eva  = station.evaNumbers.firstOrNull()?.number ?: return@mapNotNull null
+                val eva = station.evaNumbers.firstOrNull()?.number ?: return@mapNotNull null
                 StationSearchResult(evaNr = eva.toString(), name = name)
             }
         } catch (e: Exception) {
@@ -113,13 +116,16 @@ object StationFacilitiesRepository {
     }
 
     private fun StadaStation.toStaticFacilityTypes(): List<FacilityType> = buildList {
-        if (hasPublicFacilities == true)                    add(FacilityType.TOILET)
-        if (hasWiFi == true)                               add(FacilityType.WIFI)
-        if (hasMobilityService != null
-            && hasMobilityService != "no")                 add(FacilityType.INFO_DESK)
-        if (hasLockerSystem == true)                       add(FacilityType.WAITING_ROOM)
-        if (hasBicycleParking == true)                     add(FacilityType.BIKE_PARKING)
-        if (hasParking == true)                            add(FacilityType.PARKING)
+        if (hasPublicFacilities == true) add(FacilityType.TOILET)
+        if (hasWiFi == true) add(FacilityType.WIFI)
+        if (hasMobilityService != null &&
+            hasMobilityService != "no"
+        ) {
+            add(FacilityType.INFO_DESK)
+        }
+        if (hasLockerSystem == true) add(FacilityType.WAITING_ROOM)
+        if (hasBicycleParking == true) add(FacilityType.BIKE_PARKING)
+        if (hasParking == true) add(FacilityType.PARKING)
     }
 
     // ── FaSta ────────────────────────────────────────────────────────────────
@@ -148,15 +154,15 @@ object StationFacilitiesRepository {
     private fun FastaFacility.toStationFacility() = StationFacility(
         id = equipmentNumber.toString(),
         type = when (type?.uppercase()) {
-            "ELEVATOR"  -> FacilityType.ELEVATOR
+            "ELEVATOR" -> FacilityType.ELEVATOR
             "ESCALATOR" -> FacilityType.ESCALATOR
-            else        -> FacilityType.ELEVATOR
+            else -> FacilityType.ELEVATOR
         },
         label = description.orEmpty().ifBlank { type?.lowercase()?.replaceFirstChar { it.uppercase() } ?: "Anlage" },
         status = when (state?.uppercase()) {
-            "ACTIVE"   -> FacilityStatus.ACTIVE
+            "ACTIVE" -> FacilityStatus.ACTIVE
             "INACTIVE" -> FacilityStatus.INACTIVE
-            else       -> FacilityStatus.UNKNOWN
+            else -> FacilityStatus.UNKNOWN
         },
         description = stateExplanation.orEmpty()
     )
@@ -180,7 +186,7 @@ object StationFacilitiesRepository {
         val hasLockerSystem: Boolean? = null,
         val hasMobilityService: String? = null,
         val hasParking: Boolean? = null,
-        val hasLostAndFound: Boolean? = null,
+        val hasLostAndFound: Boolean? = null
     ) {
         val stationNumber: Int? get() = number
     }
@@ -198,6 +204,6 @@ object StationFacilitiesRepository {
         val state: String? = null,
         val stateExplanation: String? = null,
         val description: String? = null,
-        @SerialName("stationnumber") val stationNumber: Int? = null,
+        @SerialName("stationnumber") val stationNumber: Int? = null
     )
 }
