@@ -51,6 +51,7 @@
     <string name="track_property_usage">Usage</string>
     <string name="track_no_features">Nothing found yet. Features ahead appear once the train is moving.</string>
     <string name="track_source">Data: © OpenStreetMap contributors (ODbL)</string>
+    <string name="map_attribution">© OpenStreetMap contributors</string>
     <string name="track_route_number">Line number %1$s</string>
     <string name="track_current_tunnel">Currently in tunnel</string>
     <string name="track_current_bridge">Currently on bridge</string>
@@ -75,6 +76,12 @@
     <string name="info_api_db_abfahrten">DB departure board – bahn.de</string>
     <string name="info_built_with_title">Created with</string>
     <string name="info_built_with_text">Kotlin · Jetpack Compose · OSMDroid · Material 3</string>
+    <string name="info_sources_title">Data sources</string>
+    <string name="info_sources_osm">Maps and tracks: © OpenStreetMap contributors (ODbL)</string>
+    <string name="info_sources_weather">Weather: Open-Meteo.com (CC BY 4.0)</string>
+    <string name="info_sources_names">Train names: Wikipedia, adapted (CC BY-SA 4.0)</string>
+    <string name="info_license_title">License</string>
+    <string name="info_license_text">Free software under the GNU General Public License v3.0, without any warranty. Source code: github.com/NicoRuge/ICE-Info-Live</string>
     <string name="info_legal_title">Legal</string>
     <string name="info_legal_1">"This is an unofficial app. No liability can be assumed for the accuracy of the displayed data.  "</string>
     <string name="info_legal_2">This app is not affiliated with DB Fernverkehr AG, DB Systel GmbH or any other subsidiary of Deutsche Bahn AG.</string>

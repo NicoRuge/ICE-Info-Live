@@ -1,6 +1,5 @@
 package com.nruge.iceinfo.ui.components
 
-import android.view.MotionEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,14 +34,10 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import com.nruge.iceinfo.R
 import com.nruge.iceinfo.model.SavedJourney
-import org.osmdroid.config.Configuration
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
-import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Polyline
 
 // Farbpalette für die einzelnen Fahrten (wird zyklisch wiederverwendet)
@@ -192,20 +187,7 @@ fun AllTracksSheet(
         }
 
         // ── Karte ─────────────────────────────────────────────────────────
-        AndroidView(
-            factory = { ctx ->
-                Configuration.getInstance().userAgentValue = "com.nruge.iceinfo"
-                MapView(ctx).apply {
-                    setTileSource(TileSourceFactory.MAPNIK)
-                    setMultiTouchControls(true)
-                    isClickable = true
-                    setOnTouchListener { v, event ->
-                        v.parent.requestDisallowInterceptTouchEvent(true)
-                        if (event.action == MotionEvent.ACTION_UP) v.performClick()
-                        false
-                    }
-                }
-            },
+        OsmMap(
             update = { mapView ->
                 mapView.overlays.clear()
                 val allGeoPoints = mutableListOf<GeoPoint>()

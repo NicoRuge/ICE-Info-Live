@@ -11,10 +11,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Train
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -106,6 +108,18 @@ fun InfoDialog(onDismiss: () -> Unit) {
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent)
                 )
+                ListItem(
+                    leadingContent = { Icon(Icons.Default.Public, contentDescription = null) },
+                    overlineContent = { Text(stringResource(R.string.info_sources_title)) },
+                    headlineContent = {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(stringResource(R.string.info_sources_osm))
+                            Text(stringResource(R.string.info_sources_weather))
+                            Text(stringResource(R.string.info_sources_names))
+                        }
+                    },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                )
                 InfoRow(
                     icon = Icons.Default.Code,
                     overline = stringResource(R.string.info_built_with_title),
@@ -114,6 +128,11 @@ fun InfoDialog(onDismiss: () -> Unit) {
             }
 
             InfoSection {
+                InfoRow(
+                    icon = Icons.Default.Description,
+                    overline = stringResource(R.string.info_license_title),
+                    headline = stringResource(R.string.info_license_text)
+                )
                 ListItem(
                     leadingContent = { Icon(Icons.Default.Gavel, null) },
                     overlineContent = { Text(stringResource(R.string.info_legal_title)) },
