@@ -296,12 +296,15 @@ val sampleWeather = WeatherInfo(
 
 val sampleOsmTrackData = OsmTrackData(
     trackInfo = TrackInfo(
+        routeName = "Schnellfahrstrecke Hannover–Würzburg",
+        routeNumber = "1733",
         maxSpeed = 280,
         electrified = "contact_line",
         voltage = 15000,
         tracks = 2,
         usage = "main"
     ),
+    currentStructure = RailFeature("Leinebuschtunnel", RailFeatureType.TUNNEL, 0.0, lengthM = 1740),
     features = listOf(
         RailFeature("Göttingen", RailFeatureType.STATION, 8.3),
         RailFeature("Mühlbergtunnel", RailFeatureType.TUNNEL, 14.2),

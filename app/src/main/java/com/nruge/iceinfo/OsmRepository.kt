@@ -1,10 +1,11 @@
 package com.nruge.iceinfo
 
 import android.util.Log
-import com.nruge.iceinfo.model.OsmTrackData
-import com.nruge.iceinfo.model.RailFeature
-import com.nruge.iceinfo.model.RailFeatureType
-import com.nruge.iceinfo.model.TrackInfo
+import com.nruge.iceinfo.util.BridgeArea
+import com.nruge.iceinfo.util.RailNetwork
+import com.nruge.iceinfo.util.RailPoint
+import com.nruge.iceinfo.util.RailStation
+import com.nruge.iceinfo.util.RailWay
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.engine.okhttp.*
@@ -13,17 +14,17 @@ import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlin.math.*
+import kotlin.math.cos
 
 object OsmRepository {
 
     private const val OVERPASS_URL = "https://overpass-api.de/api/interpreter"
-    private const val LOOKAHEAD_DEG = 0.18   // ~20 km
-    private const val TRACK_RADIUS_M = 200
+    private const val HALF_BOX_KM = 14.0
 
     private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
 
@@ -36,109 +37,75 @@ object OsmRepository {
         }
     }
 
-    suspend fun fetchTrackData(lat: Double, lon: Double): OsmTrackData = withContext(Dispatchers.IO) {
+    /**
+     * Lädt das Streckennetz (ohne Neben-/Abstellgleise) samt Geometrie rund um [center].
+     * Die Auswertung pro Zugposition läuft danach lokal im TrackLocator.
+     *
+     * @return null, wenn die Abfrage fehlschlägt
+     */
+    suspend fun fetchNetwork(center: RailPoint): RailNetwork? = withContext(Dispatchers.IO) {
+        val dLat = HALF_BOX_KM / 111.2
+        val dLon = dLat / cos(Math.toRadians(center.lat))
+        val bbox = "${center.lat - dLat},${center.lon - dLon},${center.lat + dLat},${center.lon + dLon}"
+        val query = """
+            [out:json][timeout:20][bbox:$bbox];
+            way["railway"="rail"]["usage"~"^(main|branch)$"][!"service"]->.w;
+            .w out body geom qt;
+            rel(bw.w)["route"~"^(tracks|railway)$"]["ref"]["name"];
+            out tags qt;
+            way["man_made"="bridge"]["name"];
+            out tags geom qt;
+            node["railway"~"^(station|halt)$"]["name"]["station"!~"^(subway|light_rail)$"];
+            out body qt;
+        """.trimIndent()
         try {
-            val trackInfo = fetchTrackInfo(lat, lon)
-            val features = fetchFeatures(lat, lon)
-            OsmTrackData(trackInfo = trackInfo, features = features)
-        } catch (e: Exception) {
-            Log.e("OsmRepository", "fetchTrackData failed: ${e::class.simpleName} — ${e.message}")
-            OsmTrackData(error = "Streckendaten konnten nicht geladen werden.")
-        }
-    }
-
-    private suspend fun fetchTrackInfo(lat: Double, lon: Double): TrackInfo {
-        val query = """
-            [out:json][timeout:15];
-            way(around:$TRACK_RADIUS_M,$lat,$lon)["railway"="rail"];
-            out tags;
-        """.trimIndent()
-        return try {
             val response: OverpassResponse = client.get(OVERPASS_URL) {
                 parameter("data", query)
             }.body()
-            val tags = response.elements.firstOrNull()?.tags ?: return TrackInfo()
-            TrackInfo(
-                maxSpeed = tags["maxspeed"]?.toIntOrNull(),
-                electrified = tags["electrified"],
-                voltage = tags["voltage"]?.toIntOrNull(),
-                tracks = tags["tracks"]?.toIntOrNull(),
-                usage = tags["usage"]
-            )
-        } catch (e: Exception) {
-            Log.e("OsmRepository", "fetchTrackInfo failed: ${e.message}")
-            TrackInfo()
-        }
-    }
-
-    private suspend fun fetchFeatures(lat: Double, lon: Double): List<RailFeature> {
-        val south = lat - LOOKAHEAD_DEG
-        val north = lat + LOOKAHEAD_DEG
-        val west = lon - LOOKAHEAD_DEG
-        val east = lon + LOOKAHEAD_DEG
-        val bbox = "$south,$west,$north,$east"
-
-        val query = """
-            [out:json][timeout:20];
-            (
-              way["railway"="rail"]["tunnel"="yes"]($bbox);
-              way["railway"="rail"]["bridge"="yes"]($bbox);
-              node["railway"="station"]($bbox);
-              node["railway"="halt"]($bbox);
-            );
-            out tags center;
-        """.trimIndent()
-
-        return try {
-            val response: OverpassResponse = client.get(OVERPASS_URL) {
-                parameter("data", query)
-            }.body()
-
-            response.elements.mapNotNull { element ->
-                val elLat = element.lat ?: element.center?.lat ?: return@mapNotNull null
-                val elLon = element.lon ?: element.center?.lon ?: return@mapNotNull null
-                val tags = element.tags
-
-                val type = when {
-                    tags["railway"] == "station" -> RailFeatureType.STATION
-                    tags["railway"] == "halt" -> RailFeatureType.HALT
-                    tags["tunnel"] == "yes" -> RailFeatureType.TUNNEL
-                    tags["bridge"] == "yes" -> RailFeatureType.BRIDGE
-                    else -> return@mapNotNull null
-                }
-
-                val name = tags["name"] ?: tags["tunnel:name"] ?: tags["bridge:name"]
-
-                // Skip unnamed bridges; show unnamed tunnels with generic label
-                if (type == RailFeatureType.BRIDGE && name.isNullOrBlank()) return@mapNotNull null
-                if ((type == RailFeatureType.STATION || type == RailFeatureType.HALT) && name.isNullOrBlank()) return@mapNotNull null
-
-                RailFeature(
-                    name = name ?: "Tunnel",
-                    type = type,
-                    distanceKm = haversineKm(lat, lon, elLat, elLon)
-                )
+            // Overpass meldet Timeouts mit HTTP 200 und unvollständigen Daten
+            response.remark?.let {
+                Log.e("OsmRepository", "fetchNetwork incomplete: $it")
+                return@withContext null
             }
-                .sortedBy { it.distanceKm }
-                .distinctBy { it.type to it.name }
-                .take(10)
+            response.toNetwork(center)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            Log.e("OsmRepository", "fetchFeatures failed: ${e.message}")
-            emptyList()
+            Log.e("OsmRepository", "fetchNetwork failed: ${e::class.simpleName} — ${e.message}")
+            null
         }
     }
 
-    fun haversineKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
-        val r = 6371.0
-        val dLat = Math.toRadians(lat2 - lat1)
-        val dLon = Math.toRadians(lon2 - lon1)
-        val a = sin(dLat / 2).pow(2) +
-                cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * sin(dLon / 2).pow(2)
-        return r * 2 * atan2(sqrt(a), sqrt(1 - a))
+    private fun OverpassResponse.toNetwork(center: RailPoint): RailNetwork {
+        val ways = mutableListOf<RailWay>()
+        val stations = mutableListOf<RailStation>()
+        val bridgeAreas = mutableListOf<BridgeArea>()
+        val routeNames = mutableMapOf<String, String>()
+        elements.forEach { element ->
+            val tags = element.tags
+            val name = tags["name"].orEmpty()
+            val points = element.geometry.map { RailPoint(it.lat, it.lon) }
+            when {
+                element.type == "way" && tags["railway"] == "rail" ->
+                    ways += RailWay(element.id, element.nodes, points, tags)
+                element.type == "way" -> bridgeAreas += BridgeArea(name, points)
+                element.type == "relation" -> {
+                    // route=tracks beschreibt die Infrastruktur und hat Vorrang vor route=railway
+                    val ref = tags["ref"].orEmpty()
+                    if (tags["route"] == "tracks") routeNames[ref] = name else routeNames.getOrPut(ref) { name }
+                }
+                element.lat != null && element.lon != null ->
+                    stations += RailStation(name, RailPoint(element.lat, element.lon), tags["railway"] == "halt")
+            }
+        }
+        return RailNetwork(center, ways, stations, bridgeAreas, routeNames)
     }
 
     @Serializable
-    private data class OverpassResponse(val elements: List<OverpassElement> = emptyList())
+    private data class OverpassResponse(
+        val elements: List<OverpassElement> = emptyList(),
+        val remark: String? = null
+    )
 
     @Serializable
     private data class OverpassElement(
@@ -146,7 +113,8 @@ object OsmRepository {
         val id: Long = 0L,
         val lat: Double? = null,
         val lon: Double? = null,
-        val center: LatLon? = null,
+        val nodes: List<Long> = emptyList(),
+        val geometry: List<LatLon> = emptyList(),
         val tags: Map<String, String> = emptyMap()
     )
 

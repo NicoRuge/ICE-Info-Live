@@ -71,13 +71,14 @@ fun MapScreen(
             osmData.error != null ->
                 TrackErrorState(message = osmData.error)
             else ->
-                TrackContent(trackInfo = osmData.trackInfo, features = osmData.features, pois = pois)
+                TrackContent(osmData = osmData, pois = pois)
         }
     }
 }
 
 @Composable
-internal fun TrackContent(trackInfo: TrackInfo, features: List<RailFeature>, pois: List<PoiItem>) {
+internal fun TrackContent(osmData: OsmTrackData, pois: List<PoiItem>) {
+    val features = osmData.features
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
@@ -92,7 +93,7 @@ internal fun TrackContent(trackInfo: TrackInfo, features: List<RailFeature>, poi
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer
             )
             Spacer(Modifier.height(8.dp))
-            TrackPropertiesCard(trackInfo = trackInfo)
+            TrackPropertiesCard(osmData.trackInfo, osmData.currentStructure)
         }
 
         item {
@@ -113,13 +114,7 @@ internal fun TrackContent(trackInfo: TrackInfo, features: List<RailFeature>, poi
             } else {
                 AppCard(modifier = Modifier.fillMaxWidth()) {
                     features.forEachIndexed { index, feature ->
-                        FeatureRow(
-                            label = feature.type.shortLabel(),
-                            containerColor = feature.type.containerColor(),
-                            onContainerColor = feature.type.onContainerColor(),
-                            name = feature.name,
-                            distanceKm = feature.distanceKm
-                        )
+                        RailFeatureRow(feature)
                         if (index < features.lastIndex) {
                             HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
                         }
@@ -167,6 +162,52 @@ internal fun TrackContent(trackInfo: TrackInfo, features: List<RailFeature>, poi
 }
 
 @Composable
+internal fun RailFeatureRow(feature: RailFeature) {
+    FeatureRow(
+        label = feature.type.shortLabel(),
+        containerColor = feature.type.containerColor(),
+        onContainerColor = feature.type.onContainerColor(),
+        name = listOfNotNull(
+            feature.name ?: stringResource(R.string.track_feature_unnamed),
+            feature.lengthM?.let { lengthLabel(it) }
+        ).joinToString(" · "),
+        distanceKm = feature.distanceKm
+    )
+}
+
+/** Hervorgehobene Zeile für den Tunnel / die Brücke, in bzw. auf der der Zug gerade ist. */
+@Composable
+private fun CurrentStructureBanner(structure: RailFeature) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = structure.type.containerColor(),
+        contentColor = structure.type.onContainerColor(),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Text(
+                text = stringResource(
+                    if (structure.type == RailFeatureType.TUNNEL) R.string.track_current_tunnel
+                    else R.string.track_current_bridge
+                ),
+                style = MaterialTheme.typography.labelMedium
+            )
+            Text(
+                text = listOfNotNull(
+                    structure.name ?: structure.type.shortLabel(),
+                    structure.lengthM?.let { lengthLabel(it) }
+                ).joinToString(" · "),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+    }
+}
+
+private fun lengthLabel(meters: Int): String =
+    if (meters >= 1000) "%.1f km".format(meters / 1000.0) else "$meters m"
+
+@Composable
 internal fun FeatureRow(
     label: String,
     containerColor: Color,
@@ -204,9 +245,9 @@ internal fun FeatureRow(
 }
 
 @Composable
-internal fun TrackPropertiesCard(trackInfo: TrackInfo) {
+internal fun TrackPropertiesCard(trackInfo: TrackInfo, currentStructure: RailFeature?) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
-        TrackPropertiesContent(trackInfo, Modifier.padding(16.dp))
+        TrackPropertiesContent(trackInfo, currentStructure, Modifier.padding(16.dp))
     }
 }
 
@@ -214,9 +255,29 @@ internal fun TrackPropertiesCard(trackInfo: TrackInfo) {
 @Composable
 internal fun TrackPropertiesContent(
     trackInfo: TrackInfo,
+    currentStructure: RailFeature?,
     modifier: Modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (trackInfo.routeName != null || trackInfo.routeNumber != null) {
+            Column {
+                trackInfo.routeName?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                trackInfo.routeNumber?.let {
+                    Text(
+                        text = stringResource(R.string.track_route_number, it),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+        currentStructure?.let { CurrentStructureBanner(it) }
         TrackPropertyRow(
             icon = Icons.Default.Speed,
             label = stringResource(R.string.track_property_max_speed),
@@ -389,7 +450,8 @@ internal fun String.poiLabel(): String = when (this) {
 }
 
 internal fun electrifiedLabel(electrified: String?, voltage: Int?): String {
-    if (electrified == "no" || electrified == null) return "Nicht elektrifiziert"
+    if (electrified == null) return "–" // unbekannt, nicht "ohne Oberleitung"
+    if (electrified == "no") return "Nicht elektrifiziert"
     val type = when (electrified) {
         "contact_line" -> "Oberleitung"
         "rail" -> "Stromschiene"

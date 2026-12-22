@@ -44,7 +44,10 @@ import com.nruge.iceinfo.model.TrackPoint
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.UUID
+import com.nruge.iceinfo.util.RailNetwork
+import com.nruge.iceinfo.util.RailPoint
 import com.nruge.iceinfo.util.SettingsManager
+import com.nruge.iceinfo.util.TrackLocator
 import com.nruge.iceinfo.widget.WidgetUpdater
 import com.nruge.iceinfo.WagenreihungRepository
 import com.nruge.iceinfo.PlannedCoachSequence
@@ -100,8 +103,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private var lastWeatherEva = ""
     private var lastWeatherFetchMs = 0L
-    private var lastOsmLat = 0.0
-    private var lastOsmLon = 0.0
+    private val trackLocator = TrackLocator()
+    private var railNetwork: RailNetwork? = null
+    private var networkFetchJob: Job? = null
+    private var lastNetworkFetchMs = 0L
+    private val NETWORK_AHEAD_M = 7_000.0
+    private val NETWORK_REFRESH_M = 7_500.0
+    private val NETWORK_RETRY_MS = 30_000L
     private var lastConnectionsFetchMs = 0L
 
     private val _journeys = MutableStateFlow<List<SavedJourney>>(emptyList())
@@ -409,6 +417,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val currentTarget = SettingsManager.getTargetStopEva(getApplication())
         if (enabled) {
             stopPolling()
+            resetTrackData()
             // Sonst stünde nach Demo-Ende kurz ein veraltetes "verbinde neu" im Zustand
             _isReconnecting.value = false
             val status = sampleTrainStatus.copy(
@@ -450,8 +459,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _wagenreihungTzns.value = emptyList()
             _plannedCoachSequence.value = PlannedCoachSequence.Idle
             lastWeatherEva = ""
-            lastOsmLat = 0.0
-            lastOsmLon = 0.0
+            resetTrackData()
             startPolling()
         }
     }
@@ -539,7 +547,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
                     if (status.isConnected) {
                         _pois.value = TrainRepository.fetchPois(status.latitude, status.longitude)
-                        refreshOsmDataIfNeeded(status.latitude, status.longitude)
+                        updateTrackData(status)
                         refreshWeatherIfNeeded(updatedStatus)
                     }
                     // Fahrtrichtungswechsel: Wagen-Orientierungen einmalig pro Fahrt
@@ -1288,18 +1296,53 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         pollingJob?.cancel()
     }
 
-    private fun refreshOsmDataIfNeeded(lat: Double, lon: Double) {
-        if (lat == 0.0 && lon == 0.0) return
-        val dLat = kotlin.math.abs(lat - lastOsmLat)
-        val dLon = kotlin.math.abs(lon - lastOsmLon)
-        // ~3 km threshold before re-querying
-        if (lastOsmLat != 0.0 && dLat < 0.027 && dLon < 0.035) return
-        lastOsmLat = lat
-        lastOsmLon = lon
-        viewModelScope.launch {
-            _osmData.value = OsmTrackData(isLoading = true)
-            _osmData.value = OsmRepository.fetchTrackData(lat, lon)
+    /** Streckennetz bei Bedarf nachladen und die aktuelle Position lokal darauf zuordnen. */
+    private suspend fun updateTrackData(status: TrainStatus) {
+        if (status.latitude == 0.0 && status.longitude == 0.0) return
+        val position = RailPoint(status.latitude, status.longitude)
+        trackLocator.updatePosition(position.lat, position.lon)
+
+        val network = railNetwork
+        if (network == null || TrackLocator.distanceM(network.center, position) > NETWORK_REFRESH_M) {
+            fetchRailNetwork(position)
         }
+        if (network == null) return
+        val data = withContext(Dispatchers.Default) {
+            trackLocator.locate(network, position.lat, position.lon, status.speed)
+        }
+        if (!_isMockMode.value) _osmData.value = data ?: OsmTrackData()
+    }
+
+    private fun fetchRailNetwork(position: RailPoint) {
+        val now = System.currentTimeMillis()
+        if (networkFetchJob?.isActive == true || now - lastNetworkFetchMs < NETWORK_RETRY_MS) return
+        lastNetworkFetchMs = now
+        // Ausschnitt in Fahrtrichtung verschieben, damit mehr Strecke voraus geladen ist
+        val center = trackLocator.heading
+            ?.let { TrackLocator.offset(position, it, NETWORK_AHEAD_M) }
+            ?: position
+        networkFetchJob = viewModelScope.launch {
+            // Ladeanzeige nur beim ersten Mal; danach bleiben die alten Daten sichtbar
+            if (railNetwork == null) _osmData.value = OsmTrackData(isLoading = true)
+            val network = OsmRepository.fetchNetwork(center)
+            when {
+                network != null -> {
+                    val isFirst = railNetwork == null
+                    railNetwork = network
+                    if (isFirst) _osmData.value = OsmTrackData()
+                }
+                railNetwork == null ->
+                    _osmData.value = OsmTrackData(error = "Streckendaten konnten nicht geladen werden.")
+            }
+        }
+    }
+
+    private fun resetTrackData() {
+        networkFetchJob?.cancel()
+        networkFetchJob = null
+        lastNetworkFetchMs = 0L
+        railNetwork = null
+        trackLocator.reset()
     }
 
     private fun relevantBoardStop(status: TrainStatus): TrainStop? {
