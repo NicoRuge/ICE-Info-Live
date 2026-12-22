@@ -99,7 +99,7 @@ Fahrten). Overlay über das Top-Bar-Menü: „Meine Fahrten" (Journeys-Overlay �
 | **bahn.de Abfahrten** | `https://www.bahn.de/web/api/reiseloesung/abfahrten` | Abfahrtstafel (einzige Quelle; Zeiten lokal Europe/Berlin ohne Offset; Parameter `ortId` Pflicht) | keine |
 | **DB Wagenreihung** | `https://www.bahn.de/web/api/reisebegleitung/wagenreihung/vehicle-sequence` | Wagenreihung / Sektoren | keine |
 | **DB API Marketplace** (StaDa + FaSta) | `https://apis.deutschebahn.com/db-api-marketplace/apis/...` | Bahnhofsdaten + Facilities (Aufzüge etc.) | `DB_CLIENT_ID` / `DB_CLIENT_SECRET` |
-| **Overpass (OSM)** | `https://overpass-api.de/api/interpreter` | Gleis-/Streckenfeatures (Tunnel, Brücken, Speed) | keine |
+| **Overpass (OSM)** | `https://overpass-api.de/api/interpreter` | Streckennetz mit Geometrie, Streckennamen, Tunnel, Brücken, Speed | keine |
 | **Open-Meteo** | `https://api.open-meteo.com/v1/forecast` + `geocoding-api.open-meteo.com` | Wetter + Geocoding für Zielort | keine |
 | **ICE Info Stats API** (eigen) | `https://api.iceinfo.de/v1` | Crowdsourcing: manuell geteilte Fahrten für Verspätungsstatistik (`StatsRepository`); Server-Code unter `server/` (FastAPI + SQLite, Hetzner hinter Cloudflare Tunnel) | `STATS_API_TOKEN` aus `local.properties` |
 
@@ -173,6 +173,12 @@ Pydantic-Felder + `ALTER TABLE`-Migration in `_init_db`), damit alte App-Version
 - **Widget** (`widget/`) — Glance-App-Widget mit Zug-Status, aktualisiert via `WidgetUpdater`.
 - **Fahrtaufzeichnung** — zeichnet GPS-Track + Live-Daten auf, exportiert als GPX
   (`util/GpxExporter.kt`), speichert Historie (`JourneyRepository` / `SavedJourney`).
+
+- **Streckenerkennung** — `OsmRepository` lädt das Gleisnetz (±14 km, in Fahrtrichtung versetzt)
+  einmal mit Geometrie; `util/TrackLocator.kt` ordnet die Zugposition bei jedem Poll lokal dem
+  befahrenen Gleis zu (Abstand, Richtung, Tempo vs. `maxspeed`) und folgt ihm voraus.
+  Streckennamen kommen aus OSM-Relationen über die VzG-Nummer (`ref`). Achtung: `name` am
+  Gleis ist meist der Strecken-, nicht der Bauwerksname (→ `tunnel:name` / `bridge:name`).
 
 ## 7. Build & Run
 

@@ -284,7 +284,7 @@ fun JourneyScreen(
                                 containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onTertiaryContainer
                             ) {
-                                TrackPropertiesContent(osmData.trackInfo)
+                                TrackPropertiesContent(osmData.trackInfo, osmData.currentStructure)
                             }
                         }
 
@@ -305,13 +305,7 @@ fun JourneyScreen(
                                     )
                                 } else {
                                     osmData.features.forEachIndexed { index, feature ->
-                                        FeatureRow(
-                                            label = feature.type.shortLabel(),
-                                            containerColor = feature.type.containerColor(),
-                                            onContainerColor = feature.type.onContainerColor(),
-                                            name = feature.name,
-                                            distanceKm = feature.distanceKm
-                                        )
+                                        RailFeatureRow(feature)
                                         if (index < osmData.features.lastIndex) {
                                             HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
                                         }

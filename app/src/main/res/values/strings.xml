@@ -80,15 +80,19 @@
     <!-- Map / Track Screen -->
     <string name="map_position_title">📍 Position</string>
     <string name="track_section_track">Strecke</string>
-    <string name="track_section_features">Features in ±20 km</string>
+    <string name="track_section_features">Voraus auf der Strecke</string>
     <string name="track_property_max_speed">Höchstgeschwindigkeit</string>
     <string name="track_property_electrified">Elektrifizierung</string>
     <string name="track_property_tracks">Gleise</string>
     <string name="track_property_usage">Nutzung</string>
     <string name="track_empty_title">Keine Position verfügbar</string>
     <string name="track_empty_desc">Verbinde dich mit dem Zug-WLAN, um Streckendaten zu laden.</string>
-    <string name="track_no_features">Keine benannten Features in ±20 km gefunden.</string>
+    <string name="track_no_features">Noch nichts gefunden. Die Vorausschau erscheint, sobald der Zug fährt.</string>
     <string name="track_source">Daten: © OpenStreetMap-Mitwirkende (ODbL)</string>
+    <string name="track_route_number">Streckennummer %1$s</string>
+    <string name="track_current_tunnel">Gerade im Tunnel</string>
+    <string name="track_current_bridge">Gerade auf der Brücke</string>
+    <string name="track_feature_unnamed">Ohne Namen</string>
     <string name="track_feature_tunnel">Tunnel</string>
     <string name="track_feature_bridge">Brücke</string>
     <string name="track_feature_station">Bahnhof</string>
