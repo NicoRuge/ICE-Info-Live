@@ -21,6 +21,9 @@ firebaseBom = "33.5.1"
 coil = "2.7.0"
 playAppUpdate = "2.1.0"
 work = "2.10.0"
+spotless = "8.12.0"
+ktlint = "1.8.0"
+detekt = "1.23.8"
 googleServices = "4.4.2"
 firebaseCrashlyticsPlugin = "3.0.2"
 
@@ -66,4 +69,5 @@ kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "ko
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebaseCrashlyticsPlugin" }
-
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }

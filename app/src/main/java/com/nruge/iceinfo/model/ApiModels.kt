@@ -84,7 +84,8 @@ data class ApiStop(
     val timetable: Timetable? = null,
     val track: Track? = null,
     val delayReasons: List<DelayReason>? = null,
-    val cancelled: Boolean = false  // Ausfall kommt i.d.R. über info.status (siehe StopInfo)
+    // Ausfall kommt i.d.R. über info.status (siehe StopInfo)
+    val cancelled: Boolean = false
 )
 
 @Serializable
