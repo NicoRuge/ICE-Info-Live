@@ -37,7 +37,6 @@
 
 # Keep all model classes used by ktor/serialization.
 -keep,includedescriptorclasses class com.nruge.iceinfo.model.** { *; }
--keep,includedescriptorclasses class com.nruge.iceinfo.TrainRepository$DebugData { *; }
 
 # ---------------------------------------------------------------
 # Ktor / OkHttp

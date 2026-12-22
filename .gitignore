@@ -1,34 +1,45 @@
+# Android Studio / IntelliJ
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
+/.idea/
 /captures
+
+# Gradle / Kotlin
+.gradle
+.kotlin/
+build/
 .externalNativeBuild
 .cxx
-local.properties
-/.idea/
 
-# Build outputs
-**/release/*.aab
-**/release/*.apk
+# Build-Artefakte
+*.apk
+*.aab
 **/release/output-metadata.json
 **/release/mapping.txt
 
-
-# Kotlin / Gradle
-.kotlin/
-
-# Claude Code (lokale Worktrees)
-.claude/worktrees/
+# Secrets und Signing
+local.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+.env
+.env.*
+!.env.example
 
 # Server
-server/.env
+server/data/
+*.db
+*.db-shm
+*.db-wal
 __pycache__/
 *.pyc
+.venv/
+
+# Claude Code (lokal)
+.claude/worktrees/
+.claude/launch.json
+.claude/settings.local.json
+
+# Betriebssystem
+.DS_Store
+Thumbs.db

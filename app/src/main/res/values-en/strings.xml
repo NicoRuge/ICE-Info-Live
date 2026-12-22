@@ -3,7 +3,6 @@
     <string name="app_name">ICE Info</string>
     <string name="app_title">ICEinfo</string>
     <string name="status_demo">Demo Mode</string>
-    <string name="status_live">🟢 Live</string>
     <string name="status_api_unreachable">No API data</string>
     <string name="demo_end">End demo</string>
     <string name="notifications_cd">Notification</string>
@@ -11,7 +10,6 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
-    <string name="theme_dynamic">Dynamic</string>
     <string name="menu_info">Infos</string>
     <string name="menu_changelog">Changelog</string>
     <string name="menu_feedback">Send feedback</string>
@@ -26,9 +24,6 @@
     <string name="welcome_connect_title">Connect to WIFIonICE</string>
     <string name="welcome_connect_desc">Open Wi-Fi settings and pick the train network.</string>
     <string name="welcome_demo_desc">Explore the app with sample data, even when you\'re not on a train.</string>
-    <string name="no_wifi_title">No train WIFI found.</string>
-    <string name="no_wifi_text">Connect to \"WIFIonICE\" and click on \"Connect\"</string>
-    <string name="no_wifi_connect">🔄 Connect</string>
     <string name="demo_mode">Demo mode</string>
     <string name="demo_speed_label">🎮 Demo-Speed</string>
     <string name="travel_remaining_km">📏 %1$d km left</string>
@@ -44,25 +39,16 @@
     <string name="connectivity_none">No signal</string>
     <string name="stops_title">Route</string>
     <string name="stops_none">No stop info available</string>
-    <string name="pois_title">🏔️ Points of Interest</string>
-    <string name="pois_demo">Demo</string>
-    <string name="connections_title">🔀 Connecting trains in %1$s</string>
     <string name="connections_overline">Connections &amp; departures</string>
     <string name="connections_none">No connections or departures available</string>
-    <string name="connection_reachable">reachable</string>
-    <string name="connection_missed">missed</string>
-    <string name="connection_tight">tight</string>
     <string name="connection_transfer_minutes">%1$d min transfer</string>
     <string name="connections_arrival">Arrival %1$s</string>
-    <string name="map_position_title">📍 Position</string>
     <string name="track_section_track">Track</string>
     <string name="track_section_features">Ahead on this line</string>
     <string name="track_property_max_speed">Max speed</string>
     <string name="track_property_electrified">Electrification</string>
     <string name="track_property_tracks">Tracks</string>
     <string name="track_property_usage">Usage</string>
-    <string name="track_empty_title">No position available</string>
-    <string name="track_empty_desc">Connect to the train Wi-Fi to load track data.</string>
     <string name="track_no_features">Nothing found yet. Features ahead appear once the train is moving.</string>
     <string name="track_source">Data: © OpenStreetMap contributors (ODbL)</string>
     <string name="track_route_number">Line number %1$s</string>
@@ -97,7 +83,6 @@
     <string name="info_legal_6">This app is not affiliated with Talgo</string>
     <string name="info_legal_4">ICEportal.de and the ICEportal API are provided by DB Systel GmbH.</string>
     <string name="info_close">Close</string>
-    <string name="demo_mode_text">You can also use a demo mode,\nto test the app without train Wi-Fi.</string>
     <string name="no_wifi_api_hint">ICEportal.de is currently not available.</string>
     <string name="no_wifi_api_subtitle">You are connected to WIFIonICE – the onboard portal is not responding right now.</string>
     <string name="no_wifi_api_title">The train isn\'t sending any data right now</string>
@@ -138,11 +123,9 @@
 
     <!-- Navigation -->
     <string name="nav_status">Train</string>
-    <string name="nav_stops">Stops</string>
     <string name="nav_journey">Journey</string>
     <string name="nav_menu">Menu</string>
     <string name="menu_disclaimer">(Subject to change)</string>
-    <string name="menu_coming_soon">On-board dining information coming soon.</string>
     <string name="menu_no_connection">Connect to the ICE Wi-Fi to load the dining menu.</string>
     <string name="menu_sold_out">Sold out</string>
     <plurals name="menu_item_count">
@@ -152,7 +135,6 @@
     <string name="podcast_section_title">Podcasts</string>
     <string name="podcast_section_subtitle">Listen in the on-board portal</string>
     <string name="podcast_no_connection">Connect to the ICE Wi-Fi to load the podcasts.</string>
-    <string name="podcast_open_in_browser">Open in browser</string>
     <string name="podcast_open_portal">Listen in browser</string>
     <string name="podcast_episodes_title">Episodes</string>
     <string name="podcast_duration_min">%1$d min</string>
@@ -194,7 +176,6 @@
     <!-- Stop selection -->
     <string name="stop_selection_title">Choose destination</string>
     <string name="stop_selection_empty">No upcoming stops available.</string>
-    <string name="stop_selection_arrival_track">Arrival: %1$s · Platform %2$s</string>
     <string name="stop_selection_arrival">Arrival: %1$s</string>
     <string name="cancel">Cancel</string>
     <string name="home_target_title">Your destination</string>
@@ -233,7 +214,6 @@
     <string name="travel_next_stop_exit">Exit at the next station. Have a nice day :)</string>
 
     <!-- Connections -->
-    <string name="connections_more_departures">More departures in %1$s</string>
     <string name="track_short">Pl. %1$s</string>
     <string name="track_full">Platform %1$s</string>
     <string name="stop_additional">Additional stop</string>
@@ -258,7 +238,6 @@
         <item quantity="one">1 journey imported</item>
         <item quantity="other">%1$d journeys imported</item>
     </plurals>
-    <string name="journeys_map_all">All tracks on map</string>
     <string name="journeys_map_all_short">Map</string>
     <string name="journeys_all_tracks_title">All tracks</string>
     <string name="journeys_hero_summary">%1$s km total · %2$s on board</string>
@@ -292,10 +271,7 @@
     <string name="journeys_empty_title">No journeys yet</string>
     <string name="journeys_empty_text">Your next ICE journey will be saved here.</string>
     <string name="journeys_delete_title">Delete journey?</string>
-    <string name="journeys_delete_cd">Delete journey</string>
     <string name="journeys_open_track_cd">Open track map</string>
-    <string name="journeys_share_gpx_cd">Export GPX</string>
-    <string name="journeys_share_stats_cd">Contribute journey to delay statistics</string>
     <string name="journeys_shared_stats_cd">Already contributed – share again</string>
     <string name="journeys_share_stats_title">Share journey anonymously?</string>
     <string name="journeys_share_stats_text">This data will be contributed anonymously to the ICE Info delay statistics:\n\n%1$s\n\nNo GPS track, no personal details (price, seat and notes stay on your device).</string>
@@ -308,7 +284,6 @@
     <string name="journeys_share_stats_meta">App version: %1$s\nInstall ID (random): %2$s</string>
     <string name="journeys_share_stats_confirm">Share</string>
     <string name="journeys_share_stats_sending">Sending…</string>
-    <string name="journeys_share_link_cd">Link to shared journey</string>
     <string name="settings_account">Account</string>
     <string name="settings_traewelling_title">Träwelling</string>
     <string name="settings_traewelling_desc">Not connected · auto check-in your journeys</string>
@@ -327,7 +302,6 @@
     <string name="stats_hint_title">New: share your journeys</string>
     <string name="stats_hint_text">You can now contribute your saved journeys anonymously to the ICE Info delay statistics — via a journey\'s menu (⋮) using “Upload to statistics”. Only statistics data is sent, no GPS track and no personal details.\n\nOnce uploaded, you can also share a journey via link (menu → “Share online link”), e.g. to show it to someone in their browser.</string>
     <string name="stats_hint_confirm">Got it</string>
-    <string name="journeys_menu_more">More actions</string>
     <string name="journeys_menu_share_gpx">Share GPX</string>
     <string name="journeys_menu_upload">Upload to statistics</string>
     <string name="journeys_menu_open_link">View journey online</string>
@@ -347,17 +321,10 @@
     <string name="track_arrival">Arrival %1$s</string>
     <string name="record_fab">Record journey</string>
     <string name="record_dialog_title">Record this journey?</string>
-    <string name="record_dialog_what">What will be saved:</string>
-    <string name="record_item_times">Departure &amp; arrival time</string>
-    <string name="record_item_duration">Journey duration</string>
-    <string name="record_item_speed">Top &amp; average speed</string>
-    <string name="record_item_distance">Kilometers travelled</string>
-    <string name="record_item_punctuality">Punctuality</string>
     <string name="record_gps_title">Record GPS track</string>
     <string name="record_exit_required">Choose your exit stop first to record this journey.</string>
     <string name="record_gps_subtitle">Uses the train\'s GPS (not your phone\'s) · GPX export available</string>
     <string name="record_confirm">Record</string>
-    <string name="record_decline">No, thanks</string>
     <string name="info_api_db_wagenreihung">DB carriage sequence – bahn.de</string>
     <string name="stats_time_on_train">Time on board</string>
     <string name="stats_total_delay">Total delay</string>
@@ -376,11 +343,9 @@
     <string name="update_install">Install</string>
 
     <!-- Service -->
-    <string name="service_wip">Service status (work in progress)</string>
 
     <!-- Service Screen -->
     <string name="service_search_station">Search station</string>
-    <string name="service_station_title">Station %1$s</string>
     <string name="service_clear">Clear</string>
     <string name="service_select_station_title">Select station</string>
     <string name="service_select_station_desc">Tap the search button or use your selected exit stop.</string>
@@ -425,8 +390,6 @@
     <string name="debug_device">Device</string>
     <string name="debug_app_version">App version</string>
     <string name="debug_section_device">Device information</string>
-    <string name="debug_section_trip">API /trip</string>
-    <string name="debug_section_connection">API /connection</string>
     <!-- Weather -->
     <string name="jacket_none">You probably don\'t need a jacket</string>
     <string name="jacket_light">You might need a light jacket</string>

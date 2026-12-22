@@ -13,7 +13,7 @@ Bordportal des Zuges (`iceportal.de`) sowie mit öffentlichen Bahn-/Geo-APIs und
 - Live-Geschwindigkeit, nächster Halt, Verspätung, Ankunfts-/Abfahrtszeiten
 - Streckenkarte (OSM) und Streckeninformationen (Tunnel, Brücken, Höchstgeschwindigkeit)
 - Wagenreihung (Sektoren, Wagenfolge) und Sitzplatz-/Wagenwahl
-- Bordrestaurant-Menü inkl. Bestellung am Platz
+- Bordrestaurant-Menü (Bestell-API ist im Code vorbereitet, aber nicht an die UI angebunden)
 - Anschlusszüge und Abfahrtstafeln am nächsten Halt
 - Bahnhofs-Services / Facilities (Aufzüge etc.)
 - Wetter am Zielort

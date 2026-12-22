@@ -1256,19 +1256,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun refreshMenu() {
-        if (_isMockMode.value) return
-        viewModelScope.launch {
-            _isMenuLoading.value = true
-            val result = MenuRepository.fetchMenu()
-            val availabilities = MenuRepository.fetchAvailabilities()
-            _menuCategories.value = applyAvailabilities(result.categories, availabilities)
-            menuFetchedForTrain = _trainStatus.value
-                .let { "${it.trainType}${it.trainNumber}" }.takeIf { it.isNotBlank() }
-            _isMenuLoading.value = false
-        }
-    }
-
     private fun applyAvailabilities(
         categories: List<com.nruge.iceinfo.model.MenuCategory>,
         availabilities: Map<Int, Boolean>
