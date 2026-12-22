@@ -10,6 +10,7 @@ dieselbe Fahrt derselben Installation überschreibt sich selbst.
 """
 
 import hashlib
+import hmac
 import json
 import os
 import re
@@ -22,6 +23,8 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field, field_validator
 
 API_TOKEN = os.environ["API_TOKEN"]  # bewusst ohne Default: ohne Token kein Start
+# Optional: altes Token, das während einer Umstellung zusätzlich gültig bleibt
+API_TOKEN_PREVIOUS = os.environ.get("API_TOKEN_PREVIOUS", "")
 DB_PATH = os.environ.get("DB_PATH", "/data/journeys.db")
 
 # Limits gegen Missbrauch — großzügig für echte Nutzung
@@ -204,6 +207,16 @@ DEMO_JOURNEYS = {
 }
 
 
+def _is_authorized(authorization: str) -> bool:
+    given = authorization.encode()
+    # Ein leeres Token darf nie als gültig zählen
+    return any(
+        hmac.compare_digest(given, f"Bearer {token}".encode())
+        for token in (API_TOKEN, API_TOKEN_PREVIOUS)
+        if token
+    )
+
+
 def _check_ip_limit(ip: str) -> None:
     now = time.monotonic()
     hits = [t for t in _ip_hits.get(ip, []) if now - t < 3600]
@@ -253,7 +266,7 @@ def create_journey(
     request: Request,
     authorization: str = Header(default=""),
 ) -> dict:
-    if authorization != f"Bearer {API_TOKEN}":
+    if not _is_authorized(authorization):
         raise HTTPException(401, "Ungültiges Token")
 
     # Hinter Cloudflare steht die echte Client-IP im CF-Connecting-IP-Header
