@@ -187,6 +187,8 @@ Pydantic-Felder + `ALTER TABLE`-Migration in `_init_db`), damit alte App-Version
 ./gradlew installDebug         # auf verbundenes Gerät/Emulator installieren
 ./gradlew assembleRelease      # R8-minifizierter Release-Build (lokal mit Debug-Key signiert)
 ./gradlew test                 # Unit-Tests
+./gradlew spotlessApply        # Formatierung (ktlint) + SPDX-Header
+./gradlew detekt               # statische Analyse (Altbestand: config/detekt/baseline.xml)
 ./gradlew connectedAndroidTest # Instrumented Tests (Gerät nötig)
 ```
 
@@ -194,7 +196,16 @@ Vor dem Release-Build muss `local.properties` die `DB_CLIENT_ID`/`DB_CLIENT_SECR
 sonst bleiben die DB-Marketplace-Features (Facilities) leer. Ohne `STATS_API_TOKEN` scheitert
 zudem das Fahrten-Teilen (API antwortet mit 401).
 
+GitHub Actions (`.github/workflows/ci.yml`) prüft bei Pull Requests `spotlessCheck`, `detekt`,
+Unit-Tests und Debug-Build; Schlüssel sind dafür nicht nötig. Ein eigener Upload-Key kommt optional
+aus `keystore.properties` (nicht eingecheckt), sonst wird mit dem Debug-Key signiert.
+
 ## 8. Hinweise für Änderungen
+
+- Vor jedem Commit `./gradlew spotlessApply detekt` ausführen; neue Detekt-Meldungen beheben statt in
+  die Baseline aufnehmen.
+- Karten immer über `OsmMap` (`ui/components/`) einbinden — enthält die OSM-Quellenangabe. Neue
+  Inhalte Dritter in `THIRD_PARTY_NOTICES.md` eintragen.
 
 - Neue Datenquelle? → eigenes `*Repository` (object) + Modelle in `model/` + Verdrahtung im
   `MainViewModel` (neuer `StateFlow`).

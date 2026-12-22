@@ -1,5 +1,11 @@
 # ICE Info
 
+[![CI](https://github.com/NicoRuge/ICE-Info-Live/actions/workflows/ci.yml/badge.svg)](https://github.com/NicoRuge/ICE-Info-Live/actions/workflows/ci.yml)
+[![Lizenz: GPL-3.0](https://img.shields.io/badge/Lizenz-GPL--3.0-blue.svg)](LICENSE)
+
+*Unofficial Android app showing live information on board German ICE/IC trains. Available in German
+and English; documentation is in German.*
+
 Android-App mit Live-Informationen für Reisende in ICE- und IC-Zügen der Deutschen Bahn.
 Im Zug-WLAN verbindet sich die App mit dem Bordportal (`iceportal.de`) und ergänzt die Daten
 um öffentliche Bahn- und Geo-Quellen.
@@ -36,6 +42,8 @@ Voraussetzung: Android Studio (aktuelle Version) bzw. JDK 21.
 ./gradlew assembleDebug    # Debug-APK
 ./gradlew installDebug     # auf Gerät/Emulator installieren
 ./gradlew test             # Unit-Tests
+./gradlew spotlessApply    # Code formatieren
+./gradlew detekt           # statische Analyse
 ```
 
 Optionale Schlüssel in `local.properties` (nicht eingecheckt):
@@ -76,6 +84,13 @@ Ausführlichere Architektur-Notizen stehen in [CLAUDE.md](CLAUDE.md).
 
 ICE Info ist ein privates Projekt und steht in keiner Verbindung zur Deutschen Bahn AG.
 
+## Mitmachen
+
+Fehlerberichte und Pull Requests sind willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md).
+Sicherheitslücken bitte vertraulich melden, siehe [SECURITY.md](SECURITY.md).
+Datenschutz: [iceinfo.de/datenschutz](https://iceinfo.de/datenschutz)
+
 ## Lizenz
 
-[GNU General Public License v3.0](LICENSE)
+[GNU General Public License v3.0](LICENSE). Schriften, Daten und Bibliotheken Dritter stehen unter
+eigenen Lizenzen, siehe [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
