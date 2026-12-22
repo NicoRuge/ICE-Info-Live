@@ -793,11 +793,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     )
 
     /**
-     * Ermittelt die Verspätung am Endbahnhof des Zuges relativ zum Ausstiegshalt
-     * des Nutzers ([exitEva]/[exitDelay]). Ist der Ausstieg zugleich der Endbahnhof,
-     * ist der Wert die tatsächliche Ankunftsverspätung; sonst die aktuelle Prognose.
-     */
-    /**
      * Kompletter Fahrtverlauf des Zuges als Halteliste, Stand des aktuellen Status.
      * Wird während der Fahrt bei jedem Poll neu erfasst (Zusatz-/Ausfall-Halte,
      * aktuelle Verspätungen) und im Pending-Snapshot mitgeführt. Nach dem Ausstieg
@@ -827,6 +822,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         else stops.mapIndexed { i, s -> if (i > idx) s.copy(prognosis = true) else s }
     }
 
+    /**
+     * Ermittelt die Verspätung am Endbahnhof des Zuges relativ zum Ausstiegshalt
+     * des Nutzers ([exitEva]/[exitDelay]). Ist der Ausstieg zugleich der Endbahnhof,
+     * ist der Wert die tatsächliche Ankunftsverspätung; sonst die aktuelle Prognose.
+     */
     private fun computeFinalDelay(status: TrainStatus, exitEva: String, exitDelay: Int): FinalDelayInfo {
         val finalStop = status.stops.lastOrNull { !it.isCancelled }
         val isFinal = finalStop != null && finalStop.evaNr.isNotBlank() && finalStop.evaNr == exitEva
