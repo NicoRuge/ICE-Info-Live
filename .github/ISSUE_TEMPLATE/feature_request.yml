@@ -1,0 +1,10 @@
+name: Idee vorschlagen / Feature request
+description: Vorschlag für eine neue Funktion oder Verbesserung
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Was soll die App können, und wobei hilft es?
+    validations:
+      required: true
