@@ -84,8 +84,9 @@ class IceNotificationService : Service() {
         }
 
         if (intent?.action == ACTION_UPDATE_TARGET) {
-            val newTargetEva = intent.getStringExtra(EXTRA_TARGET_EVA)
-            if (newTargetEva != null) {
+            // null ist ein gültiger Wert: Der Nutzer hat den Ausstieg abgewählt.
+            if (intent.hasExtra(EXTRA_TARGET_EVA)) {
+                val newTargetEva = intent.getStringExtra(EXTRA_TARGET_EVA)
                 targetStopEva = newTargetEva
                 com.nruge.iceinfo.util.SettingsManager.setTargetStopEva(this, newTargetEva)
             }

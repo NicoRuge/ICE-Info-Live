@@ -455,6 +455,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             menuFetchedForTrain = null
             _podcasts.value = emptyList()
             podcastsFetchedForTrain = null
+            // Demo-Wagen verwerfen und beim nächsten Poll neu abfragen — sonst blieben sie im
+            // selben Zug bis zum nächsten Halt stehen.
+            _coaches.value = emptyList()
+            _coachStopName.value = ""
+            wagenreihungFetchedForTrain = null
+            lastConnectionsFetchMs = 0L
             _coachSequenceDiffers.value = false
             _wagenreihungTzns.value = emptyList()
             _plannedCoachSequence.value = PlannedCoachSequence.Idle
