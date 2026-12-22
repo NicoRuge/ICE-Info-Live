@@ -1,31 +1,92 @@
-# ICE Info
+<div align="center">
+
+<img src="docs/images/banner.png" alt="ICEinfo: Dein ICE, sofort im Blick. Kostenlos, keine Werbung, für Android." width="820">
+
+<h1>ICE Info</h1>
+
+<b>Live-Infos für deine Fahrt im ICE und IC: Tempo, Verspätung, Wagenreihung und Anschlüsse in einer App.</b>
 
 [![CI](https://github.com/NicoRuge/ICE-Info-Live/actions/workflows/ci.yml/badge.svg)](https://github.com/NicoRuge/ICE-Info-Live/actions/workflows/ci.yml)
 [![Lizenz: GPL-3.0](https://img.shields.io/badge/Lizenz-GPL--3.0-blue.svg)](LICENSE)
+![Android 13+](https://img.shields.io/badge/Android-13%2B-3DDC84.svg)
+
+[<img src="https://play.google.com/intl/en_us/badges/static/images/badges/de_badge_web_generic.png" alt="Jetzt bei Google Play" height="80">](https://play.google.com/store/apps/details?id=com.nruge.iceinfo)
+
+[Website](https://iceinfo.de) · [Verspätungsstatistik](https://stats.iceinfo.de) · [Fehler melden](https://github.com/NicoRuge/ICE-Info-Live/issues/new/choose) · [Mitmachen](CONTRIBUTING.md)
+
+</div>
 
 *Unofficial Android app showing live information on board German ICE/IC trains. Available in German
 and English; documentation is in German.*
 
-Android-App mit Live-Informationen für Reisende in ICE- und IC-Zügen der Deutschen Bahn.
-Im Zug-WLAN verbindet sich die App mit dem Bordportal (`iceportal.de`) und ergänzt die Daten
-um öffentliche Bahn- und Geo-Quellen.
+Im Zug-WLAN liest ICE Info die Live-Daten direkt aus dem Bordportal (`iceportal.de`) und ergänzt sie
+um öffentliche Bahn- und Geo-Quellen. Kostenlos, ohne Werbung und ohne Konto.
 
-[<img src="https://play.google.com/intl/en_us/badges/static/images/badges/de_badge_web_generic.png" alt="Jetzt bei Google Play" height="80">](https://play.google.com/store/apps/details?id=com.nruge.iceinfo)
+## Einblicke
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/images/zugdaten.webp" alt="Zug: Tempo, nächster Halt, Wagenreihung" width="200"><br>
+      <b>Zug</b><br><sub>Tempo, nächster Halt, Wagenreihung</sub>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/images/streckendaten.webp" alt="Strecke: Fahrtverlauf mit allen Halten" width="200"><br>
+      <b>Strecke</b><br><sub>Fahrtverlauf mit allen Halten</sub>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/images/anschluesse.webp" alt="Anschlüsse: Was du am Ausstieg noch erreichst" width="200"><br>
+      <b>Anschlüsse</b><br><sub>Was du am Ausstieg noch erreichst</sub>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/images/bahnhofsdaten.webp" alt="Bahnhof: Aufzüge und Ausstattung" width="200"><br>
+      <b>Bahnhof</b><br><sub>Aufzüge und Ausstattung</sub>
+    </td>
+  </tr>
+</table>
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/images/fahrten.webp" alt="Meine Fahrten: Aufzeichnen und wiederfinden" width="200"><br>
+      <b>Meine Fahrten</b><br><sub>Aufzeichnen und wiederfinden</sub>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/images/karte.webp" alt="Gesamtkarte: Alle GPS-Tracks auf einen Blick" width="200"><br>
+      <b>Gesamtkarte</b><br><sub>Alle GPS-Tracks auf einen Blick</sub>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/images/statistik.webp" alt="Statistik: Kilometer, Rekorde, Pünktlichkeit" width="200"><br>
+      <b>Statistik</b><br><sub>Kilometer, Rekorde, Pünktlichkeit</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center"><sub>Screenshots der englischen Oberfläche; die App gibt es auch auf Deutsch.<br>Kartendaten © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a></sub></p>
 
 ## Funktionen
 
+**Unterwegs**
+
 - **Live-Status:** Geschwindigkeit mit Tacho, nächster Halt, Verspätung, Ankunfts- und Abfahrtszeiten
 - **Zug:** Baureihe, Triebzugnummer und Taufname, Wagenreihung mit Sektoren, Sitzplatz- und Wagenwahl
-- **Strecke:** Karte (OpenStreetMap) mit Tunneln, Brücken und Höchstgeschwindigkeit
-- **Bordrestaurant:** Speisekarte aus dem Bordportal
-- **Podcasts** aus dem Bordportal
+- **Strecke:** Fahrtverlauf, dazu Tunnel, Brücken und Höchstgeschwindigkeit aus OpenStreetMap
+- **Bordrestaurant und Podcasts** aus dem Bordportal
+- **Benachrichtigung und Widget:** Live-Status auf dem Sperr- und Startbildschirm
+
+**Am Ziel**
+
 - **Anschlüsse:** Anschlusszüge und Abfahrtstafel am Ausstiegs- bzw. nächsten Halt
 - **Bahnhof:** Services und Aufzüge, Wetter am Zielort
+
+**Nach der Fahrt**
+
 - **Fahrtaufzeichnung:** GPS-Track mit GPX-Export, Fahrtenhistorie, Gesamtkarte und Statistik
-- **Benachrichtigung und Widget:** Live-Status auf dem Sperr- und Startbildschirm
-- **Verspätungsstatistik:** Fahrten lassen sich freiwillig und anonym teilen – öffentliches Dashboard unter
-  [stats.iceinfo.de](https://stats.iceinfo.de)
-- **Demo-Modus** zum Ausprobieren ohne Zug-WLAN
+- **Verspätungsstatistik:** Fahrten lassen sich freiwillig und anonym teilen, das öffentliche Dashboard
+  steht unter [stats.iceinfo.de](https://stats.iceinfo.de)
+
+> [!TIP]
+> Gerade nicht im Zug? Im **Demo-Modus** (Menü oben rechts) lässt sich die App überall ausprobieren.
 
 ## Tech-Stack
 
@@ -53,8 +114,6 @@ DB_CLIENT_ID=...        # DB API Marketplace (StaDa/FaSta) – sonst bleiben Bah
 DB_CLIENT_SECRET=...
 STATS_API_TOKEN=...     # eigene Stats-API – sonst schlägt das Teilen von Fahrten fehl
 ```
-
-Ohne Zug-WLAN lässt sich die App über den **Demo-Modus** (Menü oben rechts) testen.
 
 ## Projektstruktur
 
