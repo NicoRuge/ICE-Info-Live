@@ -186,6 +186,10 @@
     <string name="settings_appearance">Erscheinungsbild</string>
     <string name="settings_monochrome_title">Einfarbig</string>
     <string name="settings_monochrome_desc">Neutrale Graustufen statt der Material-3-Systemfarben</string>
+    <string name="settings_ui_scale_title">Anzeigegröße</string>
+    <string name="settings_ui_scale_desc">Kleiner stellen, wenn auf dem Display nicht alles passt</string>
+    <string name="settings_ui_scale_value">%1$d %%</string>
+    <string name="settings_ui_scale_reset">Zurücksetzen</string>
     <string name="settings_demo_speed_title">Demo-Geschwindigkeit</string>
     <string name="settings_demo_speed_desc">Slider zum Anpassen anzeigen</string>
     <string name="settings_reduced_motion_title">Reduzierte Bewegung</string>

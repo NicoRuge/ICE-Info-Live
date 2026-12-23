@@ -20,6 +20,7 @@ object SettingsManager {
     private const val KEY_TRAIN_ANIMATION = "train_animation"
     private const val KEY_APP_THEME = "app_theme"
     private const val KEY_MONOCHROME_THEME = "monochrome_theme"
+    private const val KEY_UI_SCALE = "ui_scale_percent"
     private const val KEY_CRASH_REPORTING = "crash_reporting_enabled"
     private const val KEY_CRASH_CONSENT_VERSION = "crash_consent_version_code"
     private const val KEY_LAST_JOURNEY_KEY = "last_journey_key"
@@ -80,6 +81,21 @@ object SettingsManager {
     fun setMonochromeTheme(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putBoolean(KEY_MONOCHROME_THEME, enabled).apply()
+    }
+
+    const val UI_SCALE_DEFAULT = 100
+    const val UI_SCALE_MIN = 70
+    const val UI_SCALE_MAX = 120
+    const val UI_SCALE_STEP = 5
+
+    /** Anzeigegröße der App in Prozent der Systemgröße; angewendet in `MainActivity.attachBaseContext`. */
+    fun getUiScale(context: Context): Int = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        .getInt(KEY_UI_SCALE, UI_SCALE_DEFAULT)
+        .coerceIn(UI_SCALE_MIN, UI_SCALE_MAX)
+
+    fun setUiScale(context: Context, percent: Int) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putInt(KEY_UI_SCALE, percent.coerceIn(UI_SCALE_MIN, UI_SCALE_MAX)).apply()
     }
 
     fun isSystemReducedMotion(context: Context): Boolean {

@@ -37,6 +37,8 @@ abweichen. Ohne Datum: Zwischenstand ohne eigenen Versions-Commit.</sub>
 
 - Genauere Streckenerkennung: Die Zugposition wird dem befahrenen Gleis zugeordnet. Angezeigt werden
   Streckenname und -nummer, der aktuelle Tunnel oder die aktuelle Brücke und was auf der Strecke folgt
+- Neue Einstellung „Anzeigegröße“: Die gesamte App lässt sich per Slider von 70 % bis 120 % skalieren, damit auf
+  kleineren Displays alles passt
 - Quellenangaben auf den Fahrtenkarten sowie Datenquellen und Lizenzen im Infodialog
 
 ### Behoben und verbessert

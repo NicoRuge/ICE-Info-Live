@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.ReportProblem
@@ -26,16 +27,23 @@ import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Train
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nruge.iceinfo.R
 import com.nruge.iceinfo.model.AppTheme
 import com.nruge.iceinfo.util.SettingsManager
+import kotlin.math.roundToInt
 
 /**
  * Einstellungen als vollwertige Seite (Vollbild-Overlay über das Top-Bar-Menü,
@@ -49,6 +57,8 @@ fun SettingsScreen(
     onThemeChange: (AppTheme) -> Unit,
     monochromeTheme: Boolean,
     onToggleMonochromeTheme: (Boolean) -> Unit,
+    uiScale: Int,
+    onUiScaleChange: (Int) -> Unit,
     isMockMode: Boolean,
     showDemoSpeed: Boolean,
     onToggleDemoSpeed: (Boolean) -> Unit,
@@ -156,6 +166,7 @@ fun SettingsScreen(
                 colors = transparent,
                 modifier = Modifier.align(Alignment.Start)
             )
+            UiScaleSetting(uiScale = uiScale, onUiScaleChange = onUiScaleChange)
         }
 
         if (isMockMode) {
@@ -256,4 +267,48 @@ fun SettingsScreen(
             )
         }
     }
+}
+
+/**
+ * Slider für die Anzeigegröße. Übernommen wird erst beim Loslassen, weil sich sonst der Slider
+ * während des Ziehens unter dem Finger mitskalieren würde.
+ */
+@Composable
+private fun UiScaleSetting(uiScale: Int, onUiScaleChange: (Int) -> Unit) {
+    var sliderValue by remember(uiScale) { mutableFloatStateOf(uiScale.toFloat()) }
+    val percent = sliderValue.roundToInt()
+    val title = stringResource(R.string.settings_ui_scale_title)
+    val valueLabel = stringResource(R.string.settings_ui_scale_value, percent)
+
+    ListItem(
+        headlineContent = { Text(title) },
+        supportingContent = {
+            Column {
+                Text(stringResource(R.string.settings_ui_scale_desc))
+                Slider(
+                    value = sliderValue,
+                    onValueChange = { sliderValue = it },
+                    onValueChangeFinished = {
+                        val selected = sliderValue.roundToInt()
+                        if (selected != uiScale) onUiScaleChange(selected)
+                    },
+                    valueRange = SettingsManager.UI_SCALE_MIN.toFloat()..SettingsManager.UI_SCALE_MAX.toFloat(),
+                    steps = (SettingsManager.UI_SCALE_MAX - SettingsManager.UI_SCALE_MIN) /
+                        SettingsManager.UI_SCALE_STEP - 1,
+                    modifier = Modifier.semantics {
+                        contentDescription = title
+                        stateDescription = valueLabel
+                    }
+                )
+                if (uiScale != SettingsManager.UI_SCALE_DEFAULT) {
+                    TextButton(onClick = { onUiScaleChange(SettingsManager.UI_SCALE_DEFAULT) }) {
+                        Text(stringResource(R.string.settings_ui_scale_reset))
+                    }
+                }
+            }
+        },
+        leadingContent = { Icon(Icons.Default.FormatSize, contentDescription = null) },
+        trailingContent = { Text(valueLabel, style = MaterialTheme.typography.labelLarge) },
+        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent)
+    )
 }

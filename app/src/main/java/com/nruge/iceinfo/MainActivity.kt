@@ -5,8 +5,10 @@ package com.nruge.iceinfo
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import android.util.Log
@@ -96,6 +98,7 @@ import com.nruge.iceinfo.ui.WhatsNewDialog
 import com.nruge.iceinfo.ui.components.NoWifiScreen
 import com.nruge.iceinfo.ui.navigationItems
 import com.nruge.iceinfo.ui.theme.ICEInfoTheme
+import com.nruge.iceinfo.util.SettingsManager
 import com.nruge.iceinfo.util.isWIFIonICE as checkWIFIonICE
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -135,6 +138,20 @@ class MainActivity : ComponentActivity() {
     ) { result ->
         if (result.resultCode != RESULT_OK) {
             Log.w("AppUpdate", "Update flow cancelled: ${result.resultCode}")
+        }
+    }
+
+    /**
+     * Wendet die Anzeigegröße aus den Einstellungen als Pixeldichte der Activity an. Bewusst hier
+     * statt über `LocalDensity`: Dialoge, Menüs und Bottom Sheets haben eigene Fenster und lesen die
+     * Dichte aus dem Context, ein `CompositionLocal` würde sie nicht erreichen.
+     */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        val scale = SettingsManager.getUiScale(newBase)
+        if (scale != SettingsManager.UI_SCALE_DEFAULT) {
+            val systemDpi = newBase.resources.configuration.densityDpi
+            applyOverrideConfiguration(Configuration().apply { densityDpi = systemDpi * scale / 100 })
         }
     }
 
@@ -306,7 +323,8 @@ class MainActivity : ComponentActivity() {
                 val serviceRunning by IceNotificationService.isRunning.collectAsStateWithLifecycle()
                 var showInfo by remember { mutableStateOf(false) }
                 var showChangelog by remember { mutableStateOf(false) }
-                var showSettings by remember { mutableStateOf(false) }
+                // Saveable: Das Ändern der Anzeigegröße startet die Activity neu, die Seite bleibt dabei offen
+                var showSettings by rememberSaveable { mutableStateOf(false) }
                 var crashReportingEnabled by remember {
                     mutableStateOf(com.nruge.iceinfo.util.SettingsManager.isCrashReportingEnabled(context))
                 }
@@ -652,6 +670,11 @@ class MainActivity : ComponentActivity() {
                                     onToggleMonochromeTheme = {
                                         monochromeTheme = it
                                         com.nruge.iceinfo.util.SettingsManager.setMonochromeTheme(context, it)
+                                    },
+                                    uiScale = SettingsManager.getUiScale(context),
+                                    onUiScaleChange = {
+                                        SettingsManager.setUiScale(context, it)
+                                        recreate()
                                     },
                                     isMockMode = isMockMode,
                                     showDemoSpeed = showDemoSpeed,

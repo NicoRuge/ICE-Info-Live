@@ -162,6 +162,9 @@ Pydantic-Felder + `ALTER TABLE`-Migration in `_init_db`), damit alte App-Version
   zustandslos und liest per `collectAsState`.
 - **Lokalisierung:** Strings in `res/values/strings.xml` (DE) + `res/values-en/strings.xml`.
   Keine hartkodierten User-facing-Strings in Compose.
+- **Anzeigegröße:** `MainActivity.attachBaseContext` skaliert `densityDpi` (Einstellung 70–120 %), damit auch
+  Dialoge/Sheets folgen. Bildschirmmaße daher über `LocalWindowInfo.containerSize` statt
+  `LocalConfiguration.screenHeightDp` bestimmen (letzteres kennt die Skalierung nicht).
 - **Demo-/Mock-Modus:** `DemoDaten.kt` + `_isMockMode` erlauben Testen ohne echtes Zug-WLAN.
 - **Persistenz:** Einstellungen über `SettingsManager` (DataStore); gespeicherte Fahrten über
   `JourneyRepository` (DataStore, JSON-serialisiert).

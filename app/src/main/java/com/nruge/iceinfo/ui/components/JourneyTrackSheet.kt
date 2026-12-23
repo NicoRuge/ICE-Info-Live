@@ -25,7 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -56,7 +57,7 @@ fun JourneyTrackSheet(
     val colorFast = TrackColorFast.toArgb()
 
     // Explizite Map-Höhe: Bildschirmhöhe minus Sheet-Overhead (Header + Legende + NavBar + DragHandle)
-    val mapHeight = (LocalConfiguration.current.screenHeightDp * 0.68f).dp
+    val mapHeight = with(LocalDensity.current) { (LocalWindowInfo.current.containerSize.height * 0.68f).toDp() }
 
     // Strings für die Marker-Snippets im AndroidView-Lambda vorab auflösen
     val departureSnippet = stringResource(R.string.track_departure, journey.departureTime)

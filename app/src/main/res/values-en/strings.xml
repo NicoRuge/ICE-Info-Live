@@ -166,6 +166,10 @@
     <string name="settings_appearance">Appearance</string>
     <string name="settings_monochrome_title">Monochrome</string>
     <string name="settings_monochrome_desc">Neutral greyscale instead of Material 3 system colours</string>
+    <string name="settings_ui_scale_title">Display size</string>
+    <string name="settings_ui_scale_desc">Reduce it if content does not fit on your screen</string>
+    <string name="settings_ui_scale_value">%1$d%%</string>
+    <string name="settings_ui_scale_reset">Reset</string>
     <string name="settings_demo_speed_title">Demo speed</string>
     <string name="settings_demo_speed_desc">Show slider to adjust</string>
     <string name="settings_reduced_motion_title">Reduced motion</string>
